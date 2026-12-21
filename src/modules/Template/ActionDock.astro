@@ -1,0 +1,106 @@
+---
+// Phones and tablets get a bottom bar (number, WhatsApp, quote). Desktop gets two floating buttons;
+// the quote button is already in the header there.
+import { site, whatsappLink } from '../../config/site';
+const item = 'flex h-14 min-w-0 items-center justify-center gap-1.5 text-sm font-bold whitespace-nowrap';
+---
+<nav class="dock lg:hidden" aria-label="Quick contact">
+  {site.phone && (
+    <a class:list={[item, 'grow-[1.25] border-t-2 border-[#0a1a30] bg-white text-[#0a1a30] tabular-nums active:bg-brand-50']} href={`tel:${site.phoneIntl}`} aria-label={`Call ${site.phone}`}>
+      <svg class="wiggle" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+      {site.phone}
+    </a>
+  )}
+  {site.whatsapp && (
+    <a class:list={[item, 'grow bg-[#0f7a43] text-white active:bg-[#0b6235]']} target="_blank" rel="noopener"
+      href={whatsappLink()}>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
+      WhatsApp
+    </a>
+  )}
+  <a class:list={[item, 'grow bg-brand-600 text-white active:bg-brand-700']} href="/contact-us/" data-quote>Enquire</a>
+</nav>
+
+<div class="float" aria-label="Quick contact" role="group">
+  {site.whatsapp && (
+    <a class="bg-[#0f7a43] hover:bg-[#0b6235]" target="_blank" rel="noopener"
+      href={whatsappLink()}>
+      <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
+      WhatsApp
+    </a>
+  )}
+  {site.phone && (
+    <a class="bg-[#0a1a30] tabular-nums hover:bg-brand-700" href={`tel:${site.phoneIntl}`} aria-label={`Call ${site.phone}`}>
+      <svg class="wiggle" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+      {site.phone}
+    </a>
+  )}
+</div>
+
+<style is:global>
+  .float { display: none; }
+  @media (width >= 64rem) {
+    .float {
+      position: fixed;
+      left: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.625rem;
+    }
+  }
+  .float > a {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    height: 3rem;
+    padding-inline: 1.125rem;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    box-shadow: 0 6px 18px -6px rgb(18 38 63 / 0.55);
+    transition: translate 0.2s ease, background-color 0.2s;
+  }
+  .float > a:hover { translate: 0 -2px; }
+  .float .wiggle { animation: dock-wiggle 5s ease-in-out infinite; }
+  .dock {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #0a1a30;
+    box-shadow: 0 -4px 14px -6px rgb(18 38 63 / 0.3);
+    transition: translate 0.25s ease, visibility 0.25s;
+    animation: dock-in 0.35s 0.2s ease-out backwards;
+  }
+  .dock > a { flex-basis: 0; }
+  @media (width >= 64rem) { .dock { display: none; } }
+  @media (width < 64rem) {
+    /* Room for the bar under the footer, and for sticky buttons above it. */
+    body { --dock: 3.5rem; }
+    body > footer { padding-bottom: calc(var(--dock) + env(safe-area-inset-bottom)); }
+    /* Out of the way while someone is typing, so it never covers a field above the keyboard. */
+    body:has(textarea:focus, select:focus, input:not([type='radio'], [type='checkbox']):focus) .dock {
+      translate: 0 110%;
+      visibility: hidden;
+    }
+  }
+  .dock .wiggle { flex-shrink: 0; animation: dock-wiggle 5s ease-in-out infinite; }
+  @keyframes dock-in { from { translate: 0 100%; } }
+  @keyframes dock-wiggle {
+    0%, 82%, 100% { rotate: 0deg; }
+    86% { rotate: -14deg; }
+    90% { rotate: 11deg; }
+    94% { rotate: -6deg; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock, .dock .wiggle, .float .wiggle { animation: none; }
+    .float > a { transition: none; }
+  }
+</style>

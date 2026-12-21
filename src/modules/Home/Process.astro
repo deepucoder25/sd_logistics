@@ -1,0 +1,99 @@
+---
+// The four steps of working with the business, shown on the home page. Change the text to suit;
+// /how-it-works/ (content/pages/how-it-works.md) has the full story.
+const steps = [
+  { title: 'Share your details', text: 'Call, message or send the form. Tell us what you need and when.', note: 'Any photos, documents or examples help' },
+  { title: 'Proposal and booking', text: 'We send a clear proposal with what is included and the price, then fix a date.', note: 'Ask about payment stages and terms' },
+  { title: 'We get to work', text: 'Our team does the work and keeps you updated at every stage.', note: 'One person to contact throughout' },
+  { title: 'Delivery and support', text: 'We hand over the finished work and stay available for questions afterwards.', note: 'Check everything before you sign off' },
+];
+const ink = '#0a1a30', amber = '#f0a30a', blue = '#174f94';
+---
+<section class="mt-14 bg-sand py-12 sm:mt-20 lg:py-16" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 id="process-title" class="section-title">How it works</h2>
+      <a class="text-sm font-semibold text-brand-600 underline underline-offset-4" href="/how-it-works/">Every stage in detail →</a>
+    </div>
+
+    <ol class="process mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6" data-process>
+      {steps.map((step, i) => (
+        <li class="step relative flex flex-col">
+          {i < steps.length - 1 && <span class="link absolute top-6 left-1/2 hidden h-0.5 w-[calc(100%+1.5rem)] lg:block" aria-hidden="true"><span class="fillbar block h-full w-full"></span></span>}
+          <span class="num relative z-10 mx-auto flex size-12 items-center justify-center rounded-full text-base font-extrabold ring-8 ring-sand" aria-hidden="true">{i + 1}</span>
+          <div class="card-step mt-5 flex-1 rounded-xl border border-line bg-white p-4 text-center">
+            <div class="art relative h-36 overflow-hidden rounded-lg bg-[#f4f6fa]" aria-hidden="true">
+              {i === 0 && (
+                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="62" y="16" width="76" height="112" rx="12" fill="#fff" />
+                  <path d="M92 24h16" />
+                  <g class="msg m1"><rect x="72" y="40" width="46" height="16" rx="7" fill={blue} stroke="none" /></g>
+                  <g class="msg m2"><rect x="82" y="62" width="46" height="16" rx="7" fill={amber} stroke="none" /></g>
+                  <g class="msg m3"><rect x="72" y="84" width="34" height="16" rx="7" fill={blue} stroke="none" /></g>
+                  <circle cx="106" cy="114" r="4" stroke="none" fill="#c9d1de" />
+                </svg>
+              )}
+              {i === 1 && (
+                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="56" y="14" width="88" height="116" rx="8" fill="#fff" />
+                  <path d="M72 38h40M72 56h56M72 72h56" />
+                  <circle cx="132" cy="108" r="22" fill={amber} stroke="none" />
+                  <path class="tick" d="M121 108l8 8 14-16" stroke="#fff" stroke-width="5" />
+                </svg>
+              )}
+              {i === 2 && (
+                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 124h160" stroke="#c9d1de" />
+                  <g class="box b1"><path d="M30 124V92h44v32zM30 92l22-12 22 12" fill="#fff" /><path d="M52 80v44" stroke={amber} /></g>
+                  <g class="box b2"><path d="M80 124V84h48v40zM80 84l24-12 24 12" fill="#fff" /><path d="M104 72v52" stroke={amber} /></g>
+                  <g class="box b3"><path d="M134 124V100h40v24zM134 100l20-10 20 10" fill="#fff" /><path d="M154 90v34" stroke={amber} /></g>
+                </svg>
+              )}
+              {i === 3 && (
+                <svg viewBox="0 0 200 144" class="size-full" fill="none" stroke={ink} stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 112h180" stroke="#c9d1de" stroke-dasharray="8 8" class="road" />
+                  <g class="drive">
+                    <g class="jolt">
+                      <rect x="34" y="62" width="82" height="40" rx="3" fill="#fff" />
+                      <path d="M116 102V72h26l16 18v12z" fill={blue} />
+                      <path d="M128 78h10l8 12h-18z" fill="#fff" />
+                      <path d="M46 78h36" stroke={amber} />
+                      <circle cx="56" cy="104" r="9" fill={ink} /><circle cx="140" cy="104" r="9" fill={ink} />
+                    </g>
+                  </g>
+                </svg>
+              )}
+            </div>
+            <h3 class="mt-4 text-lg leading-snug text-navy"><span class="sr-only">Step {i + 1}: </span>{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-ink-500">{step.text}</p>
+            <p class="mt-3 text-[0.8125rem] leading-snug text-ink"><span class="font-bold">Keep in mind:</span> {step.note}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .link { background: #f0a30a; }
+  .num { background: #0a1a30; color: #fff; }
+  .card-step { transition: transform .3s ease, box-shadow .3s ease; }
+  .card-step:hover { transform: translateY(-4px); box-shadow: 0 22px 36px -24px rgb(10 26 48 / .45); }
+  /* All four pictures play together and repeat; with reduced motion they stay as drawn. */
+  @media (prefers-reduced-motion: no-preference) {
+    .msg { animation: pop 6s ease-out infinite both; }
+    .m2 { animation-delay: .5s; } .m3 { animation-delay: 1s; }
+    .box { animation: drop 6s cubic-bezier(.3, 1.4, .5, 1) infinite both; }
+    .b2 { animation-delay: .5s; } .b3 { animation-delay: 1s; }
+    .tick { stroke-dasharray: 40; animation: draw 6s ease-out infinite both; }
+    .drive { animation: drive 6s ease-in-out infinite both; }
+    .jolt { animation: bump .35s ease-in-out infinite; }
+    .road { animation: road .6s linear infinite; }
+  }
+  @keyframes pop { 0% { opacity: 0; transform: translateY(8px) scale(.85); } 8%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes drop { 0% { opacity: 0; transform: translateY(-26px); } 10%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes draw { 0%, 10% { stroke-dashoffset: 40; } 25%, 92% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 40; } }
+  @keyframes drive { 0% { transform: translateX(-120px); } 40%, 85% { transform: translateX(0); } 100% { transform: translateX(120px); } }
+  @keyframes bump { 50% { transform: translateY(-1.5px); } }
+  @keyframes road { to { stroke-dashoffset: -16; } }
+</style>

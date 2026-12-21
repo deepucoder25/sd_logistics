@@ -1,0 +1,37 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../../styles/global.css';
+import Head from './Head.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import ActionDock from './ActionDock.astro';
+import QuoteModal from '../Contacts/QuoteModal.astro';
+import LiveDetails from './LiveDetails.astro';
+import type { Crumb } from '../../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  schema?: object[];
+  noindex?: boolean;
+  image?: string;
+  type?: 'website' | 'article';
+}
+---
+<!doctype html>
+<html lang="en-IN" transition:animate="none">
+  <head>
+    <Head {...Astro.props} />
+    <!-- Opens internal links without a full page reload. -->
+    <ClientRouter />
+  </head>
+  <body id="top">
+    <Header />
+    <main id="main"><slot /></main>
+    <Footer />
+    <ActionDock />
+    <QuoteModal />
+    <LiveDetails />
+  </body>
+</html>

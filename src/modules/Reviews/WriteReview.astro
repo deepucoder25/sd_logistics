@@ -1,0 +1,243 @@
+---
+// "Write a review": a small three-step form in a dialog, two questions at a time.
+const API = import.meta.env.PUBLIC_API_URL || '/api/v1';
+const STARS = [1, 2, 3, 4, 5];
+---
+<write-review class="block" data-api={API}>
+  <button type="button" class="btn min-h-12" data-open><span class="text-[#ffd166]" aria-hidden="true">★</span> Write a review</button>
+
+  <dialog class="wr" aria-label="Write a review">
+    <button type="button" class="close" data-close aria-label="Close">×</button>
+    <div class="bar" aria-hidden="true"><span data-bar></span></div>
+
+    <form novalidate class="p-5">
+      <p class="absolute -left-[9999px]" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label></p>
+      <p class="text-xs font-bold text-brand-600" data-count aria-live="polite"></p>
+
+      <fieldset class="step">
+        <legend class="title">How was your experience?</legend>
+        <div class="stars" role="radiogroup" aria-label="Your rating">
+          {STARS.map((n) => (
+            <label data-star={n}>
+              <input type="radio" name="rating" value={n} class="sr-only" />
+              <span aria-hidden="true">★</span><span class="sr-only">{n} of 5 stars</span>
+            </label>
+          ))}
+        </div>
+        <p class="mood" data-mood>Tap a star</p>
+        <label class="label" for="wr-name">Your name</label>
+        <input class="field" id="wr-name" name="author" maxlength="80" autocomplete="name" />
+      </fieldset>
+
+      <fieldset class="step" hidden>
+        <legend class="title">Nice to meet you<span data-first></span></legend>
+        <label class="label" for="wr-city">City <span class="opt">optional</span></label>
+        <input class="field" id="wr-city" name="city" maxlength="60" autocomplete="address-level2" />
+        <label class="label mt-3" for="wr-email">Email <span class="opt">never shown on the website</span></label>
+        <input class="field" id="wr-email" name="email" type="email" required maxlength="120" autocomplete="email" />
+      </fieldset>
+
+      <fieldset class="step" hidden>
+        <legend class="title">Tell us your story</legend>
+        <label class="label" for="wr-body">Your review</label>
+        <textarea class="field" id="wr-body" name="body" rows="4" maxlength="1000" placeholder="What went well? What could be better?"></textarea>
+        <label class="photo mt-3">
+          <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+          <img alt="" width="56" height="56" hidden data-preview />
+          <span><strong data-photo-name>Add a photo</strong><small>Optional. JPEG, PNG or WebP, up to 8 MB.</small></span>
+        </label>
+      </fieldset>
+
+      <p class="error" role="alert" data-error></p>
+
+      <div class="mt-4 flex gap-3" data-actions>
+        <button type="button" class="btn btn-light" data-back>Back</button>
+        <button type="submit" class="btn min-h-12 flex-1" data-next>Next →</button>
+      </div>
+    </form>
+
+    <div class="done p-6 text-center" role="status" hidden data-done>
+      <svg viewBox="0 0 52 52" width="72" height="72" class="mx-auto" aria-hidden="true">
+        <circle cx="26" cy="26" r="24" fill="none" stroke="#0f7a43" stroke-width="3" />
+        <path d="m15 27 8 8 15-17" fill="none" stroke="#0f7a43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <p class="mt-3 text-xl font-extrabold text-[#0a1a30]">Thank you!</p>
+      <p class="mt-1 text-ink-500">Your review will appear after we check it.</p>
+      <button type="button" class="btn mt-4" data-close>Done</button>
+    </div>
+  </dialog>
+</write-review>
+
+<style is:global>
+  .wr {
+    width: min(100% - 1.5rem, 25rem); max-height: 92dvh; margin: auto; padding: 0; overflow: hidden auto;
+    border: 0; border-radius: 1rem; background: #fff; color: inherit;
+  }
+  .wr::backdrop { background: rgb(18 38 63 / 0.65); }
+  .wr[open] { animation: wr-pop 0.35s cubic-bezier(0.22, 1.2, 0.36, 1); }
+  .wr .bar { height: 5px; background: #e3edf9; }
+  .wr .bar span { display: block; height: 100%; width: 33%; background: linear-gradient(90deg, #2a66a8, #f2a100); transition: width 0.4s ease; }
+  .wr .close { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; font-size: 1.6rem; line-height: 1; color: #0a1a30; cursor: pointer; }
+  .wr .close:hover { background: #f4f6fa; }
+  .wr fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .wr .step:not([hidden]) { animation: wr-next 0.35s ease-out; }
+  .wr.back .step:not([hidden]) { animation-name: wr-prev; }
+  .wr .title { padding: 0; margin: 0.25rem 0 0.75rem; font-size: 1.35rem; font-weight: 800; color: #0a1a30; }
+  .wr .opt { font-weight: 500; font-size: 0.75rem; color: #6b7a90; }
+  .wr .stars { display: flex; justify-content: center; gap: 0.25rem; }
+  .wr .stars label { font-size: 2.75rem; line-height: 1; color: #d6dee9; cursor: pointer; transition: color 0.15s, scale 0.15s; }
+  .wr .stars label:hover { scale: 1.15; }
+  .wr .stars label.on { color: #f2a100; animation: wr-star 0.35s ease-out backwards; }
+  .wr .stars label:has(:focus-visible) { outline: 2px solid #2a66a8; border-radius: 0.5rem; }
+  .wr .mood { margin: 0.25rem 0 0.75rem; text-align: center; font-weight: 700; color: #8a5300; }
+  .wr .photo { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border: 2px dashed #c3d0e2; border-radius: 0.75rem; cursor: pointer; }
+  .wr .photo:hover, .wr .photo:has(:focus-visible) { border-color: #2a66a8; background: #f4f8fd; }
+  .wr .photo img { width: 3.5rem; height: 3.5rem; border-radius: 0.5rem; object-fit: cover; }
+  .wr .photo small { display: block; font-size: 0.75rem; color: #6b7a90; }
+  .wr .error { margin-top: 0.5rem; font-size: 0.875rem; font-weight: 700; color: #b3261e; }
+  .wr .error:empty { display: none; }
+  .wr .field.bad { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }
+  .wr .done:not([hidden]) svg path { stroke-dasharray: 40; animation: wr-tick 0.6s 0.2s ease-out backwards; }
+  .wr .done:not([hidden]) { animation: wr-pop 0.35s ease-out; }
+  html:has(.wr[open]) { overflow: hidden; }
+  @keyframes wr-pop { from { opacity: 0; scale: 0.92; translate: 0 1rem; } }
+  @keyframes wr-next { from { opacity: 0; translate: 2.5rem 0; } }
+  @keyframes wr-prev { from { opacity: 0; translate: -2.5rem 0; } }
+  @keyframes wr-star { 50% { scale: 1.35; rotate: 12deg; } }
+  @keyframes wr-tick { from { stroke-dashoffset: 40; } }
+  @media (prefers-reduced-motion: reduce) {
+    .wr, .wr * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<script>
+  const MOODS = ['Tap a star', 'Sorry to hear that 😞', 'We can do better 🙁', 'It was okay 🙂', 'Glad it went well 😊', 'Wonderful! 🤩'];
+
+  class WriteReview extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'yes';
+      const q = <T extends HTMLElement>(s: string) => this.querySelector<T>(s)!;
+      const dialog = q<HTMLDialogElement>('dialog'), form = q<HTMLFormElement>('form'), error = q('[data-error]');
+      const steps = [...this.querySelectorAll<HTMLFieldSetElement>('.step')];
+      const next = q<HTMLButtonElement>('[data-next]'), back = q<HTMLButtonElement>('[data-back]');
+      const input = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+      let current = 0, opened = 0, preview = '';
+
+      const show = (i: number) => {
+        dialog.classList.toggle('back', i < current);
+        current = i;
+        steps.forEach((step, n) => { step.hidden = n !== i; });
+        q('[data-bar]').style.width = `${((i + 1) / steps.length) * 100}%`;
+        q('[data-count]').textContent = `Step ${i + 1} of ${steps.length}`;
+        back.hidden = i === 0;
+        next.textContent = i === steps.length - 1 ? 'Send review ✓' : 'Next →';
+        const first = input('author').value.trim().split(/\s+/)[0];
+        q('[data-first]').textContent = first ? `, ${first}!` : '!';
+        error.textContent = '';
+      };
+
+      const fail = (message: string, field?: HTMLElement) => {
+        error.textContent = message;
+        field?.classList.add('bad');
+        field?.focus();
+        return false;
+      };
+      const valid = () => {
+        if (current === 0) {
+          if (!new FormData(form).get('rating')) return fail('Please tap a star to rate us.', this.querySelector<HTMLElement>('[name=rating]')!);
+          if (input('author').value.trim().length < 2) return fail('Please enter your name.', input('author'));
+        }
+        if (current === 1 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input('email').value.trim())) {
+          return fail(input('email').value.trim() ? 'Please check the email address.' : 'Please enter your email address.', input('email'));
+        }
+        if (current === 2) {
+          const body = form.querySelector('textarea')!;
+          if (body.value.trim().length < 10) return fail('Please write at least 10 characters.', body);
+          if ((input('photo').files?.[0]?.size ?? 0) > 8 * 1024 * 1024) return fail('The photo is over 8 MB. Please pick a smaller one.');
+        }
+        return true;
+      };
+
+      const paint = (rating: number) => {
+        this.querySelectorAll<HTMLElement>('[data-star]').forEach((star, i) => {
+          star.style.animationDelay = `${i * 0.05}s`;
+          star.classList.toggle('on', i < rating);
+        });
+        q('[data-mood]').textContent = MOODS[rating]!;
+      };
+
+      const clearPhoto = () => {
+        URL.revokeObjectURL(preview);
+        preview = '';
+        q('[data-preview]').hidden = true;
+        q('[data-photo-name]').textContent = 'Add a photo';
+      };
+      const reset = () => {
+        form.reset();
+        clearPhoto();
+        paint(0);
+        form.hidden = false;
+        q('[data-done]').hidden = true;
+        current = 0;
+        show(0);
+      };
+
+      q('[data-open]').addEventListener('click', () => {
+        if (!q('[data-done]').hidden) reset(); else show(current);
+        opened ||= Date.now();
+        dialog.showModal();
+      });
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog || (e.target as Element).closest('[data-close]')) dialog.close();
+      });
+      back.addEventListener('click', () => show(current - 1));
+      form.addEventListener('input', (e) => {
+        (e.target as HTMLElement).classList.remove('bad');
+        error.textContent = '';
+      });
+      form.addEventListener('change', (e) => {
+        const target = e.target as HTMLInputElement;
+        if (target.name === 'rating') paint(Number(target.value));
+        if (target.name === 'photo') {
+          clearPhoto();
+          const file = target.files?.[0];
+          if (!file) return;
+          preview = URL.createObjectURL(file);
+          const img = q<HTMLImageElement>('[data-preview]');
+          img.src = preview;
+          img.hidden = false;
+          q('[data-photo-name]').textContent = file.name.slice(0, 28);
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (next.disabled || !valid()) return;
+        if (current < steps.length - 1) {
+          show(current + 1);
+          steps[current]!.querySelector<HTMLElement>('input, textarea')!.focus();
+          return;
+        }
+        const data = new FormData(form);
+        if (!input('photo').files?.length) data.delete('photo');
+        data.set('elapsedMs', String(Date.now() - opened));
+        next.disabled = true;
+        next.textContent = 'Sending…';
+        try {
+          const res = await fetch(`${this.dataset.api}/reviews`, { method: 'POST', body: data });
+          if (!res.ok) throw new Error([(await res.json().catch(() => ({}))).message].flat().filter(Boolean).join('. '));
+          form.hidden = true;
+          q('[data-done]').hidden = false;
+          opened = 0;
+        } catch (err) {
+          next.textContent = 'Send review ✓';
+          error.textContent = (err instanceof TypeError ? '' : (err as Error).message) || 'We could not send your review. Please try again.';
+        } finally {
+          next.disabled = false;
+        }
+      });
+    }
+  }
+  customElements.define('write-review', WriteReview);
+</script>

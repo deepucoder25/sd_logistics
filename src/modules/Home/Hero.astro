@@ -1,0 +1,161 @@
+---
+import BookingForm from '../Contacts/BookingForm.astro';
+import { site, whatsappLink } from '../../config/site';
+import { assets } from '../../lib/assets';
+
+// The home page hero. "highlight" is a word or phrase of the title shown in the brand colour (defaults to the city).
+interface Props { title: string; intro?: string; highlight?: string }
+const { title, intro, highlight = site.homeCity } = Astro.props;
+const [lead, tail] = highlight && title.includes(highlight) ? title.split(highlight) : [title, undefined];
+---
+<section class="hero-bg">
+  <div class="hero-decor" aria-hidden="true">
+    <span class="hero-dots"></span>
+    <span class="hero-glow hero-glow-blue"></span>
+    <span class="hero-glow hero-glow-gold"></span>
+    <span class="hero-ring"></span>
+  </div>
+  <div class="wrap relative z-10 py-6 lg:py-8">
+    <div class="grid items-center gap-10 lg:grid-cols-[1fr_30rem] lg:gap-10">
+      <div>
+        <p class="hero-eyebrow">{site.eyebrow}</p>
+        <h1 class="mt-3 text-[2.3rem] leading-[1.08] font-extrabold tracking-[-0.035em] text-navy sm:text-[3.25rem]">
+          {tail === undefined ? lead : <>{lead}<span class="whitespace-nowrap text-brand-600">{highlight}</span>{tail}</>}
+        </h1>
+        {intro
+          ? <div class="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-700 [&_p+p]:mt-3" set:html={intro} />
+          : <p class="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-700">{site.tagline}</p>}
+        <div class="mt-5 flex flex-wrap gap-3">
+          {site.phone && (
+            <a class="btn btn-dark px-6" href={`tel:${site.phoneIntl}`}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+              Call {site.phone}
+            </a>
+          )}
+          {site.whatsapp && (
+            <a class="btn btn-light border-[#cdd6e3] px-6" target="_blank" rel="noopener"
+              href={whatsappLink()}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0f7a43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
+              WhatsApp
+            </a>
+          )}
+        </div>
+      {(site.googleRating || site.happyClients) && (
+        <div class="trust">
+          {site.googleRating && (
+            <a href="/reviews/" class="trust-google" aria-label={`Google rating ${site.googleRating} out of 5`}>
+              <span class="trust-g">
+                <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
+                  <path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500Z" />
+                  <path fill="#4285F4" d="M47 24.600c0-1.600-.200-3.100-.400-4.600H24v9h12.900c-.600 3-2.300 5.500-4.800 7.200l7.700 6c4.500-4.200 7.200-10.400 7.200-17.600Z" />
+                  <path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200Z" />
+                  <path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48Z" />
+                </svg>
+              </span>
+              <span>
+                <span class="trust-stars" aria-hidden="true">★★★★★</span>
+                <span class="trust-big"><span data-count>{site.googleRating}</span>/5 Rating</span>
+                {site.googleReviewCount && <span class="trust-small">Based on <b>{site.googleReviewCount}</b> Reviews</span>}
+              </span>
+            </a>
+          )}
+          {site.googleRating && site.happyClients && <span class="trust-sep" aria-hidden="true"></span>}
+          {site.happyClients && (
+            <div class="trust-clients">
+              <span class="trust-faces" aria-hidden="true">
+                {(assets.crew?.length ? assets.crew : [0, 1, 2]).map((face, i) => (
+                  typeof face === 'string'
+                    ? <span class={`face face-${i}`}><img src={face} width="44" height="44" alt="" loading="lazy" /></span>
+                    : <span class={`face face-${i}`}>
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="8.500" r="4" /><path d="M4 21a8 8 0 0 1 16 0z" /></svg>
+                      </span>
+                ))}
+              </span>
+              <span>
+                <span class="trust-big" data-count>{site.happyClients}</span>
+                <span class="trust-small">Happy Customers</span>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+      </div>
+
+      <div id="enquiry" class="order-first scroll-mt-24 lg:order-none lg:col-start-2 lg:row-start-1">
+        <BookingForm source="home" uid="hero" compact heading="Get in touch" />
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<style is:global>
+  .hero-bg { position: relative; isolation: isolate; background: linear-gradient(120deg, #fbfcfe 0%, #f1f4f9 45%, #e6edf8 100%); border-bottom: 1px solid #e0e5ed; }
+  .hero-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .hero-decor > * { position: absolute; }
+  .hero-dots { inset: 0; background-image: radial-gradient(rgb(23 79 148 / .2) 1.2px, transparent 1.3px); background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(60% 75% at 0% 0%, #000, transparent 75%); mask-image: radial-gradient(60% 75% at 0% 0%, #000, transparent 75%); }
+  .hero-glow { border-radius: 9999px; }
+  .hero-glow-blue { width: 52rem; height: 52rem; top: -22rem; right: -14rem; background: radial-gradient(closest-side, rgb(58 116 189 / .26), transparent); }
+  .hero-glow-gold { width: 34rem; height: 34rem; bottom: -20rem; left: 28%; background: radial-gradient(closest-side, rgb(240 163 10 / .18), transparent); }
+  .hero-ring { width: 40rem; height: 40rem; right: -17rem; bottom: -23rem; border-radius: 9999px; border: 1px solid rgb(23 79 148 / .14);
+    box-shadow: 0 0 0 3.5rem rgb(23 79 148 / .035), 0 0 0 7rem rgb(23 79 148 / .025); }
+  .hero-eyebrow { display: flex; align-items: center; gap: .75rem; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-ink-500); }
+  .hero-eyebrow::before { content: ""; width: 2rem; height: 2px; background: var(--color-brand-600); }
+  .trust { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 1.75rem; padding: .9rem 1.4rem .9rem 1rem; width: fit-content; max-width: 100%;
+    background: #fff; border: 1px solid #dde3ec; border-radius: 1rem; box-shadow: 0 18px 36px -30px rgb(10 26 48 / .4); }
+  .trust-google, .trust-clients { display: flex; align-items: center; gap: .85rem; }
+  .trust-google { transition: opacity .2s ease; }
+  .trust-google:hover { opacity: .85; }
+  .trust-g { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 9999px; background: #fff; border: 1px solid #e3e8f0; box-shadow: 0 6px 14px -8px rgb(10 26 48 / .35); flex: none; }
+  .trust-stars { display: block; font-size: 1.05rem; letter-spacing: .1em; line-height: 1; color: #f2a100; }
+  .trust-big { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; color: var(--color-navy); }
+  .trust-small { display: block; font-size: .8125rem; line-height: 1.35; color: var(--color-ink-500); }
+  .trust-small b { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
+  .trust-clients .trust-big { font-size: 1.3rem; }
+  .trust-clients .trust-small { font-size: .875rem; font-weight: 600; }
+  .trust-sep { align-self: stretch; width: 1px; background: #dde3ec; }
+  .trust-faces { display: flex; }
+  .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .face { display: grid; place-items: end center; width: 2.6rem; height: 2.6rem; overflow: hidden; border-radius: 9999px; border: 2px solid #fff; color: rgb(255 255 255 / .9); }
+  .face + .face { margin-left: -.7rem; }
+  .face-0 { background: #274a78; }
+  .face-1 { background: #3a74bd; }
+  .face-2 { background: #0a1a30; }
+  @media (max-width: 30rem) { .trust-sep { display: none; } }
+</style>
+
+<script>
+  // The page is served with the final figures; the count only replays them on screen.
+  function countUp(el: HTMLElement) {
+    const final = el.textContent!.trim();
+    const [, digits, rest] = final.match(/^([\d.]+)(.*)$/) ?? [];
+    if (!digits) return;
+    const target = Number(digits);
+    const decimals = digits.split('.')[1]?.length ?? 0;
+    // A year counting up from zero reads oddly, so it only covers the last few decades.
+    const start = target > 1900 ? target - 40 : 0;
+    let began: number | undefined;
+    const step = (now: number) => {
+      began ??= now;
+      const progress = Math.min((now - began) / 1600, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      el.textContent = progress < 1 ? (start + (target - start) * eased).toFixed(decimals) + rest : final;
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    el.textContent = start.toFixed(decimals) + rest;
+    requestAnimationFrame(step);
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const seen = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        seen.unobserve(entry.target);
+        countUp(entry.target as HTMLElement);
+      }
+    }, { threshold: 0.6 });
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => seen.observe(el));
+  });
+</script>

@@ -1,0 +1,33 @@
+---
+import Layout from '../../modules/Template/Layout.astro';
+import PageHero from '../../modules/Template/PageHero.astro';
+import Cta from '../../modules/Contacts/Cta.astro';
+import BlogCard from '../../modules/Blog/BlogCard.astro';
+import { need, type PageContent } from '../../lib/api';
+import { fillPage } from '../../lib/seo';
+import { templatePost } from '../../lib/templates';
+
+// A template: the backend copies the one card for each published post, so new posts need no rebuild.
+const page = fillPage(await need<PageContent>('/pages/blog'));
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Blog', href: '/blog/' }];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
+  <div class="wrap mt-8">
+    <Fragment set:html={'<!--if:empty-->'} />
+    <p>No articles have been published yet.</p>
+    <Fragment set:html={'<!--/if:empty-->'} />
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <Fragment set:html={'<!--repeat:post-->'} />
+      <li><BlogCard post={templatePost} /></li>
+      <Fragment set:html={'<!--/repeat:post-->'} />
+    </ul>
+    <Fragment set:html={'<!--if:pager-->'} />
+    <nav aria-label="Pages" class="mt-6 flex gap-3">
+      <Fragment set:html={'<!--if:newer-->'} /><a class="btn btn-light btn-sm" href="/blog/?page=__VP_PREV__">Newer</a><Fragment set:html={'<!--/if:newer--><!--if:older-->'} />
+      <a class="btn btn-light btn-sm" href="/blog/?page=__VP_NEXT__">Older</a><Fragment set:html={'<!--/if:older-->'} />
+    </nav>
+    <Fragment set:html={'<!--/if:pager-->'} />
+  </div>
+  <Cta />
+</Layout>

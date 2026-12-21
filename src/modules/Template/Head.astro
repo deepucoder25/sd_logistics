@@ -1,0 +1,43 @@
+---
+import { site } from '../../config/site';
+import { assets } from '../../lib/assets';
+import { absolute, breadcrumbLd, type Crumb } from '../../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  schema?: object[];
+  noindex?: boolean;
+  image?: string;
+  type?: 'website' | 'article';
+}
+const { title, description, crumbs = [], schema = [], noindex = false, image = assets.hero?.[1]?.src, type = 'website' } = Astro.props;
+const canonical = absolute(Astro.url.pathname, Astro.site);
+const graph = [
+  { '@type': 'WebPage', url: canonical, name: title, description },
+  ...(crumbs.length > 1 ? [breadcrumbLd(crumbs, Astro.site)] : []),
+  ...schema,
+];
+const ld = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<meta charset="utf-8" />
+{/* Pages are served as plain files, so the security policy travels inside them. */}
+{import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; frame-src https://www.youtube-nocookie.com; base-uri 'self'; form-action 'self'" />}
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={site.locale} />
+{image && <meta property="og:image" content={absolute(image, Astro.site)} />}
+<meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+<meta name="theme-color" content="#243246" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+{!noindex && <script type="application/ld+json" is:inline set:html={ld} />}

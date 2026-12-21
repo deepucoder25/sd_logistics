@@ -1,0 +1,32 @@
+{
+  "name": "website-framework",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "setup": "node app.js setup",
+    "build": "node app.js build",
+    "start": "node app.js",
+    "uploaded": "node app.js uploaded",
+    "dev": "node app.js dev",
+    "assets": "node scripts/prepare-assets.mjs",
+    "check": "node scripts/check-site.mjs",
+    "test": "node --test --test-force-exit tests/api.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.18"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^5.18.2",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "sharp": "^0.35.6"
+  }
+}

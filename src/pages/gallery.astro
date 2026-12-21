@@ -1,0 +1,60 @@
+---
+import Layout from '../modules/Template/Layout.astro';
+import PageHero from '../modules/Template/PageHero.astro';
+import Cta from '../modules/Contacts/Cta.astro';
+import { site } from '../config/site';
+import { assets } from '../lib/assets';
+
+const title = 'Photo Gallery';
+const crumbs = [{ name: 'Home', href: '/' }, { name: title, href: '/gallery/' }];
+const photos = assets.gallery;
+---
+<Layout title={`Photo Gallery | ${site.name}`} crumbs={crumbs} noindex={photos.length === 0}
+  description={`Photos of the work of ${site.name}, ${site.homeCity}.`}>
+  <PageHero title={title} crumbs={crumbs} intro={`<p>Photos of our work. Select a photo to see it larger.</p>`} />
+  <photo-gallery class="wrap mt-6 block">
+    {photos.length === 0 && <p>Photos will be added here.</p>}
+    <ul class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+      {photos.map((p) => (
+        <li>
+          <a href={p.variants.at(-1)!.src} class="group block overflow-hidden rounded-md" data-full data-caption={p.caption}>
+            <img src={p.variants[0]!.src} srcset={p.variants.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw"
+              width={p.variants[0]!.width} height={p.variants[0]!.height} alt={p.caption} loading="lazy"
+              class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
+          </a>
+          <p class="mt-2 text-sm font-semibold text-ink">{p.caption}</p>
+        </li>
+      ))}
+    </ul>
+    <dialog class="m-auto max-h-[92vh] w-[min(70rem,94vw)] rounded-md bg-[#07121f] p-3 backdrop:bg-black/80" aria-label="Photo">
+      <form method="dialog" class="flex justify-end"><button class="cursor-pointer px-3 py-1 font-bold text-white">Close ✕</button></form>
+      <div data-stage></div>
+      <p class="mt-2 text-center text-sm font-semibold text-white"></p>
+    </dialog>
+  </photo-gallery>
+  <Cta />
+</Layout>
+
+<script>
+  class PhotoGallery extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector('dialog')!;
+      // Made here so the page never holds an empty image.
+      const large = document.createElement('img');
+      large.className = 'mx-auto max-h-[78vh] w-auto rounded-lg';
+      dialog.querySelector('[data-stage]')!.append(large);
+      // Without JavaScript each link simply opens the image.
+      this.addEventListener('click', (e) => {
+        const link = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-full]');
+        if (link) {
+          e.preventDefault();
+          large.src = link.href;
+          large.alt = link.dataset.caption!;
+          dialog.querySelector('p')!.textContent = link.dataset.caption!;
+          dialog.showModal();
+        } else if (e.target === dialog) dialog.close();
+      });
+    }
+  }
+  customElements.define('photo-gallery', PhotoGallery);
+</script>

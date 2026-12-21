@@ -1,0 +1,52 @@
+---
+import Layout from '../../modules/Template/Layout.astro';
+import PageHero from '../../modules/Template/PageHero.astro';
+import Content from '../../modules/Template/Content.astro';
+import BookingForm from '../../modules/Contacts/BookingForm.astro';
+import Cta from '../../modules/Contacts/Cta.astro';
+import { need, getServices, type PageContent } from '../../lib/api';
+import { fillPage, absolute, businessLd, serviceLd, faqLd } from '../../lib/seo';
+import { site } from '../../config/site';
+import { assets } from '../../lib/assets';
+
+export async function getStaticPaths() {
+  return (await getServices()).map((s) => ({ params: { slug: s.slug } }));
+}
+const { slug } = Astro.params;
+const service = await need<{ name: string; page: PageContent }>(`/services/${slug}`);
+const page = fillPage(service.page);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }, { name: service.name, href: `/services/${slug}/` }];
+const others = (await getServices()).filter((s) => s.slug !== slug);
+const image = assets.services[slug!];
+const schema = [
+  businessLd(Astro.site),
+  serviceLd(service.name, absolute(`/services/${slug}/`, Astro.site), Astro.site, { '@type': 'State', name: site.address.region }),
+  ...faqLd(page.faqs),
+];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={image?.[1]?.src}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
+  <div class="wrap mt-6 grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
+    <div class="min-w-0">
+      {image && (
+        <img src={image[0]!.src} srcset={image.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 44rem, 100vw"
+          width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="aspect-[2/1] w-full rounded-md object-cover object-[center_35%]" fetchpriority="high" />
+      )}
+      <Content page={page} />
+    </div>
+    <aside class="sticky-form lg:mt-6"><BookingForm source="service" compact notes={false} direct service={service.name} heading={`Ask about ${service.name.toLowerCase()}`} /></aside>
+  </div>
+  <section class="wrap mt-14" aria-labelledby="other-title">
+    <h2 id="other-title" class="section-title">Other services</h2>
+    <ul class="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4">
+      {others.map((o) => (
+        <li class="border-b border-line">
+          <a href={`/services/${o.slug}/`} class="group flex items-center justify-between gap-3 py-3.5 text-[0.95rem] leading-snug font-semibold text-navy hover:text-brand-600">
+            {o.name}<span aria-hidden="true" class="text-brand-600 transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Cta />
+</Layout>

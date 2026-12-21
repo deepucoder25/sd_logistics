@@ -1,0 +1,26 @@
+---
+// A few photographs from real jobs, taken from the gallery folder.
+import { assets } from '../../lib/assets';
+const wanted = ['crew in uniform', 'wardrobe in corrugated', 'kitchen items', 'loading wrapped furniture'];
+const picks = wanted.map((w) => assets.gallery.find((g) => g.caption.toLowerCase().includes(w))).filter(Boolean) as typeof assets.gallery;
+---
+{picks.length > 0 && (
+  <section class="wrap mt-14 sm:mt-20" aria-labelledby="work-title">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <h2 id="work-title" class="section-title">From recent jobs</h2>
+      <a class="text-sm font-semibold text-brand-600 underline underline-offset-4" href="/gallery/">More photos →</a>
+    </div>
+    <ul class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      {picks.map((p) => (
+        <li>
+          <figure>
+            <img src={p.variants[0]!.src} srcset={p.variants.slice(0, 2).map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 18rem, 50vw"
+              width={p.variants[0]!.width} height={p.variants[0]!.height} alt={p.caption} loading="lazy"
+              class="aspect-[4/5] w-full rounded-md object-cover" />
+            <figcaption class="mt-2 text-sm leading-snug text-ink-500">{p.caption}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

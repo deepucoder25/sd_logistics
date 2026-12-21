@@ -1,0 +1,30 @@
+---
+// Home page: the data is prepared here, each section is its own file in modules/Home.
+// Reorder, remove or add sections below. The text comes from content/pages/home.md.
+import Layout from '../modules/Template/Layout.astro';
+import Hero from '../modules/Home/Hero.astro';
+import ServicesWidget from '../modules/Home/ServicesWidget.astro';
+import Process from '../modules/Home/Process.astro';
+import ReviewSlider from '../modules/Reviews/ReviewSlider.astro';
+import IntroWidget from '../modules/Home/IntroWidget.astro';
+import BlogTeasers from '../modules/Blog/BlogTeasers.astro';
+import Cta from '../modules/Contacts/Cta.astro';
+import { need, type PageContent } from '../lib/api';
+import { fillPage, businessLd, absolute, faqLd } from '../lib/seo';
+import { assets } from '../lib/assets';
+import { site } from '../config/site';
+
+const page = fillPage(await need<PageContent>('/pages/home'));
+const schema = [businessLd(Astro.site), { '@type': 'WebSite', name: site.name, url: absolute('/', Astro.site) }, ...faqLd(page.faqs)];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} schema={schema} image={assets.hero?.[1]?.src}>
+  <Hero title={page.title} />
+  {/* Order: what we do, proof, how it works, who we are, advice, answers, then the ask. */}
+  <ServicesWidget />
+  <ReviewSlider />
+  <Process />
+  <IntroWidget page={page} only="main" />
+  <BlogTeasers />
+  <IntroWidget page={page} only="faq" />
+  <Cta heading="Ready to get started?" />
+</Layout>

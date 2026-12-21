@@ -1,0 +1,69 @@
+---
+import Layout from '../../modules/Template/Layout.astro';
+import PageHero from '../../modules/Template/PageHero.astro';
+import Cta from '../../modules/Contacts/Cta.astro';
+import ContactAside from '../../modules/Contacts/ContactAside.astro';
+import BlogCard, { type Post } from '../../modules/Blog/BlogCard.astro';
+import { absolute, businessLd, fillValues } from '../../lib/seo';
+import { assets } from '../../lib/assets';
+import { site } from '../../config/site';
+import { templatePost } from '../../lib/templates';
+
+// A template: the backend fills it for each article, so new posts need no rebuild.
+export const getStaticPaths = () => [{ params: { slug: '__VP_SLUG__' } }];
+
+const api = import.meta.env.PUBLIC_API_URL || '/api/v1';
+const image = `${api}/media/file/__VP_IMAGE__.webp`;
+const description = '__VP_DESCRIPTION__';
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Blog', href: '/blog/' }, { name: '__VP_TITLE__', href: '/blog/__VP_SLUG__/' }];
+const schema = [{
+  '@type': 'BlogPosting',
+  headline: '__VP_TITLE__',
+  description,
+  datePublished: '__VP_PUBLISHED__',
+  dateModified: '__VP_UPDATED__',
+  mainEntityOfPage: absolute('/blog/__VP_SLUG__/', Astro.site),
+  author: { '@id': absolute('/#business', Astro.site) },
+  publisher: { '@id': absolute('/#business', Astro.site) },
+  image: absolute(image, Astro.site),
+}, businessLd(Astro.site)];
+const defaultImage = assets.hero ? absolute(assets.hero[1]!.src, Astro.site) : '';
+const fill = Buffer.from(JSON.stringify(fillValues())).toString('base64');
+---
+<Layout title="__VP_META_TITLE__" description={description} crumbs={crumbs} schema={schema} image={image} type="article">
+  <Fragment set:html={`<!--default-image:${defaultImage}--><!--fill:${fill}-->`} />
+  <PageHero title="__VP_TITLE__" crumbs={crumbs} />
+  <div class="wrap mt-8 grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
+    <div class="min-w-0">
+      <article class="rounded-md border border-[#dbe3ee] border-t-4 border-t-brand-600 bg-white p-5 sm:p-8">
+        <p class="flex flex-wrap gap-x-3 border-b border-line pb-3 text-sm font-semibold text-ink-500">
+          <time datetime="__VP_PUBLISHED__">__VP_DATE__</time>
+          <span>__VP_MINUTES__ min read</span>
+        </p>
+        <Fragment set:html={'<!--if:image-->'} />
+        <img src={image} srcset={`${api}/media/file/__VP_IMAGE__-480.webp 480w, ${api}/media/file/__VP_IMAGE__-960.webp 960w, ${image} 1600w`} sizes="(min-width: 1024px) 46rem, 100vw" alt="__VP_IMAGE_ALT__" width="__VP_IMAGE_WIDTH__" height="__VP_IMAGE_HEIGHT__" class="mt-4 w-full rounded-lg" fetchpriority="high" />
+        <Fragment set:html={'<!--/if:image-->'} />
+        <div class="prose article-body">__VP_BODY__</div>
+      </article>
+      <Fragment set:html={'<!--if:more-->'} />
+        <section class="mt-10">
+          <h2 class="text-2xl">More articles</h2>
+          <ul class="mt-4 grid gap-5 sm:grid-cols-2">
+            <Fragment set:html={'<!--repeat:post-->'} />
+            <li><BlogCard post={templatePost} level="h3" /></li>
+            <Fragment set:html={'<!--/repeat:post-->'} />
+          </ul>
+        </section>
+        <Fragment set:html={'<!--/if:more-->'} />
+    </div>
+    <ContactAside />
+  </div>
+  <Cta />
+</Layout>
+
+<style is:global>
+  .article-body h2 { margin-top: 1.75rem; padding-left: 0.75rem; border-left: 4px solid #2a66a8; font-size: 1.3rem; color: #0a1a30; }
+  .article-body ul { padding-left: 0; list-style: none; }
+  .article-body ul li { position: relative; padding-left: 1.5rem; }
+  .article-body ul li::before { content: ''; position: absolute; left: 0.25rem; top: 0.65em; width: 0.45rem; height: 0.45rem; border-radius: 2px; background: #2a66a8; }
+</style>

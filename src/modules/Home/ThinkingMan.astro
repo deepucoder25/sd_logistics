@@ -1,0 +1,77 @@
+---
+// A flat illustration of a man thinking: his head sways, he blinks, a thought bubble swaps a question mark for an idea.
+---
+<svg class="thinker" viewBox="0 0 340 380" role="img" aria-label="A man thinking about a question" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="160" cy="352" rx="96" ry="10" fill="#065080" opacity=".12" />
+
+  <!-- body -->
+  <path d="M62 352C62 280 98 246 160 246C222 246 258 280 258 352Z" fill="#065080" />
+  <path d="M140 246l20 30 20-30" fill="#e9f2fa" />
+
+  <!-- thinking arm: shoulder, elbow, then the hand on the chin -->
+  <path d="M214 270L242 326L196 238" fill="none" stroke="#065080" stroke-width="26" stroke-linecap="round" stroke-linejoin="round" />
+
+  <g class="head">
+    <rect x="148" y="214" width="24" height="36" rx="10" fill="#e8b98f" />
+    <circle cx="108" cy="176" r="9" fill="#e8b98f" />
+    <circle cx="212" cy="176" r="9" fill="#e8b98f" />
+    <ellipse cx="160" cy="172" rx="52" ry="58" fill="#f1c8a0" />
+    <path d="M106 168C100 112 138 96 164 98C198 98 218 124 214 168C204 146 184 136 160 138C138 138 118 146 106 168Z" fill="#1d2433" />
+    <!-- face -->
+    <g class="eyes"><ellipse cx="141" cy="174" rx="5" ry="6.500" fill="#1d2433" /><ellipse cx="181" cy="174" rx="5" ry="6.500" fill="#1d2433" /></g>
+    <path d="M130 158q11-7 22-1" fill="none" stroke="#1d2433" stroke-width="4" stroke-linecap="round" />
+    <path class="brow" d="M170 154q11-8 24 0" fill="none" stroke="#1d2433" stroke-width="4" stroke-linecap="round" />
+    <path d="M150 203q11-5 22 0" fill="none" stroke="#a8693f" stroke-width="3.500" stroke-linecap="round" />
+    <path d="M160 178q-5 12 2 15" fill="none" stroke="#d9a074" stroke-width="3" stroke-linecap="round" />
+  </g>
+  <!-- the hand rests on the chin, so it sits above the head -->
+  <circle cx="190" cy="212" r="14" fill="#f1c8a0" />
+  <path d="M182 206q8-6 16 0" fill="none" stroke="#d9a074" stroke-width="2.500" stroke-linecap="round" />
+
+  <!-- thought bubble -->
+  <circle class="dot d1" cx="218" cy="108" r="5" fill="#fff" stroke="#c7d6e6" stroke-width="2" />
+  <circle class="dot d2" cx="234" cy="90" r="8" fill="#fff" stroke="#c7d6e6" stroke-width="2" />
+  <g class="bubble">
+    <path d="M270 22c-22 0-36 14-36 30 0 4 1 8 3 11-8 4-13 11-13 19 0 14 13 25 30 25 6 0 12-1 17-4 6 5 14 8 24 8 22 0 38-14 38-32 0-5-1-9-3-13 6-5 9-11 9-18 0-14-14-26-31-26-5 0-10 1-14 3-6-3-13-5-24-3z" fill="#fff" stroke="#c7d6e6" stroke-width="2.500" transform="translate(-20 0) scale(.92)" />
+    <g class="ask"><text x="268" y="82" text-anchor="middle" font-size="52" font-weight="800" fill="#065080" font-family="inherit">?</text></g>
+    <g class="idea">
+      <circle cx="268" cy="58" r="17" fill="#ffc247" />
+      <rect x="260" y="73" width="16" height="9" rx="3" fill="#065080" />
+      <path d="M268 28v-8M246 38l-6-5M290 38l6-5M240 60h-8M296 60h8" stroke="#f0a30a" stroke-width="3.500" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <!-- loose question marks -->
+  <text class="q q1" x="40" y="130" font-size="30" font-weight="800" fill="#065080">?</text>
+  <text class="q q2" x="72" y="86" font-size="22" font-weight="800" fill="#2fa8e6">?</text>
+  <text class="q q3" x="292" y="196" font-size="26" font-weight="800" fill="#f0a30a">?</text>
+</svg>
+
+<style is:global>
+  .thinker { display: block; width: 100%; height: auto; overflow: visible; }
+  .thinker .head { transform-origin: 160px 250px; animation: think-sway 5s ease-in-out infinite; }
+  .thinker .eyes { transform-origin: 160px 174px; animation: think-blink 4.5s infinite; }
+  .thinker .brow { animation: think-brow 5s ease-in-out infinite; }
+  .thinker .dot { animation: think-dot 4.5s infinite; opacity: 0; }
+  .thinker .d2 { animation-delay: .35s; }
+  .thinker .bubble { transform-origin: 268px 60px; animation: think-bubble 4.5s infinite; }
+  .thinker .ask { animation: think-ask 9s infinite; }
+  .thinker .idea { animation: think-idea 9s infinite; opacity: 0; transform-origin: 268px 60px; }
+  .thinker .q { opacity: 0; animation: think-float 6s ease-in-out infinite; }
+  .thinker .q2 { animation-delay: 1.5s; }
+  .thinker .q3 { animation-delay: 3s; }
+
+  @keyframes think-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg) translateY(-2px); } }
+  @keyframes think-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  @keyframes think-brow { 0%, 40%, 100% { transform: translateY(0); } 55%, 80% { transform: translateY(-4px); } }
+  @keyframes think-dot { 0%, 8% { opacity: 0; transform: scale(.4); } 20%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  @keyframes think-bubble { 0%, 12% { transform: scale(.85); } 30% { transform: scale(1.04); } 40%, 100% { transform: scale(1); } }
+  @keyframes think-ask { 0%, 45% { opacity: 1; } 55%, 95% { opacity: 0; } 100% { opacity: 1; } }
+  @keyframes think-idea { 0%, 50% { opacity: 0; transform: scale(.6); } 60%, 90% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+  @keyframes think-float { 0% { opacity: 0; transform: translateY(14px); } 25%, 60% { opacity: .85; } 100% { opacity: 0; transform: translateY(-18px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .thinker .head, .thinker .eyes, .thinker .brow, .thinker .dot, .thinker .bubble, .thinker .ask, .thinker .idea, .thinker .q { animation: none; }
+    .thinker .dot, .thinker .ask { opacity: 1; }
+  }
+</style>

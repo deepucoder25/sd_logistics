@@ -1,0 +1,34 @@
+---
+// The contact box beside articles and reviews. It stays in view while reading.
+import { site, whatsappLink } from '../../config/site';
+const row = 'flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-brand-50';
+const tile = 'grid size-10 shrink-0 place-items-center rounded-lg';
+---
+<aside class="overflow-hidden rounded-md border border-[#dbe3ee] bg-white lg:sticky lg:top-24">
+  <div class="bg-[#0a1a30] px-5 py-4 text-white">
+    <p class="text-lg font-extrabold">Need help?</p>
+    <p class="mt-1 text-sm text-[#b8c6da]">Tell us what you need. We call or message you back.</p>
+  </div>
+  <div class="p-3">
+    {site.phone && (
+      <div class={row}>
+        <span class:list={[tile, 'bg-brand-50 text-brand-700']}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg></span>
+        <span><span class="block text-xs text-ink-500">Call us</span>
+          <a class="block text-lg leading-snug font-extrabold text-[#0a1a30] hover:text-brand-600" href={`tel:${site.phoneIntl}`}>{site.phone}</a>
+          {site.phone2 && <a class="block text-lg leading-snug font-extrabold text-[#0a1a30] hover:text-brand-600" href={`tel:+91${site.phone2.replace(/\D/g, "").slice(-10)}`}>{site.phone2}</a>}
+        </span>
+      </div>
+    )}
+    {site.whatsapp && (
+      <a class={row} target="_blank" rel="noopener" href={whatsappLink()}>
+        <span class:list={[tile, 'bg-[#e3f4ea] text-[#0f7a43]']}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg></span>
+        <span><span class="block text-xs text-ink-500">WhatsApp</span><span class="block font-bold text-[#0a1a30]">Chat with us</span></span>
+      </a>
+    )}
+    <div class="flex gap-3 px-2 py-2.5">
+      <span class:list={[tile, 'bg-brand-50 text-brand-700']}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21ZM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z" /></svg></span>
+      <span><span class="block text-xs text-ink-500">Office</span><address class="text-sm font-semibold text-[#0a1a30] not-italic">{site.addressText}</address></span>
+    </div>
+    <a class="btn mt-2 w-full" href="/contact-us/" data-quote>Send an enquiry <span aria-hidden="true">→</span></a>
+  </div>
+</aside>

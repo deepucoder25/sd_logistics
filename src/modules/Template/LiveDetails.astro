@@ -1,0 +1,67 @@
+---
+// Contact details and social links saved in the admin panel show at once, without a new build.
+// The next build also writes them into the pages themselves, which is what search engines read.
+---
+<script>
+  import { site } from '../../config/site';
+  import { socialIcon, type Social } from '../../lib/social';
+
+  const API = import.meta.env.PUBLIC_API_URL || '/api/v1';
+  type Saved = { phone?: string; whatsapp?: string; mail?: string; address?: string; social?: Social[] };
+  let saved: Promise<Saved> | undefined;
+
+  function apply(now: Saved) {
+    // What the pages were built with, and what it should read now.
+    const swaps = ([[site.phoneIntl, now.phone && `+91${now.phone}`], [site.phone, now.phone], [site.addressText, now.address],
+      [site.email, now.mail]] as [string | undefined, string | undefined][]).filter((s): s is [string, string] => !!s[0] && !!s[1] && s[0] !== s[1]);
+    const swap = (text: string) => swaps.reduce((t, [from, to]) => t.split(from).join(to), text);
+    if (swaps.length) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement?.closest('script,style,template,textarea')) continue;
+        const next = swap(node.nodeValue!);
+        if (next !== node.nodeValue) node.nodeValue = next;
+      }
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"], a[href^="mailto:"]').forEach((a) => a.setAttribute('href', swap(a.getAttribute('href')!)));
+      document.querySelectorAll('[aria-label*="Call "]').forEach((e) => e.setAttribute('aria-label', swap(e.getAttribute('aria-label')!)));
+      if (now.address) {
+        document.querySelectorAll<HTMLAnchorElement>('a[href*="google.com/maps"]').forEach((a) => {
+          a.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(now.address!)}`;
+        });
+      }
+    }
+    if (now.whatsapp !== undefined && now.whatsapp !== site.whatsapp) {
+      document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((a) => {
+        a.hidden = !now.whatsapp;
+        a.href = a.href.replace(/wa\.me\/\d*/, `wa.me/${now.whatsapp}`);
+      });
+    }
+    if (now.mail !== undefined) {
+      document.querySelectorAll<HTMLElement>('[data-email]').forEach((line) => {
+        const link = line.querySelector('a')!;
+        line.hidden = !now.mail;
+        link.textContent = now.mail!;
+        link.href = `mailto:${now.mail}`;
+      });
+    }
+    if (now.social) {
+      document.querySelectorAll<HTMLElement>('[data-social]').forEach((list) => {
+        list.replaceChildren(...now.social!.map((s) => {
+          const item = document.createElement('li');
+          const link = Object.assign(document.createElement('a'), { href: s.url, target: '_blank', rel: 'noopener', title: s.name });
+          link.setAttribute('aria-label', s.name);
+          // The icon is fixed text from our own list; the name and address are set as plain values.
+          link.innerHTML = socialIcon(s);
+          item.append(link);
+          return item;
+        }));
+        list.hidden = !now.social!.length;
+      });
+    }
+  }
+
+  document.addEventListener('astro:page-load', async () => {
+    saved ??= fetch(`${API}/site`).then((r) => (r.ok ? r.json() : {}), () => ({}));
+    apply(await saved);
+  });
+</script>

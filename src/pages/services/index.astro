@@ -1,0 +1,20 @@
+---
+import Layout from '../../modules/Template/Layout.astro';
+import PageHero from '../../modules/Template/PageHero.astro';
+import ServiceList from '../../modules/Services/ServiceList.astro';
+import Cta from '../../modules/Contacts/Cta.astro';
+import { need, getServices, type PageContent } from '../../lib/api';
+import { fillPage } from '../../lib/seo';
+
+const page = fillPage(await need<PageContent>('/pages/services'));
+const services = await getServices();
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} noindex={services.length === 0}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
+  <div class="wrap mt-8">
+    <ServiceList />
+    {services.length === 0 && <p>Service details are being confirmed. Please <a class="text-brand-600 underline" href="/contact-us/">send an enquiry</a>.</p>}
+  </div>
+  <Cta />
+</Layout>

@@ -1,0 +1,41 @@
+---
+import type { PageContent } from '../../lib/api';
+interface Props { page: PageContent; toc?: boolean }
+const { page, toc = true } = Astro.props;
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const items = page.sections.map((s) => ({ ...s, id: slug(s.heading) }));
+const entries = [...items.map((s) => ({ id: s.id, label: s.heading })), ...(page.faqs.length ? [{ id: 'questions', label: 'Common questions' }] : [])];
+---
+<div class="content">
+  {toc && entries.length > 3 && (
+    <nav class="toc mt-6 rounded-md border border-line bg-[#f7f9fc] px-5 py-4" aria-label="On this page">
+      <p class="text-sm font-bold text-navy">On this page</p>
+      <ol class="mt-2 grid gap-x-8 gap-y-1 text-[0.9rem] sm:grid-cols-2">
+        {entries.map((e) => (
+          <li><a class="block py-0.5 text-ink-700 underline-offset-4 hover:text-brand-600 hover:underline" href={`#${e.id}`}>{e.label}</a></li>
+        ))}
+      </ol>
+    </nav>
+  )}
+  <div class="prose">
+    {items.map((s) => (
+      <section id={s.id}>
+        <h2>{s.heading}</h2>
+        <Fragment set:html={s.html} />
+      </section>
+    ))}
+    {page.faqs.length > 0 && (
+      <section id="questions">
+        <h2>Common questions</h2>
+        <div class="faq mt-2 border-t border-line">
+          {page.faqs.map((f) => (
+            <details>
+              <summary>{f.question}</summary>
+              <div class="answer"><Fragment set:html={f.html} /></div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</div>

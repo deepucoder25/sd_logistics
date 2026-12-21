@@ -1,0 +1,54 @@
+---
+// Numbered page sections ("1. Enquiry") shown as an animated timeline. The text is unchanged.
+interface Props { stages: { heading: string; html: string }[] }
+const { stages } = Astro.props;
+const items = stages.map((s, i) => {
+  const title = s.heading.replace(/^\d+\.\s*/, '');
+  return { title, html: s.html, number: i + 1 };
+});
+---
+<ol class="timeline" data-timeline>
+  {items.map((item) => (
+    <li class="stage relative flex gap-3 pb-5 sm:gap-6">
+      {item.number < items.length && <span class="rail absolute top-11 bottom-0 left-[1.3rem] w-0.5 bg-brand-600" aria-hidden="true"></span>}
+      <span class="node relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-brand-600 bg-brand-600 font-extrabold text-white" aria-hidden="true">{item.number}</span>
+      <article class="panel min-w-0 flex-1 rounded-md border border-line bg-white p-5 sm:p-6">
+        <div>
+          <div class="min-w-0">
+            <h2 class="text-xl text-[#0a1a30]"><span class="sr-only">Stage {item.number}: </span>{item.title}</h2>
+            <div class="prose stage-text mt-2 text-base" set:html={item.html} />
+          </div>
+        </div>
+      </article>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .stage-text :global(p:first-child) { margin-top: 0; }
+  .stage-text :global(p:last-child) { margin-bottom: 0; }
+  .rail { transform-origin: top; }
+
+  /* Everything is visible without JavaScript. The script adds "waiting" to each stage. */
+  .node { transition: background-color .4s, border-color .4s, color .4s; }
+  .panel { transition: opacity .55s ease-out, transform .55s cubic-bezier(.2, .7, .2, 1); }
+  .rail { transition: transform .7s ease-in-out .25s; }
+  .waiting .node { background: #fff; border-color: #cfdff3; color: #7d97bb; transition: none; }
+  .waiting .panel { opacity: 0; transform: translateY(24px); transition: none; }
+  .waiting .rail { transform: scaleY(0); transition: none; }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const stages = document.querySelectorAll<HTMLElement>('[data-timeline] > li');
+    if (!stages.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const seen = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting && boundingClientRect.top > 0) continue;
+        seen.unobserve(target);
+        target.classList.remove('waiting');
+      }
+    }, { rootMargin: '0px 0px -12% 0px' });
+    stages.forEach((li) => { li.classList.add('waiting'); seen.observe(li); });
+  });
+</script>

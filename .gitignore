@@ -1,0 +1,23 @@
+node_modules/
+dist/
+.astro/
+.env
+release/
+update/
+deploy/uploaded.json
+
+# Local data
+data/
+storage/
+backups/
+writable/logs/*
+!writable/logs/index.html
+writable/cache/*
+!writable/cache/index.html
+config.local.php
+deploy/setup-key.txt
+
+# Made by the build
+public/img/
+public/videos/
+src/generated/

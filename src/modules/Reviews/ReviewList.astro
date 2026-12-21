@@ -1,0 +1,22 @@
+---
+export interface Review { author: string; rating: number; body: string; source: string; review_date: string | null; city?: string | null; photo?: string | null; initial?: string; meta?: string; stars?: string; noStars?: string }
+interface Props { reviews: Review[] }
+const { reviews } = Astro.props;
+const api = import.meta.env.PUBLIC_API_URL || '/api/v1';
+---
+<ul class="grid gap-5 sm:grid-cols-2">
+  {reviews.map((r) => (<Fragment><Fragment set:html={'<!--repeat:review-->'} />
+    <li class="flex flex-col rounded-md border border-[#dbe3ee] bg-white p-5">
+      <div class="flex items-center gap-3">
+        <span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-600 text-lg font-extrabold text-white" aria-hidden="true">{r.initial ?? r.author.trim().charAt(0).toUpperCase()}</span>
+        <span class="min-w-0">
+          <span class="block font-bold text-[#0a1a30]">{r.author}</span>
+          <span class="block text-xs text-ink-500">{r.meta ?? [r.city, r.source, r.review_date].filter(Boolean).join(' · ')}</span>
+        </span>
+      </div>
+      <p class="mt-3 text-lg text-[#f2a100]" role="img" aria-label={`${r.rating} out of 5`}>{r.stars ?? '★'.repeat(r.rating)}<span class="text-[#d6dee9]">{r.noStars ?? '★'.repeat(5 - r.rating)}</span></p>
+      <blockquote class="mt-1 leading-relaxed">{r.body}</blockquote>
+      {r.photo && <Fragment><Fragment set:html={'<!--if:photo-->'} /><img src={`${api}/media/file/${r.photo}`} alt={`Photo shared by ${r.author}`} width="360" height="160" loading="lazy" class="mt-3 h-40 w-full rounded-lg object-cover" /><Fragment set:html={'<!--/if:photo-->'} /></Fragment>}
+    </li>
+  <Fragment set:html={'<!--/repeat:review-->'} /></Fragment>))}
+</ul>

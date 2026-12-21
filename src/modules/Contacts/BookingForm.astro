@@ -1,0 +1,133 @@
+---
+// The enquiry form. Sends to POST /api/v1/bookings; enquiries appear in the admin panel under Enquiries.
+// To ask for another detail, add a field here and the same field in app/Modules/Contacts/Controllers/Contacts.php.
+import { site, whatsappLink } from '../../config/site';
+import { getServices } from '../../lib/api';
+
+interface Props {
+  /** Which page the enquiry came from. Allowed names are listed in Contacts.php (SOURCES). */
+  source: 'home' | 'service' | 'contact' | 'other';
+  heading?: string;
+  /** Preselects this service (on a service page the choice is then hidden). */
+  service?: string;
+  /** Short form: name, phone, service and a message. */
+  compact?: boolean;
+  /** Hide the message box in the short form. */
+  notes?: boolean;
+  /** Show call and WhatsApp buttons under the form. */
+  direct?: boolean;
+  /** Set when a page holds two forms with the same source, so field ids stay unique. */
+  uid?: string;
+}
+const { source, heading = 'Send an enquiry', service, compact = false, notes = true, direct = false, uid } = Astro.props;
+const services = await getServices();
+const id = `f-${uid ?? source}`;
+---
+<booking-form class:list={['card block', compact && 'rounded-md border-0 p-5 sm:p-6']}>
+  <div>
+    <h2 class:list={[compact ? 'text-xl font-extrabold tracking-tight text-[#0a1a30]' : 'text-xl']}>{heading}</h2>
+    <p class="mt-1 text-sm text-ink-500">{compact ? 'Name and mobile number are enough to start.' : 'Fields marked * are required.'}</p>
+  </div>
+  <noscript><p class="mt-3 font-semibold">This form needs JavaScript. Please call {site.phone}.</p></noscript>
+  <form method="post" class:list={['grid grid-cols-1 sm:grid-cols-2', compact ? 'mt-4 gap-x-3 gap-y-2.5' : 'mt-4 gap-3']}>
+    <input type="hidden" name="source" value={source} />
+    <p class="absolute -left-[9999px]" aria-hidden="true">
+      <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
+    </p>
+    <div><label class="label" for={`${id}-name`}>Name *</label>
+      <input class="field" id={`${id}-name`} name="name" required minlength="2" maxlength="80" autocomplete="name" /></div>
+    <div><label class="label" for={`${id}-phone`}>Mobile number *</label>
+      <input class="field" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" /></div>
+    {!compact && (
+      <>
+        <div><label class="label" for={`${id}-email`}>Email (optional)</label>
+          <input class="field" id={`${id}-email`} name="email" type="email" maxlength="120" autocomplete="email" /></div>
+        <div><label class="label" for={`${id}-date`}>Preferred date</label>
+          <input class="field" id={`${id}-date`} name="preferredDate" type="date" /></div>
+      </>
+    )}
+    {service && compact
+      ? <input type="hidden" name="serviceType" value={service} />
+      : services.length > 0 && (
+        <div class="sm:col-span-2"><label class="label" for={`${id}-service`}>Service</label>
+          <select class="field" id={`${id}-service`} name="serviceType">
+            <option value="">Select</option>
+            {services.map((s) => <option selected={s.name === service}>{s.name}</option>)}
+            <option>Other</option>
+          </select></div>
+      )}
+    {(!compact || notes) && (
+      <div class="sm:col-span-2"><label class="label" for={`${id}-notes`}>{compact ? 'How can we help?' : 'Message'}</label>
+        <textarea class="field" id={`${id}-notes`} name="requirements" rows={compact ? 2 : 4} maxlength="1500"></textarea></div>
+    )}
+    <div class="flex flex-wrap gap-3 sm:col-span-2">
+      <button type="submit" class:list={['btn', compact && 'min-h-12 w-full text-base']}>Send enquiry{compact && <span aria-hidden="true">→</span>}</button>
+    </div>
+    <p class="text-sm font-semibold empty:sr-only sm:col-span-2" role="status" aria-live="polite" data-status></p>
+    <p class:list={['text-ink-500 sm:col-span-2', compact ? 'text-xs' : 'text-sm']}>We use these details to reply to you. See our <a class="underline" href="/privacy-policy/">privacy policy</a>.</p>
+  </form>
+  {direct && (
+    <div class="mt-5 border-t border-line pt-4">
+      <p class="text-sm font-semibold text-navy">Prefer to talk? Reach us directly</p>
+      <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+        {site.phone && (
+          <a class="btn btn-dark w-full" href={`tel:${site.phoneIntl}`}>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+            Call {site.phone}
+          </a>
+        )}
+        {site.whatsapp && (
+          <a class="btn btn-light w-full" target="_blank" rel="noopener" href={whatsappLink(service ? `Hello, I would like to ask about ${service.toLowerCase()}.` : undefined)}>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#0f7a43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
+            WhatsApp
+          </a>
+        )}
+      </div>
+      {site.phone2 && <p class="mt-3 text-sm text-ink-500">Second number: <a class="font-semibold text-navy" href={`tel:+91${site.phone2.replace(/\D/g, "").slice(-10)}`}>{site.phone2}</a></p>}
+    </div>
+  )}
+</booking-form>
+
+<script>
+  const API = import.meta.env.PUBLIC_API_URL || '/api/v1';
+
+  class BookingFormElement extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!;
+      const status = this.querySelector<HTMLElement>('[data-status]')!;
+      const submit = form.querySelector<HTMLButtonElement>('[type=submit]')!;
+      const loaded = Date.now();
+      // The earliest date is today in India time.
+      const date = form.querySelector<HTMLInputElement>('[name=preferredDate]');
+      if (date) date.min = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
+
+      const say = (message: string, ok: boolean) => {
+        status.textContent = message;
+        status.style.color = ok ? '#146c2e' : '#b3261e';
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data: Record<string, string> = {};
+        for (const [k, v] of new FormData(form)) if (String(v).trim()) data[k] = String(v).trim();
+        submit.disabled = true;
+        say('Sending…', true);
+        try {
+          const res = await fetch(API + '/bookings', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...data, elapsedMs: Date.now() - loaded }),
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error([json.message].flat().filter(Boolean).join('. ') || 'Request failed');
+          form.reset();
+          say(`Thank you. Your enquiry is recorded. Reference: ${json.reference}`, true);
+        } catch (err) {
+          say(err instanceof TypeError ? 'We could not reach the server. Please call us.' : (err as Error).message, false);
+        } finally {
+          submit.disabled = false;
+        }
+      });
+    }
+  }
+  customElements.define('booking-form', BookingFormElement);
+</script>

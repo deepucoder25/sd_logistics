@@ -1,0 +1,74 @@
+---
+import { getServices } from '../../lib/api';
+import { site } from '../../config/site';
+import { assets } from '../../lib/assets';
+interface Props {
+  exclude?: string;
+  heading?: string;
+  /** Show only this many of the featured services. */
+  limit?: number;
+  /** Home page: only services that have a photo, as one grid, with a link to the full list. */
+  featured?: boolean;
+}
+const { exclude, heading, featured = false, limit } = Astro.props;
+const services = (await getServices()).filter((s) => s.slug !== exclude);
+
+// The home page shows the services that have a photo (assets/img/services/<slug>.jpg), in their set order.
+// Without photos it shows the first few services as plain cards.
+const withPhoto = services.filter((s) => assets.services[s.slug]);
+const featuredList = (withPhoto.length ? withPhoto : services).slice(0, limit);
+---
+{featured && featuredList.length > 0 && (
+  <div>
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+      {heading && <h2 class="section-title">{heading}</h2>}
+      <a class="text-sm font-semibold text-brand-600 underline underline-offset-4" href="/services/">All {services.length} services →</a>
+    </div>
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {featuredList.map((s) => {
+        const img = assets.services[s.slug];
+        return (
+          <li>
+            <a class="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-brand-500 hover:shadow-[0_14px_30px_-20px_rgba(10,26,48,0.5)]" href={`/services/${s.slug}/`}>
+              {img
+                ? <img src={img[0]!.src} width={img[0]!.width} height={img[0]!.height} alt={s.name} loading="lazy" class="aspect-[16/10] w-full object-cover object-[center_30%]" />
+                : <span class="block h-1.5 w-full bg-brand-600" aria-hidden="true"></span>}
+              <span class="flex flex-1 flex-col p-4">
+                <span class="text-base leading-snug font-bold text-navy group-hover:text-brand-600">{s.name}</span>
+                <span class="mt-1.5 text-sm leading-relaxed text-ink-500">{s.summary}</span>
+                <span class="mt-auto pt-4 text-sm font-semibold text-brand-600">Read more →</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+)}
+{!featured && services.length > 0 && (
+  <div>
+    {heading && <h2 class="section-title mb-7">{heading}</h2>}
+    <ul class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {services.map((s) => {
+        const img = assets.services[s.slug];
+        return (
+          <li>
+            <a class="service group flex flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-brand-500 hover:shadow-[0_14px_30px_-20px_rgba(10,26,48,0.5)]" href={`/services/${s.slug}/`}>
+              {img
+                ? <img src={img[0]!.src} width={img[0]!.width} height={img[0]!.height} alt={s.name} loading="lazy" class="aspect-[16/10] w-full object-cover object-[center_30%]" />
+                : <span class="block h-1.5 w-full bg-brand-600" aria-hidden="true"></span>}
+              <span class="flex flex-1 flex-col p-4">
+                <span class="text-base leading-snug font-bold text-navy group-hover:text-brand-600">{s.name}</span>
+                <span class="mt-1.5 text-sm leading-relaxed text-ink-500">{s.summary}</span>
+                <span class="mt-auto pt-3 text-sm font-semibold text-brand-600">Read more →</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="mt-8 border-t border-line pt-4 font-semibold text-ink">
+      Not sure which one fits? <a class="text-brand-600 underline underline-offset-2" href="/contact-us/">Tell us what you need</a>{site.phone && <> or call <a class="text-brand-600 underline underline-offset-2" href={`tel:${site.phoneIntl}`}>{site.phone}</a></>}.
+    </p>
+  </div>
+)}

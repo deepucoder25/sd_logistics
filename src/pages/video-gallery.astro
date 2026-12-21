@@ -1,0 +1,38 @@
+---
+import Layout from '../modules/Template/Layout.astro';
+import PageHero from '../modules/Template/PageHero.astro';
+import Cta from '../modules/Contacts/Cta.astro';
+import { site } from '../config/site';
+import { assets } from '../lib/assets';
+
+const title = 'Video Gallery';
+const crumbs = [{ name: 'Home', href: '/' }, { name: title, href: '/video-gallery/' }];
+const count = assets.videos.length + site.youtubeVideos.length;
+---
+<Layout title={`Video Gallery | ${site.name}`} crumbs={crumbs} noindex={count === 0}
+  description={`Videos of the work of ${site.name}, ${site.homeCity}.`}>
+  <PageHero title={title} crumbs={crumbs} />
+  <div class="wrap mt-6">
+    {count === 0 && (
+      <div class="rounded-lg border border-line bg-brand-50 p-8 text-center">
+        <p class="text-lg font-bold text-ink">Videos will be added here soon.</p>
+        <p class="mt-2">Meanwhile, see our <a class="font-semibold text-brand-600 underline" href="/gallery/">photo gallery</a>.</p>
+      </div>
+    )}
+    <ul class="grid gap-5 md:grid-cols-2">
+      {site.youtubeVideos.map((v) => (
+        <li>
+          <iframe class="aspect-video w-full rounded-md" src={`https://www.youtube-nocookie.com/embed/${v.id}`} title={v.title} loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
+          <p class="mt-2 font-semibold text-ink">{v.title}</p>
+        </li>
+      ))}
+      {assets.videos.map((v) => (
+        <li>
+          <video class="aspect-video w-full rounded-md bg-black" controls preload="metadata" playsinline src={v.src} aria-label={v.caption}></video>
+          <p class="mt-2 font-semibold text-ink">{v.caption}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+  <Cta />
+</Layout>

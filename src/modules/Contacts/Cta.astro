@@ -1,0 +1,22 @@
+---
+import { site } from '../../config/site';
+interface Props { heading?: string }
+const { heading = 'Have a question or a project in mind?' } = Astro.props;
+---
+<section class="cta mt-14 text-white sm:mt-20">
+  <div class="wrap flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between md:py-12">
+    <div class="max-w-xl">
+      <h2 class="text-2xl font-extrabold tracking-[-0.02em] text-white sm:text-[2rem]">{heading}</h2>
+      <p class="mt-2 text-[#b9d6ea]">Send both addresses, the date and the big items. We call you back.</p>
+    </div>
+    <div class="flex flex-wrap gap-3">
+      <a class="btn border-0 bg-white px-6 text-[#065080] hover:bg-[#eaf3fa]" href="/contact-us/" data-quote>Send an enquiry</a>
+      {site.phone && <a class="btn border border-white/40 bg-transparent px-6 whitespace-nowrap hover:bg-white/10" href={`tel:${site.phoneIntl}`}>Call {site.phone}</a>}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .cta { position: relative; overflow: hidden; background: #065080; }
+  .cta::before { content: ""; position: absolute; right: -4rem; top: -6rem; width: 18rem; height: 18rem; border-radius: 9999px; border: 40px solid rgb(255 255 255 / .05); pointer-events: none; }
+</style>

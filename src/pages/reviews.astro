@@ -1,0 +1,37 @@
+---
+import Layout from '../modules/Template/Layout.astro';
+import PageHero from '../modules/Template/PageHero.astro';
+import ReviewList, { type Review } from '../modules/Reviews/ReviewList.astro';
+import Cta from '../modules/Contacts/Cta.astro';
+import ContactAside from '../modules/Contacts/ContactAside.astro';
+import WriteReview from '../modules/Reviews/WriteReview.astro';
+import { need, type PageContent } from '../lib/api';
+import { fillPage } from '../lib/seo';
+import { site } from '../config/site';
+
+const page = fillPage(await need<PageContent>('/pages/reviews'));
+// A template: the backend copies this one review for each approved one, so new reviews need no rebuild.
+const reviews: Review[] = [{ author: '__VP_AUTHOR__', initial: '__VP_INITIAL__', meta: '__VP_META__', rating: '__VP_RATING__' as unknown as number,
+  stars: '__VP_STARS__', noStars: '__VP_NO_STARS__', body: '__VP_BODY__', source: '', review_date: null, photo: '__VP_PHOTO__' }];
+const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/reviews/' }];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
+  <div class="wrap mt-8 grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
+  <div class="min-w-0">
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    {site.googleRating && (
+      <p class="text-lg">Google rating: <strong>{site.googleRating} out of 5</strong>{site.googleReviewCount && ` from ${site.googleReviewCount} reviews`}.</p>
+    )}
+      <WriteReview />
+    </div>
+    <Fragment set:html={'<!--if:list-->'} />
+    <ReviewList reviews={reviews} />
+    <Fragment set:html={'<!--/if:list--><!--if:empty-->'} />
+    <p class="rounded-md border border-dashed border-[#c3d0e2] p-6 text-center">No reviews have been published on this website yet. Be the first to write one.</p>
+    <Fragment set:html={'<!--/if:empty-->'} />
+  </div>
+  <ContactAside />
+  </div>
+  <Cta />
+</Layout>

@@ -1,0 +1,18 @@
+---
+// The three newest posts, for the home page. Read when the site is built.
+import { need } from '../../lib/api';
+import BlogCard, { type Post } from './BlogCard.astro';
+
+const { items } = await need<{ items: Post[] }>('/blogs?limit=3');
+---
+{items.length > 0 && (
+  <section class="wrap mt-12" aria-labelledby="blog-title">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 id="blog-title" class="section-title mb-6">Latest from our blog</h2>
+      <a class="font-semibold text-brand-600 underline" href="/blog/">All articles</a>
+    </div>
+    <ul class="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((post) => <li><BlogCard post={post} level="h3" /></li>)}
+    </ul>
+  </section>
+)}

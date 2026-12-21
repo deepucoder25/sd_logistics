@@ -1,0 +1,27 @@
+---
+import Layout from '../modules/Template/Layout.astro';
+import PageHero from '../modules/Template/PageHero.astro';
+import Content from '../modules/Template/Content.astro';
+import BookingForm from '../modules/Contacts/BookingForm.astro';
+import { need, type PageContent } from '../lib/api';
+import { fillPage, businessLd } from '../lib/seo';
+import { site } from '../config/site';
+
+const page = fillPage(await need<PageContent>('/pages/contact-us'));
+const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/contact-us/' }];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site)]}>
+  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
+  <div class="wrap mt-8 grid items-start gap-10 lg:grid-cols-[1fr_28rem]">
+    <div>
+      <div class="card">
+        {site.phone && <p><span class="label">Phone</span><a class="text-2xl font-bold text-brand-600" href={`tel:${site.phoneIntl}`}>{site.phone}</a></p>}
+        {site.phone2 && <p class="mt-4"><span class="label">Second number</span><a class="text-xl font-bold text-brand-600" href={`tel:+91${site.phone2.replace(/\D/g, "").slice(-10)}`}>{site.phone2}</a></p>}
+        {<p class="mt-4" data-email hidden={!site.email}><span class="label">Email</span><a href={`mailto:${site.email}`}>{site.email}</a></p>}
+        <p class="mt-4"><span class="label">Address</span>{site.addressText}</p>
+      </div>
+      <Content page={page} />
+    </div>
+    <BookingForm source="contact" heading="Send an enquiry" compact />
+  </div>
+</Layout>
