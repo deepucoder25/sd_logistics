@@ -1,0 +1,42 @@
+---
+// A grid of city cards, used on /locations/ and the state pages. The city with our office is marked.
+import type { City } from '../../lib/api';
+interface Props { cities: City[]; heading?: 'h2' | 'h3' }
+const { cities, heading = 'h3' } = Astro.props;
+const Tag = heading;
+---
+<ul class="cc-grid">
+  {cities.map((c) => (
+    <li>
+      <a class="cc" href={`/city/${c.slug}/`}>
+        <span class="cc-ic" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+        </span>
+        <span class="cc-text">
+          <Tag class="cc-name">{c.name}</Tag>
+          {c.hasOffice ? <span class="cc-sub">Our office</span> : null}
+        </span>
+        <svg class="cc-go" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .cc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 40rem) { .cc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; } }
+  @media (min-width: 40rem) { .cc-go { display: block; } }
+  @media (min-width: 64rem) { .cc-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .cc { display: flex; align-items: center; gap: .6rem; height: 100%; padding: .6rem .7rem; border: 1px solid #ececec; border-radius: .65rem;
+    background: #fff; transition: border-color .2s ease, background-color .2s ease; }
+  .cc:hover { border-color: var(--color-brand-600); background: #fff7f7; }
+  .cc-ic { display: flex; flex: none; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: .5rem;
+    background: #fff1f1; color: var(--color-brand-600); transition: background-color .2s ease, color .2s ease; }
+  .cc:hover .cc-ic { background: var(--color-brand-600); color: #fff; }
+  .cc-text { min-width: 0; margin-right: auto; }
+  .cc-name { margin: 0; font-size: .95rem; font-weight: 800; line-height: 1.25; color: #171717; }
+  .cc-sub { display: inline-block; margin-top: .2rem; padding: .05rem .45rem; border-radius: 9999px; background: #fff1f1; font-size: .68rem; font-weight: 700; color: var(--color-brand-600); }
+  .cc-go { display: none; flex: none; color: var(--color-brand-600); transition: transform .2s ease; }
+  .cc:hover .cc-go { transform: translateX(2px); }
+  @media (prefers-reduced-motion: reduce) { .cc, .cc-ic, .cc-go { transition: none; } }
+</style>

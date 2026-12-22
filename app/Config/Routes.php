@@ -7,6 +7,8 @@ $routes->group('api/v1', static function (RouteCollection $routes): void {
     $routes->get('health', '\Modules\Pages\Controllers\Pages::health');
     $routes->get('services', '\Modules\Services\Controllers\Services::index');
     $routes->get('services/(:segment)', '\Modules\Services\Controllers\Services::show/$1');
+    $routes->get('cities', '\Modules\City\Controllers\City::index');
+    $routes->get('cities/(:segment)', '\Modules\City\Controllers\City::show/$1');
     $routes->get('pages/(:segment)', '\Modules\Pages\Controllers\Pages::pageByKey/$1');
     $routes->get('seo/redirects', '\Modules\Pages\Controllers\Pages::redirects');
 

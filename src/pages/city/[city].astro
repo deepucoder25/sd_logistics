@@ -1,0 +1,109 @@
+---
+// A city page: the home page hero with one slide of the city's own text, then the rest of the introduction
+// beside a photo, the steps of a move, the city's sections as cards, its questions and links to the other cities.
+// Text: content/cities/<slug>.md.
+import Layout from '../../modules/Template/Layout.astro';
+import Hero from '../../modules/Home/Hero.astro';
+import Content from '../../modules/Template/Content.astro';
+import CityGuide from '../../modules/City/CityGuide.astro';
+import LocationLinks from '../../modules/City/LocationLinks.astro';
+import CityProcess from '../../modules/City/CityProcess.astro';
+import { need, getCities, type PageContent } from '../../lib/api';
+import { fillPage, absolute, businessLd, serviceLd, faqLd } from '../../lib/seo';
+import { site } from '../../config/site';
+import { assets } from '../../lib/assets';
+
+export async function getStaticPaths() {
+  return (await getCities()).map((c) => ({ params: { city: c.slug } }));
+}
+const { city } = Astro.params;
+const location = await need<{ name: string; state: string; stateSlug: string; hasOffice: number; page: PageContent }>(`/cities/${city}`);
+const page = fillPage(location.page);
+const path = `/city/${city}/`;
+const crumbs = [
+  { name: 'Home', href: '/' },
+  { name: 'Locations', href: '/locations/' },
+  { name: location.state, href: `/location/${location.stateSlug}/` },
+  { name: location.name, href: path },
+];
+// The hero shows the first paragraph of the introduction; the rest opens the page below it.
+const paras = page.intro.match(/<p[\s>][\s\S]*?<\/p>/g) ?? [page.intro];
+const heroIntro = paras[0]!;
+const rest = paras.slice(1).join('');
+// One of the client's own photos per city, so the pages do not all look the same. The alt text says what is in it.
+const photos: Record<string, [string, string]> = {
+  gurugram: ['home-shifting', 'Dining table, chairs and cartons packed for shifting'],
+  delhi: ['road-transportation', 'Wrapped furniture loaded in a closed truck'],
+  noida: ['iba-approved-packers-movers', 'Sofa and cartons wrapped in stretch film'],
+  'greater-noida': ['logistics-services', 'Packed cartons, wrapped goods and a bench ready for loading'],
+  ghaziabad: ['car-transportation', 'Motorcycle wrapped in foam and plastic sheet for transport'],
+  faridabad: ['cargo-services', 'Goods packed in a wooden crate for transport'],
+};
+const [photoKey, photoAlt] = photos[city!] ?? ['road-transportation', 'Wrapped furniture loaded in a closed truck'];
+const photo = assets.services[photoKey] ?? assets.hero;
+const big = photo?.at(-1);
+// The city is an area served; the business address stays the real office.
+const schema = [
+  businessLd(Astro.site),
+  serviceLd(`Packers and movers in ${location.name}`, absolute(path, Astro.site), Astro.site, { '@type': 'City', name: location.name }),
+  ...faqLd(page.faqs),
+];
+const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z';
+---
+<Layout image={assets.hero?.[1]?.src} title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema}>
+  <Hero title={page.title} city={location.name} intro={heroIntro} single chip={location.state === location.name ? location.name : `${location.name}, ${location.state}`} points={[]} crumbs={crumbs.flatMap((c, i) => (i !== 2 ? [c] : location.state === location.name ? [] : [{ ...c, href: '' }]))}
+    link={{ href: '/locations/', label: 'See all the areas we serve' }} />
+  <div class="wrap page-grid">
+    <article class="page-main">
+      <div class="ct-lead">
+        <div>
+          <p class="ct-tag">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            Moving in {location.name}</p>
+          {rest && <div class="ct-intro" set:html={rest} />}
+          <div class="ct-cta">
+            <a class="btn btn-accent px-6" href="/contact-us/" data-quote>Get a quote in {location.name}</a>
+            {site.phone && <a class="ct-call" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={phonePath} /></svg>{site.phone}</a>}
+          </div>
+        </div>
+        {photo && big && (
+          <figure class="ct-photo">
+            <img src={photo[0]!.src} srcset={photo.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 40rem, 100vw"
+              width={big.width} height={big.height} alt={photoAlt} loading="lazy" decoding="async" />
+          </figure>
+        )}
+      </div>
+    </article>
+  </div>
+  <CityProcess city={location.name} />
+  <div class="wrap">
+    <div class="page-main">
+      <CityGuide page={{ ...page, intro: '' }} city={location.name} bare />
+      <div class="ct-faq"><Content page={{ ...page, sections: [] }} toc={false} /></div>
+      <LocationLinks exclude={city} bare />
+    </div>
+  </div>
+</Layout>
+
+<style>
+  /* City pages: the rest of the introduction on the left, the city's photo on the right in a red frame. */
+  .ct-lead { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 64rem) { .ct-lead { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3.5rem; } }
+  .ct-tag { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .85rem; border-radius: 9999px; background: #ffecee;
+    font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--color-brand-600); }
+  .ct-intro { margin-top: 1rem; font-size: 1.06rem; line-height: 1.8; color: #333; }
+  .ct-intro :global(p + p) { margin-top: .8rem; }
+  .ct-intro :global(a) { font-weight: 700; color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
+  .ct-cta { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 1.6rem; }
+  .ct-call { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; color: #171717; }
+  .ct-call svg { color: var(--color-brand-600); }
+  .ct-call:hover { color: var(--color-brand-600); }
+
+  .ct-photo { position: relative; margin: 0; padding: 0 .9rem .9rem 0; }
+  .ct-photo::before { content: ''; position: absolute; inset: .9rem 0 0 .9rem; border-radius: 1.1rem; background: linear-gradient(135deg, #ff1f35, #c40013); }
+  .ct-photo img { position: relative; display: block; width: 100%; height: auto; border-radius: 1.1rem; background: #f1f1f1; box-shadow: 0 20px 40px -28px rgb(23 23 23 / .7); }
+
+  .ct-faq { margin-top: 1rem; }
+  .ct-faq :global(.prose section:first-child h2) { margin-top: 3.5rem; }
+</style>

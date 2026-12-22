@@ -1,0 +1,42 @@
+---
+// All the areas we serve: a short intro from content/pages/locations.md, then the cities grouped by state.
+import Layout from '../modules/Template/Layout.astro';
+import PageHero from '../modules/Template/PageHero.astro';
+import CityCards from '../modules/City/CityCards.astro';
+import { need, getStates, type PageContent } from '../lib/api';
+import { fillPage, businessLd, absolute } from '../lib/seo';
+
+const page = fillPage(await need<PageContent>('/pages/locations'));
+const states = await getStates();
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations/' }];
+const schema = [
+  businessLd(Astro.site),
+  { '@type': 'ItemList', itemListElement: states.flatMap((s) => s.cities).map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `Packers and Movers in ${c.name}`, url: absolute(`/city/${c.slug}/`, Astro.site) })) },
+];
+---
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema}>
+  <PageHero title="Areas We Serve" crumbs={crumbs} />
+  <div class="wrap page-grid">
+    <article class="page-main">
+      <div class="page-intro mb-10" set:html={page.intro} />
+      {states.map((s) => (
+        <section class="loc-state" aria-labelledby={`st-${s.slug}`}>
+          <div class="loc-state-head">
+            <h2 id={`st-${s.slug}`}>{s.name}</h2>
+            <a href={`/location/${s.slug}/`}>Packers and movers in {s.name}
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+          </div>
+          <CityCards cities={s.cities} />
+        </section>
+      ))}
+    </article>
+  </div>
+</Layout>
+
+<style>
+  .loc-state + .loc-state { margin-top: 2.75rem; }
+  .loc-state-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1.1rem; }
+  .loc-state-head h2 { margin: 0; font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem); font-weight: 800; color: #171717; }
+  .loc-state-head a { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; font-weight: 700; color: var(--color-brand-600); }
+  .loc-state-head a:hover { text-decoration: underline; text-underline-offset: 3px; }
+</style>

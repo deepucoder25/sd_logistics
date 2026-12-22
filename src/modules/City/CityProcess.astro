@@ -1,0 +1,75 @@
+---
+// The steps of a move, on a city page: a full-width band with five numbered steps joined by a line.
+// Across on wide screens, down the left on phones. /how-it-works/ has the full story.
+interface Props { city: string }
+const { city } = Astro.props;
+const steps = [
+  { title: 'Tell us about the move', text: `Call, WhatsApp or send the form with both addresses in ${city}, the date and the main items.`,
+    icon: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>' },
+  { title: 'Survey', text: 'We see the goods at your home or on a video call, and note the floors, the lift and how close a truck can park.',
+    icon: '<circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/>' },
+  { title: 'Written quote', text: 'You get the charges in writing. Once you agree, we fix the date and the time.',
+    icon: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>' },
+  { title: 'Packing and loading', text: 'The team brings the packing material, labels each carton by room and loads heavy items at the bottom.',
+    icon: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>' },
+  { title: 'Delivery and unpacking', text: 'The goods are placed in the rooms you choose and the furniture is put back together.',
+    icon: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>' },
+];
+---
+<section class="cp" aria-labelledby="cp-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="kicker">How it works</p>
+        <h2 id="cp-title" class="sec-title">How a move in {city} <em>works, step by step</em></h2>
+      </div>
+      <a class="sec-link" href="/how-it-works/">Every step in detail
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+    </div>
+    <ol class="cp-list">
+      {steps.map((s, i) => (
+        <li class="cp-step">
+          <span class="cp-dot" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={s.icon} />
+          </span>
+          <div class="cp-card">
+            <span class="cp-no">Step {i + 1}</span>
+            <h3 class="cp-title">{s.title}</h3>
+            <p class="cp-text">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .cp { position: relative; margin-top: clamp(3rem, 2rem + 3vw, 4.5rem); padding-block: clamp(3rem, 2rem + 3vw, 4.5rem); overflow: hidden;
+    background: radial-gradient(60% 80% at 100% 0%, rgb(224 0 22 / .08), transparent 70%), linear-gradient(180deg, #fff6f6, #fff); }
+  .cp-list { position: relative; display: grid; gap: 1.25rem; margin: 2.5rem 0 0; padding: 0; list-style: none; }
+
+  /* Phones and tablets: a line down the left, a circle per step, the card beside it. */
+  .cp-list::before { content: ''; position: absolute; top: 1.5rem; bottom: 1.5rem; left: 1.5rem; width: 2px;
+    background: repeating-linear-gradient(180deg, var(--color-brand-600) 0 8px, transparent 8px 14px); opacity: .45; }
+  .cp-step { position: relative; display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .cp-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 9999px;
+    background: linear-gradient(135deg, #ff1f35, #c40013); color: #fff; box-shadow: 0 0 0 6px #fff, 0 12px 24px -10px rgb(224 0 22 / .7); }
+  .cp-card { min-width: 0; height: 100%; padding: 1.15rem 1.25rem; border: 1px solid #f0dede; border-radius: 1rem; background: #fff;
+    box-shadow: 0 16px 30px -26px rgb(0 0 0 / .45); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+  .cp-step:hover .cp-card { transform: translateY(-3px); border-color: #f1b9bf; box-shadow: 0 22px 36px -24px rgb(224 0 22 / .45); }
+  .cp-no { display: inline-block; padding: .15rem .6rem; border-radius: 9999px; background: #ffecee; font-size: .7rem; font-weight: 800;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--color-brand-600); }
+  .cp-title { margin-top: .6rem; font-size: 1.08rem; font-weight: 800; line-height: 1.3; color: var(--color-navy); }
+  .cp-text { margin-top: .45rem; font-size: .93rem; line-height: 1.65; color: var(--color-ink-700); }
+
+  /* Wide screens: five across, the circles on one line above the cards. */
+  @media (min-width: 64rem) {
+    .cp-list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.1rem; }
+    .cp-list::before { top: 1.75rem; bottom: auto; left: 10%; right: 10%; width: auto; height: 2px;
+      background: repeating-linear-gradient(90deg, var(--color-brand-600) 0 8px, transparent 8px 14px); }
+    .cp-step { grid-template-columns: 1fr; grid-template-rows: auto 1fr; justify-items: center; align-items: stretch; gap: 1.1rem; text-align: center; }
+    .cp-dot { width: 3.5rem; height: 3.5rem; }
+    .cp-card { width: 100%; padding: 1.25rem 1.1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .cp-card { transition: none; } .cp-step:hover .cp-card { transform: none; } }
+</style>

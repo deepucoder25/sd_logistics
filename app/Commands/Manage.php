@@ -28,6 +28,7 @@ class Manage extends BaseCommand
   admin password <username>                Password from ADMIN_PASSWORD
   admin disable <username>
   service list | publish <slug|all> | unpublish <slug|all>
+  city list | publish <slug|all> | unpublish <slug|all>
   redirect add <from> <to> [301|302]
   backup
   restore <backup-folder>';
@@ -74,7 +75,7 @@ class Manage extends BaseCommand
 
         match (true) {
             $command === 'migrate' => CLI::write($fresh ? 'Database created or updated' : 'Database is up to date'),
-            $command === 'seed' => CLI::write('Seeded ' . Seeder::run() . ' pages. New services start as drafts.'),
+            $command === 'seed' => CLI::write('Seeded ' . Seeder::run() . ' pages. New services and cities start as drafts.'),
             $command === 'admin' && $a === 'create' => [Maintenance::createAdmin($b, $password(), $c), CLI::write("Created {$c} {$b}")],
             $command === 'admin' && $a === 'password' => $this->setPassword($b, $password(), $must),
             $command === 'admin' && $a === 'disable' => [
@@ -85,6 +86,10 @@ class Manage extends BaseCommand
                 array_map('array_values', $db->all('SELECT slug, status FROM services ORDER BY sort_order')), ['slug', 'status']),
             $command === 'service' && in_array($a, ['publish', 'unpublish'], true) && $b !== '' => $must(
                 $db->run("UPDATE services SET status = ?, updated_at = ? WHERE ? IN ('all', slug)", $status($a), Vp::now(), $b)),
+            $command === 'city' && $a === 'list' => CLI::table(
+                array_map('array_values', $db->all('SELECT slug, status FROM cities ORDER BY sort_order')), ['slug', 'status']),
+            $command === 'city' && in_array($a, ['publish', 'unpublish'], true) && $b !== '' => $must(
+                $db->run("UPDATE cities SET status = ?, updated_at = ? WHERE ? IN ('all', slug)", $status($a), Vp::now(), $b)),
             $command === 'redirect' && $a === 'add' && str_starts_with($b, '/') && str_starts_with($c, '/') => [
                 $db->run('DELETE FROM redirects WHERE from_path = ?', $b),
                 $db->insert('redirects', ['from_path' => $b, 'to_path' => $c, 'status_code' => $d === '302' ? 302 : 301]),

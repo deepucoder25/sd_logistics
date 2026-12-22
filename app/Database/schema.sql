@@ -1,14 +1,24 @@
 -- {ID}, {LONG} and {END} are replaced for SQLite or MySQL. Times are ISO 8601 text in UTC.
+CREATE TABLE states (id {ID}, name VARCHAR(80) NOT NULL, slug VARCHAR(100) NOT NULL UNIQUE, created_at VARCHAR(30) NOT NULL) {END};
+
+CREATE TABLE cities (
+  id {ID}, state_id INTEGER NOT NULL, name VARCHAR(80) NOT NULL, slug VARCHAR(100) NOT NULL,
+  status VARCHAR(12) NOT NULL DEFAULT 'draft', has_office INTEGER NOT NULL DEFAULT 0, sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at VARCHAR(30) NOT NULL, updated_at VARCHAR(30) NOT NULL,
+  UNIQUE (state_id, slug), FOREIGN KEY (state_id) REFERENCES states(id)
+) {END};
+
 CREATE TABLE services (
   id {ID}, name VARCHAR(100) NOT NULL, slug VARCHAR(100) NOT NULL UNIQUE, summary VARCHAR(500) NOT NULL DEFAULT '',
   status VARCHAR(12) NOT NULL DEFAULT 'draft', sort_order INTEGER NOT NULL DEFAULT 0, updated_at VARCHAR(30) NOT NULL
 ) {END};
 
 CREATE TABLE pages (
-  id {ID}, page_key VARCHAR(150) NOT NULL UNIQUE, service_id INTEGER UNIQUE,
+  id {ID}, page_key VARCHAR(150) NOT NULL UNIQUE, service_id INTEGER UNIQUE, city_id INTEGER UNIQUE,
   title VARCHAR(200) NOT NULL, meta_title VARCHAR(200) NOT NULL, meta_description VARCHAR(300) NOT NULL,
   intro {LONG} NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'published', updated_at VARCHAR(30) NOT NULL,
-  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE
+  FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE CASCADE,
+  FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE CASCADE
 ) {END};
 
 CREATE TABLE page_sections (

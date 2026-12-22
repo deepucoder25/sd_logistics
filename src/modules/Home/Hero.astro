@@ -7,19 +7,25 @@ import { assets } from '../../lib/assets';
 // its own text on the left; the call buttons, the truck and the enquiry form stay put and load only once.
 // The first slide carries the page's h1. A slide whose photo is missing is left out (the first slide always stays).
 // "highlight" is the part of the page title shown in red (defaults to the city).
-interface Props { title: string; intro?: string; highlight?: string }
-const { title, intro, highlight = site.homeCity } = Astro.props;
+// "city" is used in the slide text; a city page passes its own name. A page that passes "single" shows only
+// the first slide (no arrows or dots), and can set that slide's chip, points and link.
+interface Props {
+  title: string; intro?: string; highlight?: string; city?: string; single?: boolean;
+  chip?: string; points?: string[]; link?: { href: string; label: string };
+  /** A breadcrumb shown above the slide text (city pages). A crumb with an empty href is plain text. */
+  crumbs?: { name: string; href: string }[];
+}
+const { title, intro, city = site.homeCity, highlight = city, single = false } = Astro.props;
 const [lead, tail] = highlight && title.includes(highlight) ? title.split(highlight) : [title, undefined];
 // Slide text is written around what people search for (packers and movers, house shifting, car transport,
 // part load / full truck load) with the city in each heading, and each slide links to its service page.
 interface Slide { photo: typeof assets.hero; chip: string; before: string; em?: string; after?: string; text: string; html?: boolean; points: string[]; link?: { href: string; label: string } }
-const city = site.homeCity;
 const slides: Slide[] = [
-  { photo: assets.hero, chip: site.eyebrow, before: lead ?? title, em: tail === undefined ? undefined : highlight, after: tail,
+  { photo: assets.hero, chip: Astro.props.chip ?? site.eyebrow, before: lead ?? title, em: tail === undefined ? undefined : highlight, after: tail,
     text: intro ?? `House shifting and office relocation in ${city}, with packing, loading, transport and unpacking done by one team. We move flats, independent houses and offices within ${city} and to other cities.`,
     html: !!intro,
-    points: ['Written quote before the move', 'Packing material brought by our team', `Local and intercity shifting from ${city}`],
-    link: { href: '/services/home-shifting/', label: `Home shifting in ${city}` } },
+    points: Astro.props.points ?? ['Written quote before the move', 'Packing material brought by our team', `Local and intercity shifting from ${city}`],
+    link: Astro.props.link ?? { href: '/services/home-shifting/', label: `Home shifting in ${city}` } },
   { photo: assets.services['car-transportation'] ?? null, chip: 'Car carrier · Bike transport', before: 'Car and bike transport ', em: `from ${city}`,
     text: `Shifting to another city? We pick up your car from your home in ${city} and carry it on a car carrier truck to your new address. Bikes and scooters are wrapped in foam and corrugated sheet and tied down for the trip.`,
     points: ['Door to door car transport', 'Condition report at pickup', 'Bike and scooter shifting'],
@@ -28,7 +34,7 @@ const slides: Slide[] = [
     text: `Book a part load for a few cartons or a full truck load for stock and machinery. We pick up from your shop, office or warehouse in ${city} and deliver to the door at the other end.`,
     points: ['Part load truck booking', 'Full truck load (FTL)', 'Pickup and door delivery'],
     link: { href: '/services/cargo-services/', label: `Cargo services in ${city}` } },
-].filter((s, i) => i === 0 || s.photo);
+].filter((s, i) => i === 0 || (!single && s.photo));
 
 // The truck is drawn once and used twice: upright, and flipped as its reflection on the wet road.
 const wheel = (x: number) => `<g class="wheel" style="transform-origin:${x}px 172px"><circle cx="${x}" cy="172" r="22" fill="#141414"/><circle cx="${x}" cy="172" r="10" fill="#d9d9d9"/><path d="M${x} 162v20M${x - 10} 172h20" stroke="#141414" stroke-width="3"/></g>`;
@@ -47,7 +53,7 @@ const truck = `
   <rect x="400" y="140" width="22" height="4" rx="2" fill="#fff" opacity=".7"/>
   ${wheel(140)}${wheel(300)}${wheel(448)}`;
 ---
-<section class="hero">
+<section class:list={['hero', { 'hero-compact': !!Astro.props.crumbs }]}>
   <div class="hero-bg" aria-hidden="true">
     {slides.map((s, i) => s.photo && (
       <img class:list={['hero-photo', { 'is-active': i === 0 }]} data-slide-bg={i} src={s.photo.at(-1)!.src}
@@ -58,8 +64,17 @@ const truck = `
     <span class="hero-sun"></span>
   </div>
 
-  <div class="wrap relative z-10 grid items-center gap-8 pt-7 pb-20 lg:grid-cols-[1fr_25rem] lg:gap-12 lg:pt-9 lg:pb-14">
+  <div class="wrap relative z-10 grid items-center gap-8 pt-7 pb-20 lg:grid-cols-[1fr_25rem] lg:items-start lg:gap-12 lg:pt-9 lg:pb-14">
     <div class="min-w-0">
+      {Astro.props.crumbs && (
+        <nav class="hero-crumbs" aria-label="Breadcrumb">
+          <ol>
+            {Astro.props.crumbs.map((c, i, all) => i < all.length - 1
+              ? <li>{c.href ? <a href={c.href}>{c.name}</a> : <span>{c.name}</span>}<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></li>
+              : <li><span aria-current="page">{c.name}</span></li>)}
+          </ol>
+        </nav>
+      )}
       {/* All slides sit in the same grid cell, so the block is as tall as the tallest slide and nothing jumps. */}
       <div class="hero-slider" data-hero-slider aria-roledescription="carousel" aria-label="What we do">
         <div class="hero-slides">
@@ -74,6 +89,7 @@ const truck = `
                 </p>
                 <Heading class="hero-title">{s.before}{s.em && <em>{s.em}</em>}{s.after}</Heading>
                 {s.html ? <div class="hero-lead" set:html={s.text} /> : <p class="hero-lead">{s.text}</p>}
+                {s.points.length > 0 && (
                 <ul class="hero-points">
                   {s.points.map((p) => (
                     <li>
@@ -82,6 +98,7 @@ const truck = `
                     </li>
                   ))}
                 </ul>
+                )}
                 {s.link && (
                   <a class="hero-more" href={s.link.href}>
                     {s.link.label}
@@ -248,6 +265,14 @@ const truck = `
 </script>
 
 <style is:global>
+  /* A white pill, so the breadcrumb stays readable over the hero photo. */
+  .hero-crumbs { margin-bottom: 1rem; }
+  .hero-crumbs ol { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .4rem .95rem; border: 1px solid #f1d3d3; border-radius: 9999px;
+    background: rgb(255 255 255 / .94); box-shadow: 0 8px 20px -14px rgb(0 0 0 / .45); font-size: .82rem; font-weight: 600; color: #333; }
+  .hero-crumbs li { display: inline-flex; align-items: center; gap: .4rem; }
+  .hero-crumbs a:hover { color: var(--color-brand-600); }
+  .hero-crumbs svg { color: var(--color-brand-600); }
+  .hero-crumbs [aria-current] { font-weight: 700; color: var(--color-brand-600); }
   .hero { position: relative; isolation: isolate; overflow: hidden; color: #171717;
     background: linear-gradient(180deg, #fffdfc 0%, #fff6f5 55%, #ffeceb 100%); }
   .hero-bg > * { position: absolute; pointer-events: none; }
@@ -385,7 +410,9 @@ const truck = `
 
   .hero-truck { display: none; position: relative; width: 100%; max-width: 23rem; height: auto; margin-top: -1rem; margin-bottom: -2.5rem; filter: drop-shadow(0 20px 24px rgb(90 10 20 / .18)); }
   @media (min-width: 40rem) { .hero-truck { display: block; } }
-  @media (min-width: 64rem) { .hero-truck { top: -3rem; margin-left: auto; margin-right: 0; } }
+  @media (min-width: 64rem) { .hero-truck { top: -5.5rem; margin-left: auto; margin-right: 0; margin-bottom: -5rem; }
+    /* City pages have no cards under the hero, so the hero can end right under the truck. */
+    .hero-compact .hero-truck { margin-bottom: -9rem; } }
 
   /* The form on a white card with a red header strip. */
   .hero-form { position: relative; }

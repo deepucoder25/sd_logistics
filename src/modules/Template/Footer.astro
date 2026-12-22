@@ -3,9 +3,9 @@ import { site, whatsappLabel } from '../../config/site';
 import comp from '../../generated/site.json';
 import { assets } from '../../lib/assets';
 import { socialIcon } from '../../lib/social';
-import { getServices } from '../../lib/api';
+import { getServices, getCities } from '../../lib/api';
 import Cta from '../Contacts/Cta.astro';
-const services = await getServices();
+const [services, cities] = await Promise.all([getServices(), getCities().catch(() => [])]);
 const logo = assets.logo?.[0];
 const year = new Date().getFullYear();
 const gstin = (comp as { gstin?: string }).gstin;
@@ -75,6 +75,17 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
       </div>
     </div>
 
+    {cities.length > 0 && (
+      <nav class="ft-cities" aria-label="Areas we serve">
+        <div class="wrap flex flex-wrap items-center gap-x-6 gap-y-3 py-6">
+          <p class="ft-cities-h"><a href="/locations/">Areas we serve</a></p>
+          <ul class="flex flex-wrap gap-x-5 gap-y-2">
+            {cities.map((c) => <li><a class="ft-city" href={`/city/${c.slug}/`}>Packers and Movers in {c.name}</a></li>)}
+          </ul>
+        </div>
+      </nav>
+    )}
+
     <div class="ft-bottom">
       <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-[.8rem] text-[#9a9a9a]">
         <p>&copy; {year} {site.name}{gstin && <span class="ml-2 border-l border-white/15 pl-2">GSTIN {gstin}</span>}</p>
@@ -113,6 +124,10 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
   .ft-contact:hover { color: #ff6b78; }
   .ft-addr { display: block; margin-top: .15rem; font-size: .86rem; line-height: 1.55; color: #cfcfcf; }
   .ft-addr:hover { color: #fff; }
+  .ft-cities { border-top: 1px solid rgb(255 255 255 / .08); }
+  .ft-cities-h { font-size: .82rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #ff6b78; }
+  .ft-city { font-size: .9rem; color: #d4d4d4; transition: color .2s ease; }
+  .ft-city:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
   .ft-bottom { border-top: 1px solid rgb(255 255 255 / .08); background: #0b0b0b; }
   .social-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
   .social { display: flex; flex-wrap: wrap; gap: .5rem; }

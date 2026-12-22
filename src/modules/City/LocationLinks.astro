@@ -1,0 +1,38 @@
+---
+// Links to the other city pages, shown near the end of a city page.
+import { getCities } from '../../lib/api';
+interface Props { exclude?: string; bare?: boolean }
+const { exclude, bare = false } = Astro.props;
+const cities = (await getCities()).filter((c) => c.slug !== exclude);
+---
+{cities.length > 0 && (
+  <section class:list={['ll', bare ? 'll-bare' : 'sec']} aria-labelledby="ll-title">
+    <div class:list={{ wrap: !bare }}>
+      <div class="sec-head">
+        <div>
+          <p class="kicker">Locations</p>
+          <h2 id="ll-title" class="sec-title">Other areas <em>we serve</em></h2>
+        </div>
+        <a class="sec-link" href="/locations/">All locations
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </div>
+      <ul class="ll-list">
+        {cities.map((c) => (
+          <li><a class="ll-chip" href={`/city/${c.slug}/`}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+            Packers and Movers in {c.name}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .ll-bare { margin-top: 3.5rem; }
+  .ll-bare .sec-title { font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem); }
+  .ll-list { display: flex; flex-wrap: wrap; gap: .75rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+  .ll-chip { display: inline-flex; align-items: center; gap: .5rem; padding: .75rem 1.1rem; border: 1px solid #ececec; border-radius: 9999px;
+    background: #fff; font-size: .93rem; font-weight: 700; color: #171717; transition: border-color .2s ease, color .2s ease, background-color .2s ease; }
+  .ll-chip svg { color: var(--color-brand-600); }
+  .ll-chip:hover { border-color: var(--color-brand-600); background: #fff4f4; color: var(--color-brand-600); }
+</style>

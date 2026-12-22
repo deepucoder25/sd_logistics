@@ -1,0 +1,43 @@
+---
+// A state page: the cities we serve in one state.
+import Layout from '../../modules/Template/Layout.astro';
+import PageHero from '../../modules/Template/PageHero.astro';
+import CityCards from '../../modules/City/CityCards.astro';
+import { getStates } from '../../lib/api';
+import { businessLd, absolute } from '../../lib/seo';
+import { site } from '../../config/site';
+
+export async function getStaticPaths() {
+  return (await getStates()).map((s) => ({ params: { state: s.slug }, props: { state: s } }));
+}
+const { state } = Astro.props as { state: Awaited<ReturnType<typeof getStates>>[number] };
+const names = state.cities.map((c) => c.name);
+const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+const office = state.cities.find((c) => c.hasOffice);
+const crumbs = [{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations/' }, { name: state.name, href: `/location/${state.slug}/` }];
+const schema = [
+  businessLd(Astro.site),
+  { '@type': 'ItemList', itemListElement: state.cities.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `Packers and Movers in ${c.name}`, url: absolute(`/city/${c.slug}/`, Astro.site) })) },
+];
+---
+<Layout title={`Packers and Movers in ${state.name} | ${site.name.replace(/ Packers and Movers$/, '')}`} crumbs={crumbs} schema={schema}
+  description={`House shifting, office moves and vehicle transport in ${list}. Choose your city for local details from ${site.name}.`}>
+  <PageHero title={`Packers and Movers in ${state.name}`} crumbs={crumbs} />
+  <div class="wrap page-grid">
+    <div class="page-main">
+      <div class="page-intro mb-8">
+        <p>We shift homes, offices and vehicles in {list}.{office
+          ? ` Our office is in ${office.name}, so a survey there can usually be arranged at short notice.`
+          : ` Our office is in ${site.homeCity}, and our team comes to you for the survey and on moving day.`} Choose your city to read about local access, packing and booking.</p>
+      </div>
+      <h2 class="sr-only">Cities in {state.name}</h2>
+      <CityCards cities={state.cities} />
+      <p class="loc-back"><a href="/locations/">See all the areas we serve</a></p>
+    </div>
+  </div>
+</Layout>
+
+<style>
+  .loc-back { margin-top: 2rem; }
+  .loc-back a { font-weight: 700; color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
+</style>

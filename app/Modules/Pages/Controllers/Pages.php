@@ -32,7 +32,7 @@ class Pages extends Api
 
     public function pageByKey(string $key)
     {
-        $page = $this->db()->get("SELECT * FROM pages WHERE page_key = ? AND status = 'published' AND service_id IS NULL", $key)
+        $page = $this->db()->get("SELECT * FROM pages WHERE page_key = ? AND status = 'published' AND service_id IS NULL AND city_id IS NULL", $key)
             ?? throw ApiError::notFound('Page not found');
 
         return PageContent::of($page);

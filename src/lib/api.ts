@@ -11,6 +11,7 @@ export interface PageContent {
   sections: { heading: string; html: string }[];
   faqs: { question: string; answerText: string; html: string }[];
 }
+export interface City { name: string; slug: string; state: string; stateSlug: string; hasOffice: number; updated_at: string }
 export interface ServiceSummary { name: string; slug: string; summary: string; updated_at: string }
 
 export async function get<T>(path: string): Promise<T | null> {
@@ -39,3 +40,10 @@ function cached<T>(path: string): Promise<T> {
   return value;
 }
 export const getServices = () => cached<ServiceSummary[]>('/services');
+/** Published cities, in their set order. */
+export const getCities = () => cached<City[]>('/cities');
+/** The states that have published cities, each with its cities, in the cities' order. */
+export const getStates = async () => {
+  const cities = await getCities();
+  return [...new Map(cities.map((c) => [c.stateSlug, c.state]))].map(([slug, name]) => ({ slug, name, cities: cities.filter((c) => c.stateSlug === slug) }));
+};

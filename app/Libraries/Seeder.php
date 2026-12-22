@@ -52,11 +52,11 @@ final class Seeder
         return [$meta, substr($text, $at + 5)];
     }
 
-    public static function savePage(string $key, array $page, ?int $serviceId = null): void
+    public static function savePage(string $key, array $page, ?int $serviceId = null, ?int $cityId = null): void
     {
         $db = Db::instance();
         $id = $db->insert('pages', [
-            'page_key' => $key, 'service_id' => $serviceId, 'title' => $page['title'],
+            'page_key' => $key, 'service_id' => $serviceId, 'city_id' => $cityId, 'title' => $page['title'],
             'meta_title' => $page['metaTitle'], 'meta_description' => $page['metaDescription'], 'intro' => $page['intro'],
             'updated_at' => Vp::now(),
         ]);
@@ -76,6 +76,15 @@ final class Seeder
             $db->run('DELETE FROM page_faqs WHERE page_id = ?', $row['id']);
             $db->run('DELETE FROM pages WHERE id = ?', $row['id']);
         }
+    }
+
+    public static function state(string $name): int
+    {
+        $db = Db::instance();
+        $slug = Vp::slugify($name);
+        $row = $db->get('SELECT id FROM states WHERE slug = ?', $slug);
+
+        return $row ? (int) $row['id'] : $db->insert('states', ['name' => $name, 'slug' => $slug, 'created_at' => Vp::now()]);
     }
 
     /** Re-running refreshes page text from the files but keeps each draft or published choice. */
@@ -122,6 +131,26 @@ final class Seeder
                 }
                 self::dropPages('service_id', $id);
                 self::savePage("service:{$slug}", $page, serviceId: $id);
+                $pages++;
+            }
+            // City pages: content/cities/<slug>.md. The header gives "name:", "state:", "order:" and,
+            // for the city with our office, "office: yes". A new city starts as a draft.
+            foreach (glob("{$content}/cities/*.md") as $file) {
+                $slug = basename($file, '.md');
+                $page = self::parsePage(file_get_contents($file));
+                $fields = ['state_id' => self::state($page['state'] ?? 'Haryana'), 'name' => $page['name'] ?? ucfirst($slug),
+                    'sort_order' => (int) ($page['order'] ?? 999), 'has_office' => ($page['office'] ?? '') === 'yes' ? 1 : 0,
+                    'updated_at' => Vp::now()];
+                $city = $db->get('SELECT id FROM cities WHERE slug = ?', $slug);
+                if ($city) {
+                    $id = (int) $city['id'];
+                    $db->run('UPDATE cities SET state_id = ?, name = ?, sort_order = ?, has_office = ?, updated_at = ? WHERE id = ?',
+                        ...[...array_values($fields), $id]);
+                } else {
+                    $id = $db->insert('cities', $fields + ['slug' => $slug, 'created_at' => Vp::now()]);
+                }
+                self::dropPages('city_id', $id);
+                self::savePage("city:{$slug}", $page, cityId: $id);
                 $pages++;
             }
 

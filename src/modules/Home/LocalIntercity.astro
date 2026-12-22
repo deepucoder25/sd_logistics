@@ -1,7 +1,8 @@
 ---
 // Home page content block: how a move inside the city differs from a move to another city. Plain text, two columns.
 import { site } from '../../config/site';
-const city = site.homeCity;
+interface Props { city?: string }
+const { city = site.homeCity } = Astro.props;
 ---
 <section class="sec li" aria-labelledby="li-title">
   <div class="wrap">

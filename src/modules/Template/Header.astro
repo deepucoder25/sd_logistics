@@ -1,11 +1,12 @@
 ---
 import { site, whatsappLabel } from '../../config/site';
 import { assets } from '../../lib/assets';
-import { getServices } from '../../lib/api';
+import { getServices, getStates } from '../../lib/api';
 const logo = assets.logo?.[0];
 const path = Astro.url.pathname;
 
 const services = await getServices().catch(() => []);
+const states = await getStates().catch(() => []);
 
 // The desktop menu. Services is filled from the database. An item with children gets a dropdown;
 // more than six children open as a wide panel.
@@ -26,7 +27,7 @@ const menu: Item[] = [
     { label: 'Photo gallery', href: '/gallery/' },
     { label: 'Video gallery', href: '/video-gallery/' },
   ]),
-  L('Locations', '/locations/'),
+  L('Locations', '/locations/', states.map((s) => ({ label: s.name, href: `/location/${s.slug}/` }))),
   L('Contact', '/contact-us/'),
 ];
 const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
