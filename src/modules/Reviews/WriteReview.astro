@@ -61,7 +61,7 @@ const STARS = [1, 2, 3, 4, 5];
         <circle cx="26" cy="26" r="24" fill="none" stroke="#0f7a43" stroke-width="3" />
         <path d="m15 27 8 8 15-17" fill="none" stroke="#0f7a43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
       </svg>
-      <p class="mt-3 text-xl font-extrabold text-[#0a1a30]">Thank you!</p>
+      <p class="mt-3 text-xl font-extrabold text-[#171717]">Thank you!</p>
       <p class="mt-1 text-ink-500">Your review will appear after we check it.</p>
       <button type="button" class="btn mt-4" data-close>Done</button>
     </div>
@@ -73,27 +73,27 @@ const STARS = [1, 2, 3, 4, 5];
     width: min(100% - 1.5rem, 25rem); max-height: 92dvh; margin: auto; padding: 0; overflow: hidden auto;
     border: 0; border-radius: 1rem; background: #fff; color: inherit;
   }
-  .wr::backdrop { background: rgb(18 38 63 / 0.65); }
+  .wr::backdrop { background: rgb(30 30 30 / 0.65); }
   .wr[open] { animation: wr-pop 0.35s cubic-bezier(0.22, 1.2, 0.36, 1); }
-  .wr .bar { height: 5px; background: #e3edf9; }
-  .wr .bar span { display: block; height: 100%; width: 33%; background: linear-gradient(90deg, #2a66a8, #f2a100); transition: width 0.4s ease; }
-  .wr .close { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; font-size: 1.6rem; line-height: 1; color: #0a1a30; cursor: pointer; }
-  .wr .close:hover { background: #f4f6fa; }
+  .wr .bar { height: 5px; background: #ffe9eb; }
+  .wr .bar span { display: block; height: 100%; width: 33%; background: linear-gradient(90deg, #e00016, #f2a100); transition: width 0.4s ease; }
+  .wr .close { position: absolute; top: 0.6rem; right: 0.6rem; z-index: 1; width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; font-size: 1.6rem; line-height: 1; color: #171717; cursor: pointer; }
+  .wr .close:hover { background: #f6f6f6; }
   .wr fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   .wr .step:not([hidden]) { animation: wr-next 0.35s ease-out; }
   .wr.back .step:not([hidden]) { animation-name: wr-prev; }
-  .wr .title { padding: 0; margin: 0.25rem 0 0.75rem; font-size: 1.35rem; font-weight: 800; color: #0a1a30; }
-  .wr .opt { font-weight: 500; font-size: 0.75rem; color: #6b7a90; }
+  .wr .title { padding: 0; margin: 0.25rem 0 0.75rem; font-size: 1.35rem; font-weight: 800; color: #171717; }
+  .wr .opt { font-weight: 500; font-size: 0.75rem; color: #6b6b6b; }
   .wr .stars { display: flex; justify-content: center; gap: 0.25rem; }
-  .wr .stars label { font-size: 2.75rem; line-height: 1; color: #d6dee9; cursor: pointer; transition: color 0.15s, scale 0.15s; }
+  .wr .stars label { font-size: 2.75rem; line-height: 1; color: #e0e0e0; cursor: pointer; transition: color 0.15s, scale 0.15s; }
   .wr .stars label:hover { scale: 1.15; }
   .wr .stars label.on { color: #f2a100; animation: wr-star 0.35s ease-out backwards; }
-  .wr .stars label:has(:focus-visible) { outline: 2px solid #2a66a8; border-radius: 0.5rem; }
+  .wr .stars label:has(:focus-visible) { outline: 2px solid #e00016; border-radius: 0.5rem; }
   .wr .mood { margin: 0.25rem 0 0.75rem; text-align: center; font-weight: 700; color: #8a5300; }
-  .wr .photo { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border: 2px dashed #c3d0e2; border-radius: 0.75rem; cursor: pointer; }
-  .wr .photo:hover, .wr .photo:has(:focus-visible) { border-color: #2a66a8; background: #f4f8fd; }
+  .wr .photo { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border: 2px dashed #d6d6d6; border-radius: 0.75rem; cursor: pointer; }
+  .wr .photo:hover, .wr .photo:has(:focus-visible) { border-color: #e00016; background: #fff7f7; }
   .wr .photo img { width: 3.5rem; height: 3.5rem; border-radius: 0.5rem; object-fit: cover; }
-  .wr .photo small { display: block; font-size: 0.75rem; color: #6b7a90; }
+  .wr .photo small { display: block; font-size: 0.75rem; color: #6b6b6b; }
   .wr .error { margin-top: 0.5rem; font-size: 0.875rem; font-weight: 700; color: #b3261e; }
   .wr .error:empty { display: none; }
   .wr .field.bad { border-color: #b3261e; box-shadow: 0 0 0 1px #b3261e; }

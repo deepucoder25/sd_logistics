@@ -29,7 +29,7 @@ const featuredList = (withPhoto.length ? withPhoto : services).slice(0, limit);
         const img = assets.services[s.slug];
         return (
           <li>
-            <a class="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-brand-500 hover:shadow-[0_14px_30px_-20px_rgba(10,26,48,0.5)]" href={`/services/${s.slug}/`}>
+            <a class="group flex h-full flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-brand-500 hover:shadow-[0_14px_30px_-20px_rgba(23,23,23,0.5)]" href={`/services/${s.slug}/`}>
               {img
                 ? <img src={img[0]!.src} width={img[0]!.width} height={img[0]!.height} alt={s.name} loading="lazy" class="aspect-[16/10] w-full object-cover object-[center_30%]" />
                 : <span class="block h-1.5 w-full bg-brand-600" aria-hidden="true"></span>}
@@ -53,7 +53,7 @@ const featuredList = (withPhoto.length ? withPhoto : services).slice(0, limit);
         const img = assets.services[s.slug];
         return (
           <li>
-            <a class="service group flex flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-brand-500 hover:shadow-[0_14px_30px_-20px_rgba(10,26,48,0.5)]" href={`/services/${s.slug}/`}>
+            <a class="service group flex flex-col overflow-hidden rounded-md border border-line bg-white transition hover:border-brand-500 hover:shadow-[0_14px_30px_-20px_rgba(23,23,23,0.5)]" href={`/services/${s.slug}/`}>
               {img
                 ? <img src={img[0]!.src} width={img[0]!.width} height={img[0]!.height} alt={s.name} loading="lazy" class="aspect-[16/10] w-full object-cover object-[center_30%]" />
                 : <span class="block h-1.5 w-full bg-brand-600" aria-hidden="true"></span>}
@@ -68,7 +68,7 @@ const featuredList = (withPhoto.length ? withPhoto : services).slice(0, limit);
       })}
     </ul>
     <p class="mt-8 border-t border-line pt-4 font-semibold text-ink">
-      Not sure which one fits? <a class="text-brand-600 underline underline-offset-2" href="/contact-us/">Tell us what you need</a>{site.phone && <> or call <a class="text-brand-600 underline underline-offset-2" href={`tel:${site.phoneIntl}`}>{site.phone}</a></>}.
+      Not sure which one fits? <a class="text-brand-600 underline underline-offset-2" href="/contact-us/">Tell us what you need</a>{site.phone && <> or call <a class="text-brand-600 underline underline-offset-2" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>{site.phone}</a></>}.
     </p>
   </div>
 )}

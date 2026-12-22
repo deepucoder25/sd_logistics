@@ -1,0 +1,23 @@
+---
+// Stacked cartons and a "Based in" tag, drawn in SVG. Used where there is no photo.
+import { site } from '../../config/site';
+---
+<div class="boxes-art" aria-hidden="true">
+  <svg viewBox="0 0 420 360" class="w-full">
+    <rect x="20" y="20" width="380" height="320" rx="28" fill="#fff0f1" />
+    <path d="M20 250 400 160v152a28 28 0 0 1-28 28H48a28 28 0 0 1-28-28z" fill="#ffe1e4" />
+    <g class="bx bx1"><rect x="70" y="196" width="130" height="104" rx="6" fill="#c98a4b" /><path d="M70 196h130v20H70z" fill="#b57a3e" /><rect x="125" y="196" width="20" height="104" fill="#e6c08f" opacity=".7" /><rect x="88" y="252" width="56" height="26" rx="3" fill="#fff" /><path d="M95 261h40M95 269h26" stroke="#171717" stroke-width="3" stroke-linecap="round" /></g>
+    <g class="bx bx2"><rect x="210" y="216" width="120" height="84" rx="6" fill="#d59a5c" /><path d="M210 216h120v18H210z" fill="#c18648" /><rect x="260" y="216" width="20" height="84" fill="#ecc998" opacity=".7" /><rect x="224" y="262" width="28" height="22" rx="3" fill="#e00016" /><path d="m231 273 4 4 8-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+    <g class="bx bx3"><rect x="100" y="116" width="110" height="80" rx="6" fill="#d59a5c" /><path d="M100 116h110v18H100z" fill="#c18648" /><rect x="145" y="116" width="20" height="80" fill="#ecc998" opacity=".7" /><text x="155" y="176" text-anchor="middle" font-size="15" font-weight="800" fill="#7a4b1c" font-family="inherit">FRAGILE</text></g>
+    <g class="tag"><rect x="236" y="70" width="140" height="92" rx="14" fill="#171717" /><text x="306" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#ff8a95" font-family="inherit" letter-spacing="2">BASED IN</text><text x="306" y="134" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="inherit">{site.homeCity}</text><circle cx="306" cy="70" r="9" fill="#e00016" /></g>
+    <path d="M40 300h340" stroke="#171717" stroke-width="4" stroke-linecap="round" opacity=".15" />
+      </svg>
+</div>
+<style>
+  .boxes-art { position: relative; max-width: 30rem; margin-inline: auto; width: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .boxes-art :global(.bx3) { animation: bx-float 4s ease-in-out infinite; }
+    .boxes-art :global(.tag) { animation: bx-float 4s ease-in-out infinite; animation-delay: -2s; }
+  }
+  @keyframes bx-float { 50% { transform: translateY(-6px); } }
+</style>

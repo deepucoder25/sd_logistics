@@ -1,46 +1,41 @@
 ---
-import { site } from '../../config/site';
+import { site, whatsappLabel } from '../../config/site';
+import comp from '../../generated/site.json';
 import { assets } from '../../lib/assets';
 import { socialIcon } from '../../lib/social';
 import { getServices } from '../../lib/api';
 const services = await getServices();
 const logo = assets.logo?.[0];
 const year = new Date().getFullYear();
+const gstin = (comp as { gstin?: string }).gstin;
 
 // Legal pages sit on the bottom line, so they are left out of the Company list.
 const LEGAL = ['/privacy-policy/', '/terms-and-conditions/'];
-const all = [...site.nav.filter((n) => n.href !== '/services/'), ...site.footerLinks];
+const seen = new Set<string>();
+const all = [...site.nav.filter((n) => n.href !== '/services/'), ...site.footerLinks].filter((n) => !seen.has(n.href) && seen.add(n.href));
 const company = all.filter((n) => !LEGAL.includes(n.href));
 const legal = all.filter((n) => LEGAL.includes(n.href));
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.addressText)}`;
-
-
 const wa = site.whatsapp ? `+${site.whatsapp.slice(0, 2)} ${site.whatsapp.slice(2, 7)} ${site.whatsapp.slice(7)}` : '';
+const arrow = '<path d="m9 6 6 6-6 6" />';
 ---
-<footer class="ft mt-14 sm:mt-20">
+<footer class="ft">
   <div class="ft-body">
-    <div class="wrap grid gap-10 pt-12 pb-9 lg:grid-cols-[1.15fr_1.5fr_1.25fr] lg:gap-12">
-      <div>
+    <div class="wrap grid grid-cols-2 gap-x-5 gap-y-10 pt-16 pb-10 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr] lg:gap-10">
+      <div class="col-span-2 sm:col-span-1">
         <a href="/" class="ft-logo">
           {logo
-            ? <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} loading="lazy" class="h-auto w-36" />
+            ? <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} loading="lazy" class="h-auto w-40" />
             : <span class="font-extrabold text-navy">{site.name}</span>}
         </a>
-        <p class="mt-4 max-w-xs leading-relaxed text-[#c7dbeb]">{site.tagline}{site.established && ` Serving customers since ${site.established}.`}</p>
-        <ul class="mt-5 grid gap-3">
-          {site.phone && <li class="ft-row"><span class="ft-chip" style="--c:#f0a30a"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11 11 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.57 3.600a1 1 0 0 1-.25 1z" /></svg></span><a class="ft-contact" href={`tel:${site.phoneIntl}`}>{site.phone}{site.phone2 && <span class="ft-sub">{site.phone2}</span>}</a></li>}
-          {site.whatsapp && <li class="ft-row"><span class="ft-chip" style="--c:#25b866"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.350A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.150-1.800 1.200-.5.050-1 .25-3.400-.7-2.900-1.150-4.700-4.100-4.850-4.300-.15-.2-1.150-1.500-1.150-2.900s.75-2.050 1-2.350c.25-.3.550-.35.750-.35h.55c.2 0 .4 0 .6.450.2.500.7 1.700.75 1.850.1.150.1.300 0 .5-.1.150-.15.300-.3.450l-.45.500c-.15.150-.3.300-.15.600.15.300.7 1.150 1.500 1.850 1.050.9 1.900 1.200 2.200 1.350.3.150.45.100.6-.1.200-.2.700-.8.900-1.100.2-.3.350-.25.600-.15.250.1 1.600.75 1.900.9.300.15.450.2.550.35.100.1.100.7-.15 1.350z" /></svg></span><a class="ft-contact" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">{wa}<span class="ft-sub">Chat on WhatsApp</span></a></li>}
-          <li class="ft-row"><span class="ft-chip" style="--c:#2fa8e6"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z" /></svg></span><a class="ft-contact ft-addr" href={mapLink} target="_blank" rel="noopener"><address class="not-italic">{site.addressText}</address></a></li>
-          <li class="ft-row" data-email hidden={!site.email}><span class="ft-chip" style="--c:#8b7cf6"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg></span><a class="ft-contact" href={`mailto:${site.email}`}>{site.email}</a></li>
-        </ul>
-        <p class="ft-follow">Follow us</p>
+        <p class="mt-5 max-w-xs text-[.92rem] leading-relaxed text-[#bdbdbd]">{site.tagline}</p>
         <div class="social-row">
           {/* Links added in the admin panel (Settings) appear here. */}
           <ul class="social" aria-label="Social media" data-social hidden={!site.social.length}>
             {site.social.map((s) => <li><a href={s.url} target="_blank" rel="noopener" title={s.name} aria-label={s.name} set:html={socialIcon(s)} /></li>)}
           </ul>
           <ul class="social" aria-label="Contact on">
-            {site.whatsapp && <li><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp" set:html={socialIcon({ name: 'WhatsApp', url: 'https://wa.me/' })} /></li>}
+            {site.whatsapp && <li><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" title="WhatsApp" aria-label={whatsappLabel()} set:html={socialIcon({ name: 'WhatsApp', url: 'https://wa.me/' })} /></li>}
             <li><a href={mapLink} target="_blank" rel="noopener" title="Find us on Google Maps" aria-label="Find us on Google Maps" set:html={socialIcon({ name: 'Google Maps', url: 'https://maps.google.com' })} /></li>
           </ul>
         </div>
@@ -48,26 +43,38 @@ const wa = site.whatsapp ? `+${site.whatsapp.slice(0, 2)} ${site.whatsapp.slice(
 
       {services.length > 0 && (
         <nav aria-label="Services">
-          <p class="ft-h">Services</p>
-          <ul class="mt-4 columns-1 gap-x-6 sm:columns-2">
-            {services.map((s) => <li class="break-inside-avoid"><a class="ft-link" href={`/services/${s.slug}/`}>{s.name}</a></li>)}
+          <p class="ft-h">Our services</p>
+          <ul class="ft-list">
+            {services.map((s) => <li><a class="ft-link" href={`/services/${s.slug}/`}><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />{s.name}</a></li>)}
           </ul>
         </nav>
       )}
 
       <nav aria-label="Company">
         <p class="ft-h">Company</p>
-        <ul class="mt-4 columns-2 gap-x-6">
-          {company.map((n) => <li class="break-inside-avoid"><a class="ft-link" href={n.href}>{n.label}</a></li>)}
+        <ul class="ft-list">
+          {company.map((n) => <li><a class="ft-link" href={n.href}><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} />{n.label}</a></li>)}
         </ul>
-        <a class="ft-quote" href="/contact-us/" data-quote>Send an enquiry <span aria-hidden="true">→</span></a>
       </nav>
+
+      <div class="col-span-2 sm:col-span-1">
+        <p class="ft-h">Get in touch</p>
+        <ul class="mt-5 grid gap-4">
+          {site.phone && <li class="ft-row"><span class="ft-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg></span>
+            <span><span class="ft-sub">Call us</span><a class="ft-contact" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>{site.phone}</a>{site.phone2 && <a class="ft-contact" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}>{site.phone2}</a>}</span></li>}
+          {site.whatsapp && <li class="ft-row"><span class="ft-chip ft-chip-wa"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg></span>
+            <span><span class="ft-sub">WhatsApp</span><a class="ft-contact" href={`https://wa.me/${site.whatsapp}`} aria-label={whatsappLabel()} target="_blank" rel="noopener">{wa}</a></span></li>}
+          <li class="ft-row" data-email hidden={!site.email}><span class="ft-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg></span>
+            <span><span class="ft-sub">Email</span><a class="ft-contact" href={`mailto:${site.email}`}>{site.email}</a></span></li>
+          <li class="ft-row"><span class="ft-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg></span>
+            <span><span class="ft-sub">Office</span><a class="ft-addr" href={mapLink} target="_blank" rel="noopener"><address class="not-italic">{site.addressText}</address></a></span></li>
+        </ul>
+      </div>
     </div>
 
-
     <div class="ft-bottom">
-      <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4 text-xs text-[#a9c4da]">
-        <p>&copy; {year} {site.name}</p>
+      <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-[.8rem] text-[#9a9a9a]">
+        <p>&copy; {year} {site.name}{gstin && <span class="ml-2 border-l border-white/15 pl-2">GSTIN {gstin}</span>}</p>
         <ul class="flex flex-wrap gap-x-5">
           {legal.map((n) => <li><a class="hover:text-white" href={n.href}>{n.label}</a></li>)}
           <li><a class="hover:text-white" href="#top" data-top>Back to top ↑</a></li>
@@ -79,35 +86,36 @@ const wa = site.whatsapp ? `+${site.whatsapp.slice(0, 2)} ${site.whatsapp.slice(
 
 <style is:global>
   body > footer.ft { padding-bottom: 0; }
-  .ft-body { padding-bottom: calc(var(--dock, 0px) + env(safe-area-inset-bottom)); position: relative; overflow: hidden; color: #c7dbeb; font-size: .9rem;
-    background: radial-gradient(40rem 22rem at 100% 0%, rgb(47 168 230 / .26), transparent 65%), radial-gradient(30rem 18rem at 0% 100%, rgb(240 163 10 / .1), transparent 65%), linear-gradient(160deg, #05253d 0%, #065080 65%, #0a6aa6 100%); }
-  .ft-body::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, #f0a30a, #2fa8e6 50%, #25b866); }
-
-  .ft-logo { display: inline-block; padding: .55rem .85rem; border-radius: .8rem; background: #fff; box-shadow: 0 14px 28px -18px rgb(0 0 0 / .6); }
-  .ft-h { display: inline-block; font-size: .78rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #fff; }
-  .ft-h::after { content: ""; display: block; width: 2rem; height: 3px; margin-top: .5rem; border-radius: 9999px; background: linear-gradient(90deg, #f0a30a, #ffc247); }
-
-  .ft-row { display: flex; align-items: flex-start; gap: .7rem; }
-  .ft-row[hidden] { display: none; }
-  .ft-chip { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: .6rem; color: #fff; background: var(--c); box-shadow: 0 8px 14px -8px var(--c); }
-  .ft-contact { display: block; padding-top: .1rem; font-size: .95rem; font-weight: 700; line-height: 1.35; color: #fff; transition: color .2s ease; }
-  .ft-contact:hover { color: #ffc247; }
-  .ft-sub { display: block; font-size: .78rem; font-weight: 500; color: #a9c4da; }
-  .ft-addr { font-size: .85rem; font-weight: 500; color: #dbe9f4; }
-
-  .ft-link { position: relative; display: inline-block; padding: .2rem 0; color: #c7dbeb; transition: color .2s ease, transform .2s ease; }
+  .ft { margin-top: clamp(3rem, 2rem + 4vw, 5rem); }
+  .cta-wrap + footer.ft, main:has(> .cta-wrap:last-child) + footer.ft { margin-top: -5rem; }
+  main:has(> .cta-wrap:last-child) + footer.ft .ft-body > .wrap:first-child { padding-top: 8rem; }
+  .ft-body { position: relative; overflow: hidden; color: #cfcfcf; font-size: .9rem; background: #111;
+    padding-bottom: calc(var(--dock, 0px) + env(safe-area-inset-bottom));
+    background-image: radial-gradient(34rem 20rem at 100% 100%, rgb(224 0 22 / .16), transparent 70%); }
+  .ft-logo { display: inline-block; padding: .6rem .9rem; border-radius: .7rem; background: #fff; }
+  .ft-h { position: relative; padding-bottom: .8rem; font-size: 1rem; font-weight: 800; color: #fff; }
+  .ft-h::after { content: ""; position: absolute; left: 0; bottom: 0; width: 2.5rem; height: 3px; background: var(--color-brand-600); }
+  .ft-h::before { content: ""; position: absolute; left: 2.8rem; bottom: 0; width: .6rem; height: 3px; background: var(--color-brand-600); }
+  .ft-list { display: grid; gap: .15rem; margin-top: 1.1rem; }
+  .ft-link { display: inline-flex; align-items: baseline; gap: .45rem; padding: .3rem 0; color: #c4c4c4; transition: color .2s ease, transform .2s ease; }
+  .ft-link svg { flex: none; align-self: center; color: var(--color-brand-500); }
+  @media (max-width: 35.99rem) { .ft-link { gap: .35rem; font-size: .86rem; line-height: 1.35; } .ft-link svg { align-self: flex-start; margin-top: .2rem; } }
   .ft-link:hover { color: #fff; transform: translateX(4px); }
-  .ft-quote { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.1rem; padding: .65rem 1.1rem; border-radius: .7rem; font-size: .9rem; font-weight: 700; color: #05253d;
-    background: linear-gradient(135deg, #ffc247, #f0a30a); transition: transform .2s ease, filter .2s ease; }
-  .ft-quote:hover { transform: translateY(-2px); filter: brightness(1.05); }
-  .ft-bottom { border-top: 1px solid rgb(255 255 255 / .12); background: rgb(3 24 40 / .35); }
-
-  .ft-follow { margin-top: 1.4rem; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #a9c4da; }
-  .social-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+  .ft-row { display: flex; align-items: flex-start; gap: .8rem; }
+  .ft-row[hidden] { display: none; }
+  .ft-chip { display: grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border-radius: .6rem; color: #fff; background: var(--color-brand-600); }
+  .ft-chip-wa { background: #0f7a43; }
+  .ft-sub { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8c8c8c; }
+  .ft-contact { display: block; margin-top: .1rem; font-size: .98rem; font-weight: 700; color: #fff; transition: color .2s ease; }
+  .ft-contact:hover { color: #ff6b78; }
+  .ft-addr { display: block; margin-top: .15rem; font-size: .86rem; line-height: 1.55; color: #cfcfcf; }
+  .ft-addr:hover { color: #fff; }
+  .ft-bottom { border-top: 1px solid rgb(255 255 255 / .08); background: #0b0b0b; }
+  .social-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
   .social { display: flex; flex-wrap: wrap; gap: .5rem; }
   .social[hidden] { display: none; }
-  .social a { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .7rem; background: rgb(255 255 255 / .12); color: #fff; transition: background-color .2s ease, color .2s ease, transform .2s ease; }
-  .social a:hover { background: #f0a30a; color: #05253d; transform: translateY(-2px); }
+  .social a { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .6rem; background: rgb(255 255 255 / .08); color: #fff; transition: background-color .2s ease, transform .2s ease; }
+  .social a:hover { background: var(--color-brand-600); transform: translateY(-2px); }
 </style>
 
 <script>

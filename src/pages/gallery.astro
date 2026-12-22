@@ -20,7 +20,7 @@ const photos = assets.gallery;
           <a href={p.variants.at(-1)!.src} class="group block overflow-hidden rounded-md" data-full data-caption={p.caption}>
             <img src={p.variants[0]!.src} srcset={p.variants.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 22rem, (min-width: 640px) 50vw, 100vw"
               width={p.variants[0]!.width} height={p.variants[0]!.height} alt={p.caption} loading="lazy"
-              class="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
+              class="aspect-[4/3] w-full bg-[#f1f1f1] object-contain transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" />
           </a>
           <p class="mt-2 text-sm font-semibold text-ink">{p.caption}</p>
         </li>

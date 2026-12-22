@@ -1,311 +1,274 @@
 ---
-// The home page text: a short intro, then one card per topic with a "Read more" fold.
+// The home page text from content/pages/home.md: an about block, one card per "##" section, and the questions.
 import type { PageContent } from '../../lib/api';
+import { site } from '../../config/site';
+import BoxesArt from './BoxesArt.astro';
 import { assets } from '../../lib/assets';
-import { site, whatsappLink } from '../../config/site';
-import ThinkingMan from './ThinkingMan.astro';
 
-/** 'faq' renders only the questions, so the page can place them lower down. */
+/** 'main' renders the about block and the section cards, 'faq' only the questions. */
 interface Props { page: PageContent; only?: 'main' | 'faq' }
 const { page, only } = Astro.props;
 const showMain = only !== 'faq';
 const showFaq = only !== 'main';
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-// Each section shows a gallery photo: the first section the first photo, and so on. No photos, no pictures.
-const sections = page.sections.map((s, i) => ({ ...s, id: slug(s.heading), img: assets.gallery[i] }));
-const firstPara = (html: string) => html.match(/<p[\s>][\s\S]*?<\/p>/)?.[0] ?? '';
-const lead = firstPara(page.intro) || page.intro;
-const preview = (html: string) => {
-  const p = firstPara(html);
-  const rest = html.slice(html.indexOf(p) + p.length);
-  const ul = rest.match(/^\s*<ul[^>]*>[\s\S]*?<\/ul>/)?.[0];
-  if (!ul) return p;
-  const items = ul.match(/<li[\s\S]*?<\/li>/g) ?? [];
-  return p + '<ul>' + items.slice(0, 4).join('') + '</ul>';
-};
-const shownFaqs = page.faqs.slice(0, 4);
-const moreFaqs = page.faqs.slice(4);
+const sections = page.sections.map((s) => ({ ...s, id: slug(s.heading) }));
+const lead = page.intro.match(/<p[\s>][\s\S]*?<\/p>/)?.[0] ?? page.intro;
+// Real photos from the client's moves. Each frame takes the photo's own shape, so nothing is cropped.
+const pick = [
+  { file: 'Wardrobe wrapped in stretch film', label: 'Marked before loading' },
+  { file: 'Mattresses wrapped in blue sheets', label: 'Wrapped and taped' },
+  { file: 'Household goods packed and stacked', service: 'warehousing', label: 'Packed and stacked' },
+];
+const photos = pick.flatMap((p) => {
+  const g = p.service ? (assets.services[p.service] ? { caption: p.file, variants: assets.services[p.service]! } : undefined) : assets.gallery.find((x) => x.caption === p.file);
+  const big = g?.variants.at(-1);
+  return g && big ? [{ caption: g.caption, label: p.label, v: g.variants, w: big.width, h: big.height }] : [];
+});
+const points = [
+  { title: 'One team, start to finish', text: 'The people who pack your home also load, drive, unload and set the furniture up again.',
+    icon: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.2A4.5 4.5 0 0 1 21 18.5"/>' },
+  { title: 'Price after we see the goods', text: 'We look at what you are moving, then give you the charges in writing.',
+    icon: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>' },
+  { title: 'Local and intercity', text: `Moves within ${site.homeCity} and from ${site.homeCity} to other cities.`,
+    icon: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>' },
+  { title: 'GST invoice', text: 'We bill with a GST invoice, which offices and companies usually need.',
+    icon: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>' },
+];
 ---
 {showMain && (<>
-<section class="wrap mt-12 sm:mt-16" aria-labelledby="about-title">
-  <div class="grid items-start gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
-    <div>
-      <p class="eyebrow">About {site.name}</p>
-      <h2 id="about-title" class="mt-3 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-navy sm:text-[2.6rem]">Straight answers <span class="text-[#065080]">before you decide</span></h2>
-      <div class="lead mt-5 text-[1.0625rem] leading-relaxed text-ink-700" set:html={lead} />
-    </div>
-
-    <aside class="talk">
-      <p class="talk-kicker">Talk to a real person</p>
-      <p class="talk-title">Tell us what you need. We reply the same day.</p>
-      <div class="mt-5 grid gap-2.5">
-        {site.phone && (
-          <a class="talk-btn talk-btn-solid" href={`tel:${site.phoneIntl}`}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
-            Call {site.phone}
-          </a>
-        )}
-        {site.whatsapp && (
-          <a class="talk-btn talk-btn-line" target="_blank" rel="noopener" href={whatsappLink()}>
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
-            Message on WhatsApp
-          </a>
-        )}
+<section class="sec about" aria-labelledby="about-title">
+  <div class="wrap grid items-center gap-14 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+    {photos.length >= 2 ? (
+      <div class="ab-media" data-about>
+        <span class="ab-blob" aria-hidden="true"></span>
+        {photos.map((p, i) => (
+          <figure class={`ab-photo ab-photo-${i + 1}`} style={`aspect-ratio:${p.w}/${p.h}`}>
+            <img src={p.v[0]!.src} srcset={p.v.map((v) => `${v.src} ${v.width}w`).join(', ')}
+              sizes={i === 0 ? '(min-width: 1024px) 18rem, 55vw' : '(min-width: 1024px) 14rem, 42vw'}
+              width={p.w} height={p.h} alt={`${p.caption}, packed by ${site.name}`} loading="lazy" decoding="async" />
+            <figcaption>{p.label}</figcaption>
+          </figure>
+        ))}
+        <div class="ab-badge">
+          <span class="ab-badge-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.6" /></svg></span>
+          <span><span class="ab-badge-k">Our office</span><span class="ab-badge-v">Gowshala Road, {site.homeCity}</span></span>
+        </div>
+        <div class="ab-tag" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5Z" /><path d="m3 8 9 5 9-5M12 13v8" /></svg>
+          Real photos from our moves
+        </div>
       </div>
-      <ul class="talk-facts">
-        {site.established && <li><b>{site.established}</b><span>Serving since</span></li>}
-        {site.happyClients && <li><b>{site.happyClients}</b><span>Happy clients</span></li>}
-        {site.googleRating && <li><b>{site.googleRating}</b><span>Google rating</span></li>}
-      </ul>
-    </aside>
-  </div>
+    ) : <BoxesArt />}
 
+    <div>
+      <p class="kicker">About us</p>
+      <h2 id="about-title" class="sec-title">A moving team <em>you can visit</em></h2>
+      <div class="about-lead" set:html={lead} />
+      <ul class="ab-points">
+        {points.map((p) => (
+          <li class="ab-point">
+            <span class="ab-point-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={p.icon} /></span>
+            <span><span class="ab-point-t">{p.title}</span><span class="ab-point-d">{p.text}</span></span>
+          </li>
+        ))}
+      </ul>
+      <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+        <a class="btn px-6" href="/about-us/">More about us</a>
+        {site.phone && <a class="ab-call" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
+          <span class="ab-call-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg></span>
+          <span><span class="ab-call-k">Call now</span><span class="ab-call-v">{site.phone}</span></span>
+        </a>}
+      </div>
+    </div>
+  </div>
 </section>
 
 {sections.length > 0 && (
-  <section class="wrap mt-16 sm:mt-24" aria-labelledby="story-title" data-story>
-    <div class="story">
-      <div class="story-side">
-        <p class="eyebrow">How we work</p>
-        <h2 id="story-title" class="mt-3 text-3xl leading-[1.12] font-extrabold tracking-[-0.025em] text-navy sm:text-4xl">What to expect, <span class="text-[#065080]">in plain words</span></h2>
-        <ol class="story-steps" aria-label="Topics">
-          {sections.map((s, i) => (
-            <li><a href={`#${s.id}`} data-step={i}><span class="dot">{String(i + 1).padStart(2, '0')}</span><span class="name">{s.heading}</span></a></li>
-          ))}
-        </ol>
-        <div class="story-bar" aria-hidden="true"><i data-bar></i></div>
+  <section class="sec topics" aria-labelledby="topics-title">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <p class="kicker">Good to know</p>
+        <h2 id="topics-title" class="sec-title">What we move, <em>and what it costs</em></h2>
       </div>
-
-      <ol class="chapters">
+      <div class="topic-grid">
         {sections.map((s, i) => (
-          <li id={s.id} class:list={['chapter', !s.img && 'chapter-plain']} data-chapter={i} style={`--i:${i}`}>
-            {s.img && (
-              <div class="ch-photo">
-                <img src={s.img.variants[s.img.variants.length > 1 ? 1 : 0]!.src}
-                  srcset={s.img.variants.slice(0, 3).map((v) => `${v.src} ${v.width}w`).join(', ')}
-                  sizes="(min-width: 1024px) 16rem, (min-width: 640px) 14rem, 100vw"
-                  width={s.img.variants[1]?.width ?? s.img.variants[0]!.width} height={s.img.variants[1]?.height ?? s.img.variants[0]!.height}
-                  alt={s.img.caption} loading="lazy" />
-              </div>
-            )}
-            <div class="ch-body">
-              <span class="ch-count" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <p class="ch-kicker">Step {i + 1} of {sections.length}</p>
-              <h3 class="topic-title">{s.heading}</h3>
-              <div class="ch-text home-prose" set:html={preview(s.html)} />
-            </div>
-          </li>
+          <article id={s.id} class="topic">
+            <span class="topic-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="topic-title">{s.heading}</h3>
+            <div class="topic-body" set:html={s.html} />
+          </article>
         ))}
-      </ol>
+      </div>
     </div>
   </section>
 )}
-
 </>)}
 
 {showFaq && page.faqs.length > 0 && (
-  <section id="questions" class="wrap mt-16 scroll-mt-20 sm:mt-24">
-    <div class="faq-head">
-      <p class="eyebrow">Good to know</p>
-      <h2 class="mt-3 text-3xl font-extrabold tracking-[-0.025em] text-navy sm:text-4xl">Common <span class="text-[#065080]">questions</span></h2>
-    </div>
-    <div class="faq-layout">
-      <div class="faq-art" aria-hidden="false"><ThinkingMan /></div>
-      <div>
-        <div class="faq-cards">
-          {shownFaqs.map((f) => (
-            <details>
-              <summary>{f.question}</summary>
-              <div class="answer"><Fragment set:html={f.html} /></div>
-            </details>
-          ))}
-        </div>
-        {moreFaqs.length > 0 && (
-          <details class="faq-fold">
-            <summary class="faq-fold-btn"><span class="more">Show {moreFaqs.length} more questions</span><span class="less">Show fewer questions</span></summary>
-            <div class="faq-cards mt-3">
-              {moreFaqs.map((f) => (
-                <details>
-                  <summary>{f.question}</summary>
-                  <div class="answer"><Fragment set:html={f.html} /></div>
-                </details>
-              ))}
-            </div>
-          </details>
-        )}
+  <section id="questions" class="sec faq-sec scroll-mt-20" aria-labelledby="faq-title">
+    <span class="faq-glow" aria-hidden="true"></span>
+    <div class="wrap relative">
+      <div class="faq-head">
+        <p class="kicker justify-center">FAQs</p>
+        <h2 id="faq-title" class="sec-title">Questions people ask <em>before a move</em></h2>
+        <p class="faq-sub">Short answers to what most people want to know. Tap a question to open it.</p>
       </div>
+      <div class="faq-list" data-faq>
+        {page.faqs.map((f, i) => (
+          <details class="faq-item" open={i === 0}>
+            <summary>
+              <span class="faq-q-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span class="faq-q">{f.question}</span>
+              <span class="faq-plus" aria-hidden="true"></span>
+            </summary>
+            <div class="faq-a"><div class="faq-a-in"><Fragment set:html={f.html} /></div></div>
+          </details>
+        ))}
+      </div>
+      <p class="faq-more"><a href="/faqs/">See all questions
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a></p>
     </div>
   </section>
 )}
 
-<style is:global>
-  :root { --logo-blue: #065080; }
-  .eyebrow { display: inline-flex; align-items: center; gap: .7rem; font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--logo-blue); }
-  .eyebrow::before { content: ""; width: 1.75rem; height: 2px; background: var(--logo-blue); }
-  .eyebrow.justify-center::after { content: ""; width: 1.75rem; height: 2px; background: var(--logo-blue); }
+<style>
+  .about-lead { margin-top: 1.1rem; font-size: 1.05rem; line-height: 1.75; color: var(--color-ink-700); }
+  .about-lead :global(a) { color: var(--color-brand-600); font-weight: 600; }
+  .about { overflow: hidden; }
 
-  .talk { position: relative; overflow: hidden; padding: 1.6rem; border-radius: 1.25rem; color: #fff; background: var(--logo-blue); box-shadow: 0 28px 50px -30px rgb(6 80 128 / .8); }
-  .talk::after { content: ""; position: absolute; right: -3.5rem; top: -3.5rem; width: 11rem; height: 11rem; border-radius: 9999px; border: 28px solid rgb(255 255 255 / .06); pointer-events: none; }
-  .talk-kicker { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a9cde6; }
-  .talk-title { margin-top: .5rem; font-size: 1.35rem; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; }
-  .talk-btn { display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 3rem; border-radius: .7rem; font-weight: 700; font-size: .95rem; transition: background-color .2s ease, transform .2s ease; }
-  .talk-btn:hover { transform: translateY(-1px); }
-  .talk-btn-solid { background: #fff; color: var(--logo-blue); }
-  .talk-btn-solid:hover { background: #eaf3fa; }
-  .talk-btn-line { border: 1.5px solid rgb(255 255 255 / .45); color: #fff; }
-  .talk-btn-line:hover { background: rgb(255 255 255 / .1); }
-  .talk-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid rgb(255 255 255 / .18); list-style: none; }
-  .talk-facts b { display: block; font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
-  .talk-facts span { display: block; margin-top: .15rem; font-size: .75rem; color: #a9cde6; }
+  /* Photo collage: a tall photo on the left, two smaller ones stepped down on the right. */
+  .ab-media { position: relative; display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; align-items: start; max-width: 34rem; width: 100%; margin-inline: auto; padding: 0 0 3rem; }
+  .ab-blob { position: absolute; z-index: 0; inset: 8% -6% 14% 18%; border-radius: 2rem; background: linear-gradient(140deg, #ffe3e6, #fff4f5 60%, transparent); }
+  .ab-photo { position: relative; z-index: 1; overflow: hidden; margin: 0; border-radius: 1.1rem; background: #eee; border: 5px solid #fff;
+    box-shadow: 0 30px 50px -30px rgb(23 23 23 / .55); transition: transform .9s cubic-bezier(.25, .8, .25, 1), box-shadow .9s ease; }
+  .ab-photo img { display: block; width: 100%; height: 100%; object-fit: contain; transition: transform 1.2s cubic-bezier(.25, .8, .25, 1); }
+  .ab-photo:hover { transform: translateY(-6px); box-shadow: 0 36px 56px -30px rgb(224 0 22 / .45); }
+  .ab-photo:hover img { transform: scale(1.04); }
+  .ab-photo figcaption { position: absolute; left: .6rem; bottom: .6rem; padding: .3rem .65rem; border-radius: 9999px; font-size: .72rem; white-space: nowrap; font-weight: 700; color: #fff;
+    background: rgb(17 17 17 / .72); backdrop-filter: blur(4px); }
+  .ab-photo-1 { grid-row: 1 / span 2; }
+  .ab-photo-2 { margin-top: 2.5rem; }
+  @media (max-width: 40rem) { .ab-media { padding-bottom: 4.6rem; } }
+  @media (max-width: 30rem) { .ab-photo figcaption { left: .4rem; bottom: .4rem; font-size: .66rem; padding: .25rem .55rem; } }
+  .ab-badge { position: absolute; z-index: 2; left: -.5rem; bottom: 0; display: flex; align-items: center; gap: .75rem; padding: .85rem 1.15rem .85rem .85rem; border-radius: 1rem;
+    color: #fff; background: linear-gradient(135deg, #ff2236, #c40013); box-shadow: 0 22px 40px -18px rgb(224 0 22 / .75); }
+  .ab-badge-ic { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: .75rem; background: rgb(255 255 255 / .18); }
+  .ab-badge-k { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #ffd3d7; }
+  .ab-badge-v { display: block; font-size: 1rem; font-weight: 800; }
+  .ab-tag { position: absolute; z-index: 2; right: -.25rem; top: -.9rem; display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .85rem; border-radius: 9999px;
+    font-size: .78rem; font-weight: 700; color: var(--color-navy); background: #fff; box-shadow: 0 14px 30px -16px rgb(23 23 23 / .5); }
+  .ab-tag svg { color: var(--color-brand-600); }
 
+  .ab-points { display: grid; gap: .85rem; margin-top: 1.7rem; }
+  @media (min-width: 40rem) { .ab-points { grid-template-columns: 1fr 1fr; } }
+  .ab-point { display: flex; gap: .85rem; padding: 1rem; border-radius: .9rem; background: #fff; border: 1px solid var(--color-line);
+    transition: border-color .7s ease, box-shadow .7s ease, transform .7s cubic-bezier(.25, .8, .25, 1); }
+  .ab-point:hover { border-color: #ffc2c8; transform: translateY(-3px); box-shadow: 0 20px 36px -28px rgb(224 0 22 / .55); }
+  .ab-point-ic { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; flex: none; border-radius: .75rem; color: var(--color-brand-600); background: #fff0f1;
+    transition: background-color .6s ease, color .6s ease; }
+  .ab-point:hover .ab-point-ic { color: #fff; background: var(--color-brand-600); }
+  .ab-point-t { display: block; font-size: .98rem; font-weight: 800; line-height: 1.3; color: var(--color-navy); }
+  .ab-point-d { display: block; margin-top: .25rem; font-size: .86rem; line-height: 1.55; color: var(--color-ink-500); }
 
+  .ab-call { display: inline-flex; align-items: center; gap: .7rem; }
+  .ab-call-ic { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 9999px; color: var(--color-brand-600); background: #fff0f1;
+    box-shadow: 0 0 0 6px rgb(224 0 22 / .06); transition: background-color .5s ease, color .5s ease; }
+  .ab-call:hover .ab-call-ic { color: #fff; background: var(--color-brand-600); }
+  .ab-call-k { display: block; font-size: .75rem; font-weight: 600; color: var(--color-ink-500); }
+  .ab-call-v { display: block; font-size: 1.1rem; font-weight: 800; color: var(--color-navy); }
 
-
-  .home-prose { color: #36445a; line-height: 1.75; }
-  .home-prose p + p, .home-prose ul + p, .home-prose table + p, .home-prose ul, .home-prose ol, .home-prose table, .home-prose p + ul { margin-top: .9rem; }
-  .home-prose ul { list-style: none; padding: 0; }
-  .home-prose li { position: relative; padding-left: 2rem; margin-top: .55rem; }
-  .home-prose li::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.3rem; height: 1.3rem; border-radius: 9999px; background: #e6f0f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.500 4 4 8-9' fill='none' stroke='%23065080' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat; }
-  .home-prose a { color: var(--logo-blue); font-weight: 600; text-decoration: underline; text-decoration-color: #a9c8de; text-underline-offset: 3px; text-decoration-thickness: 1.5px; transition: text-decoration-color .2s ease; }
-  .home-prose a:hover { text-decoration-color: var(--logo-blue); }
-  .home-prose strong { color: var(--color-navy); }
-  .home-prose table { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border: 1px solid #dde3ec; border-radius: .9rem; font-size: .9rem; background: #fff; }
-  .home-prose th { background: var(--logo-blue); color: #fff; text-align: left; padding: .7rem 1rem; font-weight: 600; }
-  .home-prose td { border-top: 1px solid #e6ebf2; padding: .7rem 1rem; vertical-align: top; }
-  .home-prose tr:nth-child(even) td { background: #f8fafc; }
-  .home-prose td:first-child { font-weight: 600; color: var(--color-navy); white-space: nowrap; }
-  .home-prose .table-wrap, .home-prose { overflow-x: auto; }
-  .home-card { padding: 1.4rem 1.5rem; border-radius: 1.1rem; background: #fff; border: 1px solid #dde3ec; box-shadow: 0 20px 40px -32px rgb(10 26 48 / .4); }
-
-  .topic-num { display: inline-grid; place-items: center; min-width: 2rem; height: 1.6rem; padding: 0 .55rem; border-radius: 9999px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; color: var(--logo-blue); background: #e6f0f8; }
-  .topic-title { margin-top: .7rem; font-size: 1.3rem; line-height: 1.3; font-weight: 800; letter-spacing: -.015em; color: var(--color-navy); }
-  .topic-sum { margin-top: .5rem; font-size: .95rem; line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .chapter:has(details[open]) .topic-sum { display: none; }
-  .topic-more summary, .faq-fold-btn { display: inline-flex; align-items: center; gap: .4rem; margin-top: .9rem; cursor: pointer; list-style: none; font-size: .9rem; font-weight: 700; color: var(--logo-blue); }
-  .topic-more summary::-webkit-details-marker, .faq-fold-btn::-webkit-details-marker { display: none; }
-  .topic-more summary::after, .faq-fold-btn::after { content: "→"; transition: transform .25s ease; }
-  .topic-more:hover summary::after, .faq-fold-btn:hover::after { transform: translateX(4px); }
-  .topic-more[open] summary::after, .faq-fold[open] > .faq-fold-btn::after { content: "↑"; transform: none; }
-  .topic-more .less, .faq-fold .less { display: none; }
-  .topic-more[open] .more, .faq-fold[open] > summary .more { display: none; }
-  .topic-more[open] .less, .faq-fold[open] > summary .less { display: inline; }
-  .faq-head { margin-bottom: 2rem; }
-  .faq-layout { display: grid; gap: 1.5rem; align-items: start; }
-  .faq-art { max-width: 15rem; margin-inline: auto; }
-  @media (min-width: 64rem) { .faq-layout { grid-template-columns: 21rem 1fr; gap: 3.5rem; } .faq-art { position: sticky; top: 7rem; max-width: none; margin: 0; } }
-  .faq-fold { margin-top: 1rem; }
-  .faq-fold > .faq-cards { margin-top: .75rem; }
-  .faq-fold-btn { margin-top: 0; padding: .7rem 1.2rem; border-radius: 9999px; background: #e6f0f8; transition: background-color .2s ease; }
-  .faq-fold-btn:hover { background: #d5e6f3; }
-
-  /* Left: a sticky outline that follows the scroll. Right: chapters that rise in one by one. */
-  .story { display: grid; gap: 2rem; }
-  @media (min-width: 64rem) { .story { grid-template-columns: 19rem 1fr; gap: 3.5rem; align-items: start; } .story-side { position: sticky; top: 6.5rem; } }
-  .story-steps { display: none; list-style: none; margin: 1.6rem 0 0; padding: 0; }
-  @media (min-width: 64rem) { .story-steps { display: grid; gap: .25rem; } }
-  .story-steps a { display: flex; align-items: center; gap: .75rem; padding: .5rem .6rem; border-radius: .8rem; font-size: .92rem; font-weight: 600; color: var(--color-ink-500); transition: background-color .3s ease, color .3s ease; }
-  .story-steps .dot { display: grid; place-items: center; flex: none; width: 1.9rem; height: 1.9rem; border-radius: 9999px; font-size: .68rem; font-weight: 800; color: var(--logo-blue); background: #e6f0f8; transition: background-color .3s ease, color .3s ease, transform .3s ease; }
-  .story-steps a:hover { color: var(--logo-blue); }
-  .story-steps a[aria-current='true'] { color: var(--color-navy); background: #fff; box-shadow: 0 10px 24px -18px rgb(6 80 128 / .6); }
-  .story-steps a[aria-current='true'] .dot { color: #fff; background: var(--logo-blue); transform: scale(1.1); }
-  .story-bar { display: none; margin-top: 1.4rem; height: 3px; border-radius: 9999px; background: #dde6f0; overflow: hidden; }
-  @media (min-width: 64rem) { .story-bar { display: block; } }
-  .story-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--logo-blue); transition: width .5s cubic-bezier(.22, 1, .36, 1); }
-
-  /* Each chapter sticks near the top; the next one slides up over it while the one beneath shrinks and dims. */
-  .chapters { display: grid; gap: 1.25rem; list-style: none; margin: 0; padding: 0 0 2rem; }
-  .chapter { position: static; display: grid; gap: 0; overflow: hidden; border-radius: 1.75rem; padding: .6rem; background: #fff; border: 1px solid #dde3ec;
-    box-shadow: 0 -18px 40px -28px rgb(6 50 80 / .45), 0 30px 60px -34px rgb(6 50 80 / .5);
-    transition: border-color .4s ease; }
-  @media (min-width: 64rem) { .chapters { gap: 4rem; } .chapter { transform: scale(var(--s, 1)); transform-origin: 50% 0; will-change: transform; } }
-  .chapter::after { content: ""; position: absolute; inset: 0; background: #06304d; opacity: var(--dim, 0); pointer-events: none; display: none; }
-  @media (min-width: 64rem) { .chapter::after { display: block; } }
-  @media (min-width: 40rem) { .chapter:not(.chapter-plain) { grid-template-columns: 15rem 1fr; min-height: 17rem; } .chapter-plain { min-height: 11rem; } }
-  @media (min-width: 64rem) { .chapter { position: sticky; top: calc(7rem + var(--i) * 1rem); padding: .75rem; } .chapter:not(.chapter-plain) { grid-template-columns: 20rem 1fr; min-height: 21rem; } }
-  .ch-photo { position: relative; overflow: hidden; min-height: 12rem; border-radius: 1.2rem; }
-  .ch-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s cubic-bezier(.22, 1, .36, 1); }
-  .chapter:hover .ch-photo img { transform: scale(1.05); }
-  .ch-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 1.3rem 1.2rem 1.4rem; }
-  @media (min-width: 64rem) { .ch-body { padding: 1.5rem 2.4rem 1.5rem 2.6rem; } .ch-body .topic-title { font-size: 1.85rem; } }
-  .ch-count { position: absolute; right: 1.2rem; top: .4rem; font-size: 4.5rem; line-height: 1; font-weight: 800; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px #d3e0ec; pointer-events: none; }
-  .ch-kicker { font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--logo-blue); }
-  .ch-body .topic-title { margin-top: .45rem; font-size: 1.5rem; }
-  .ch-text { margin-top: .7rem; font-size: .98rem; line-height: 1.65; }
-  .ch-text li { margin-top: .4rem; }
-  .chapter.is-active { border-color: #9fc0da; }
-  @media (min-width: 64rem) { .chapter.is-tall { position: relative; top: auto; } }
-  @media (prefers-reduced-motion: reduce) { .chapter { position: static; transform: none; } .chapter::after { display: none; } }
-
-  .faq-cards { display: grid; gap: .75rem; }
-  .faq-cards details { border-radius: 1rem; background: #fff; border: 1px solid #dde3ec; transition: border-color .2s ease, box-shadow .2s ease; }
-  .faq-cards details:hover { border-color: #b9cde0; }
-  .faq-cards details[open] { border-color: var(--logo-blue); box-shadow: 0 20px 36px -28px rgb(6 80 128 / .6); }
-  .faq-cards summary { position: relative; display: block; cursor: pointer; list-style: none; padding: 1.1rem 3.5rem 1.1rem 1.35rem; font-size: 1.05rem; font-weight: 700; line-height: 1.4; color: var(--color-navy); }
-  .faq-cards summary::-webkit-details-marker { display: none; }
-  .faq-cards summary::after { content: "+"; position: absolute; right: 1rem; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 9999px;
-    font-size: 1.3rem; font-weight: 500; line-height: 1; color: var(--logo-blue); background: #e6f0f8; transition: background-color .2s ease, color .2s ease, rotate .3s ease; }
-  .faq-cards details[open] summary::after { content: "+"; rotate: 45deg; background: var(--logo-blue); color: #fff; }
-  .faq-cards .answer { padding: 0 1.35rem 1.2rem; font-size: .98rem; line-height: 1.7; color: #36445a; }
-  .faq-cards .answer p { margin: .5rem 0 0; }
-  .faq-cards .answer a { color: var(--logo-blue); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-
-  /* Sections rise into place as they scroll in, where the browser supports it. */
-  @supports (animation-timeline: view()) {
-    .reveal { animation: reveal-up linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
-    @keyframes reveal-up { from { opacity: 0; translate: 0 2rem; } }
+  /* The photos rise in one after another when the section scrolls into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ab-media .ab-photo, .ab-media .ab-badge, .ab-media .ab-tag { opacity: 0; translate: 0 28px; }
+    .ab-media.is-in .ab-photo, .ab-media.is-in .ab-badge, .ab-media.is-in .ab-tag { opacity: 1; translate: 0 0; transition: opacity .9s ease, translate 1s cubic-bezier(.25, .8, .25, 1), transform .9s cubic-bezier(.25, .8, .25, 1), box-shadow .9s ease; }
+    .ab-media.is-in .ab-photo-2 { transition-delay: .15s, .15s, 0s, 0s; }
+    .ab-media.is-in .ab-photo-3 { transition-delay: .3s, .3s, 0s, 0s; }
+    .ab-media.is-in .ab-badge { transition-delay: .5s, .5s, 0s, 0s; }
+    .ab-media.is-in .ab-tag { transition-delay: .65s, .65s, 0s, 0s; }
   }
-  @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
+
+  .topics { padding-top: 0; }
+  .topic-grid { display: grid; gap: 1.25rem; margin-top: 2.5rem; }
+  @media (min-width: 64rem) { .topic-grid { grid-template-columns: repeat(3, 1fr); } }
+  .topic { position: relative; padding: 2rem 1.6rem 1.6rem; border: 1px solid var(--color-line); border-radius: 1rem; background: #fff; transition: border-color .25s ease, box-shadow .25s ease; }
+  .topic:hover { border-color: #ffc2c8; box-shadow: 0 26px 44px -32px rgb(23 23 23 / .5); }
+  .topic-no { position: absolute; top: -1rem; left: 1.6rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .5rem; font-size: .9rem; font-weight: 800; color: #fff; background: var(--color-brand-600); box-shadow: 0 8px 16px -8px rgb(224 0 22 / .8); }
+  .topic-title { font-size: 1.2rem; font-weight: 800; line-height: 1.3; color: var(--color-navy); }
+  .topic-body { margin-top: .7rem; font-size: .93rem; line-height: 1.7; color: var(--color-ink-700); }
+  .topic-body :global(p + p), .topic-body :global(p + ul), .topic-body :global(ul + p) { margin-top: .8rem; }
+  .topic-body :global(ul) { display: grid; gap: .5rem; }
+  .topic-body :global(li) { position: relative; padding-left: 1.4rem; }
+  .topic-body :global(li)::before { content: ""; position: absolute; left: 0; top: .5em; width: .55rem; height: .55rem; background: var(--color-brand-600); transform: rotate(45deg); }
+  .topic-body :global(a) { font-weight: 700; color: var(--color-navy); text-decoration: underline; text-decoration-color: var(--color-brand-600); text-underline-offset: 3px; text-decoration-thickness: 2px; }
+  .topic-body :global(a:hover) { color: var(--color-brand-600); }
+
+  .faq-sec { position: relative; overflow: hidden; background: linear-gradient(180deg, #fff 0%, #fff6f7 45%, #fff 100%); }
+  .faq-glow { position: absolute; left: 50%; top: 6rem; width: 46rem; height: 22rem; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(224 0 22 / .08), transparent); pointer-events: none; }
+  .faq-head { max-width: 40rem; margin-inline: auto; text-align: center; }
+  .faq-head .kicker { display: inline-flex; }
+  .faq-sub { margin-top: .8rem; font-size: 1rem; line-height: 1.65; color: var(--color-ink-500); }
+  .faq-list { display: grid; gap: .85rem; max-width: 54rem; margin: 2.6rem auto 0; }
+  .faq-item { position: relative; overflow: hidden; border-radius: 1rem; background: #fff; border: 1px solid var(--color-line);
+    box-shadow: 0 14px 30px -26px rgb(23 23 23 / .45); transition: border-color .6s ease, box-shadow .6s ease; }
+  .faq-item::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: linear-gradient(180deg, #ff3347, #c40013); transform: scaleY(0); transform-origin: top; transition: transform .6s cubic-bezier(.25, .8, .25, 1); }
+  .faq-item:hover { border-color: #ffd0d5; }
+  .faq-item[open] { border-color: #ffc2c8; box-shadow: 0 26px 44px -30px rgb(224 0 22 / .4); }
+  .faq-item[open]::before { transform: scaleY(1); }
+  .faq-item summary { display: flex; align-items: center; gap: 1rem; padding: 1.15rem 1.3rem; cursor: pointer; list-style: none; }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: -2px; border-radius: 1rem; }
+  .faq-q-no { display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem; border-radius: .7rem; font-size: .82rem; font-weight: 800;
+    color: var(--color-brand-600); background: #fff0f1; transition: background-color .5s ease, color .5s ease; }
+  .faq-item[open] .faq-q-no { color: #fff; background: linear-gradient(135deg, #ff2236, #c40013); }
+  .faq-q { flex: 1; font-size: 1.04rem; font-weight: 700; line-height: 1.4; color: var(--color-navy); transition: color .4s ease; }
+  .faq-item:hover .faq-q { color: var(--color-brand-600); }
+  .faq-plus { position: relative; flex: none; width: 2.1rem; height: 2.1rem; border-radius: 9999px; background: #f3f3f3; transition: background-color .5s ease, transform .5s cubic-bezier(.25, .8, .25, 1); }
+  .faq-plus::before, .faq-plus::after { content: ""; position: absolute; left: 50%; top: 50%; width: .8rem; height: 2px; border-radius: 2px; background: var(--color-navy); translate: -50% -50%; transition: background-color .4s ease, transform .5s ease; }
+  .faq-plus::after { transform: rotate(90deg); }
+  .faq-item[open] .faq-plus { background: var(--color-brand-600); transform: rotate(180deg); }
+  .faq-item[open] .faq-plus::before { background: #fff; }
+  .faq-item[open] .faq-plus::after { transform: rotate(0); background: #fff; }
+  .faq-a { overflow: hidden; }
+  .faq-a-in { padding: 0 1.3rem 1.25rem 4.8rem; font-size: .96rem; line-height: 1.75; color: var(--color-ink-700); }
+  @media (max-width: 30rem) { .faq-a-in { padding-left: 1.3rem; } .faq-item summary { gap: .75rem; padding: 1rem; } .faq-q { font-size: .98rem; } }
+  .faq-a-in :global(p + p) { margin-top: .6rem; }
+  .faq-a-in :global(a) { font-weight: 700; color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
+  .faq-more { margin-top: 2rem; text-align: center; }
+  .faq-more a { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; color: var(--color-navy); border-bottom: 2px solid var(--color-brand-600); padding-bottom: .15rem; transition: color .4s ease, gap .4s ease; }
+  .faq-more a:hover { color: var(--color-brand-600); gap: .75rem; }
 </style>
 
 <script>
-  // Drives the stacking: a chapter that has another sliding over it shrinks a little and dims.
-  // The outline on the left follows whichever chapter is on top.
-  function story() {
-    const root = document.querySelector<HTMLElement>('[data-story]');
-    if (!root || root.dataset.bound) return;
-    root.dataset.bound = '1';
-    const chapters = [...root.querySelectorAll<HTMLElement>('[data-chapter]')];
-    const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-step]')];
-    const bar = root.querySelector<HTMLElement>('[data-bar]');
-    const calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const wide = matchMedia('(min-width: 64rem)');
-    let current = -1, queued = false;
-
-    const update = () => {
-      queued = false;
-      let top = 0;
-      // A card too tall for the screen scrolls normally, or the next one would hide its end.
-      chapters.forEach((card) => {
-        card.classList.remove('is-tall');
-        const pin = parseFloat(getComputedStyle(card).top) || 0;
-        card.classList.toggle('is-tall', wide.matches && card.offsetHeight > innerHeight - pin);
-      });
-      chapters.forEach((card, i) => {
-        const pin = parseFloat(getComputedStyle(card).top) || 0;
-        const rect = card.getBoundingClientRect();
-        if (rect.top <= pin + 48) top = i;
-        if (calm.matches || !wide.matches) return;
-        const next = chapters[i + 1];
-        let cover = 0;
-        if (next) {
-          const gap = next.getBoundingClientRect().top - pin;
-          cover = Math.min(1, Math.max(0, 1 - gap / (rect.height * 0.85)));
-        }
-        card.style.setProperty('--s', String(1 - cover * 0.06));
-        card.style.setProperty('--dim', String(cover * 0.28));
-      });
-      if (top === current) return;
-      current = top;
-      chapters.forEach((c, i) => c.classList.toggle('is-active', i === top));
-      links.forEach((l, i) => (i === top ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
-      if (bar) bar.style.width = `${((top + 1) / chapters.length) * 100}%`;
-    };
-    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-    addEventListener('scroll', queue, { passive: true });
-    addEventListener('resize', queue);
-    update();
+  // Reveal the about photos once, when they scroll into view.
+  const media = document.querySelectorAll<HTMLElement>('[data-about]');
+  if (!('IntersectionObserver' in window)) media.forEach((m) => m.classList.add('is-in'));
+  else {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { threshold: .25 });
+    media.forEach((m) => io.observe(m));
   }
-  story();
-  document.addEventListener('astro:page-load', story);
+
+  // Open and close the answers with a slow height change instead of a jump.
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    document.querySelectorAll<HTMLDetailsElement>('[data-faq] .faq-item').forEach((item) => {
+      const summary = item.querySelector('summary')!;
+      const answer = item.querySelector<HTMLElement>('.faq-a')!;
+      let anim: Animation | null = null;
+      let shown = item.open;
+      summary.addEventListener('click', (e) => {
+        e.preventDefault();
+        anim?.cancel();
+        const opening = !shown;
+        shown = opening;
+        const start = opening ? 0 : answer.offsetHeight;
+        if (opening) item.open = true;
+        const end = opening ? answer.scrollHeight : 0;
+        anim = answer.animate([{ height: `${start}px`, opacity: opening ? 0 : 1 }, { height: `${end}px`, opacity: opening ? 1 : 0 }],
+          { duration: 450, easing: 'cubic-bezier(.25, .8, .25, 1)' });
+        anim.onfinish = () => { if (!opening) item.open = false; anim = null; };
+      });
+    });
+  }
 </script>

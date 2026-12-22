@@ -17,10 +17,15 @@ const slug = (name) => parse(name).name.toLowerCase().replace(/[^a-z0-9]+/g, '-'
 async function image(file, folder, name, widths, quality = 74) {
   mkdirSync(join(out, folder), { recursive: true });
   const variants = [];
-  for (const width of widths) {
+  // A photo is never enlarged, so widths past the original would only repeat the largest file: make it once.
+  const meta = await sharp(file).metadata();
+  const original = (meta.orientation ?? 1) >= 5 ? meta.height : meta.width; // phone photos turned on their side
+  const usable = widths.filter((w) => w < original);
+  if (usable.length < widths.length) usable.push(widths.find((w) => w >= original));
+  for (const width of usable) {
     const target = `${name}-${width}.webp`;
-    // Keep each file under its size limit (about 50 KB on phones, 150 KB on desktop) by lowering quality a little at a time.
-    const limit = (width <= 768 ? 50 : 150) * 1024;
+    // Keep each file under its size limit (about 50 KB on phones, 100 KB on desktop) by lowering quality a little at a time.
+    const limit = (width <= 768 ? 50 : 100) * 1024;
     let info;
     for (let q = quality; q >= 20; q -= 6) {
       info = await sharp(file).rotate().resize({ width, withoutEnlargement: true }).webp({ quality: q, effort: 6 })
@@ -40,7 +45,7 @@ const logos = list(join(source, 'logo'));
 const logo = logos.find((f) => slug(f) !== 'icon');
 if (logo) {
   const file = join(source, 'logo', logo);
-  manifest.logo = await image(await sharp(file).trim().png().toBuffer(), 'brand', 'logo', [640]);
+  manifest.logo = await image(await sharp(file).trim().png().toBuffer(), 'brand', slug(logo), [640]);
 
   // Favicons: icon.* if there is one, otherwise the whole logo, centred on a white square.
   const iconFile = join(source, 'logo', logos.find((f) => slug(f) === 'icon') ?? logo);
@@ -58,10 +63,10 @@ if (logo) {
   writeFileSync(join(pub, 'favicon.ico'), Buffer.concat([head, png]));
 }
 
-// The home page photo may sit in assets/ or assets/img/, named hero or hero-bg.
+// The home page photo may sit in assets/ or assets/img/, with a name starting with hero (hero.jpg, hero-packed-goods.jpg).
 const hero = [source, join(source, '..')]
-  .flatMap((dir) => list(dir).filter((f) => ['hero', 'hero-bg'].includes(slug(f))).map((f) => join(dir, f)))[0];
-if (hero) manifest.hero = await image(hero, 'site', 'hero', [768, 1280, 1920], 50);
+  .flatMap((dir) => list(dir).filter((f) => /^hero(-|$)/.test(slug(f))).map((f) => join(dir, f)))[0];
+if (hero) manifest.hero = await image(hero, 'site', slug(parse(hero).base), [768, 1280, 1920], 50);
 
 // One photo per service, named after the service: assets/img/services/<service-slug>.jpg
 for (const f of list(join(source, 'services'))) {

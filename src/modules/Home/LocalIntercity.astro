@@ -1,0 +1,36 @@
+---
+// Home page content block: how a move inside the city differs from a move to another city. Plain text, two columns.
+import { site } from '../../config/site';
+const city = site.homeCity;
+---
+<section class="sec li" aria-labelledby="li-title">
+  <div class="wrap">
+    <div class="max-w-2xl">
+      <p class="kicker">Local or intercity</p>
+      <h2 id="li-title" class="sec-title">Moving within {city} <em>or out of it</em></h2>
+      <p class="li-intro">The packing is the same either way. What changes is the time on the road and what you should carry yourself.</p>
+    </div>
+    <div class="li-cols">
+      <div>
+        <h3 class="li-title">Local shifting</h3>
+        <p>When both addresses are in {city}, packing, loading and the drive are usually done in one go. A 1 BHK or 2 BHK often fits into a single day. A larger house, or a society that allows only a few hours of shifting, can stretch the job over two days.</p>
+        <p>The truck goes from your old door to the new one, so you can be at the new flat when it arrives and show where the furniture should go. Check the lift timings at both societies and where the truck can park. More on <a href="/services/home-shifting/">home shifting</a>.</p>
+      </div>
+      <div>
+        <h3 class="li-title">Intercity shifting</h3>
+        <p>For another city, the goods go in a closed vehicle and the time on the road depends on the distance and the route. You get an expected delivery date with the quote, so you can plan your own travel around it.</p>
+        <p>You will often reach before your things do, so carry a bag with clothes and basics for a few days. If your car is moving too, it goes separately on a car carrier. More on <a href="/services/car-transportation/">car transportation</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .li-intro { margin-top: .9rem; font-size: 1.02rem; line-height: 1.7; color: var(--color-ink-500); }
+  .li-cols { display: grid; gap: 2rem 4rem; margin-top: 2.4rem; }
+  @media (min-width: 56rem) { .li-cols { grid-template-columns: 1fr 1fr; } }
+  .li-title { padding-left: .9rem; border-left: 3px solid var(--color-brand-600); font-size: 1.3rem; font-weight: 800; line-height: 1.3; color: var(--color-navy); }
+  .li-cols p { margin-top: 1rem; font-size: 1rem; line-height: 1.8; color: var(--color-ink-700); }
+  .li-cols a { font-weight: 700; color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
+  .li-cols a:hover { color: var(--color-navy); }
+</style>

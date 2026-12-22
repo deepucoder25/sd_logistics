@@ -1,7 +1,7 @@
 ---
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
-import ServiceList from '../../modules/Services/ServiceList.astro';
+import ServicesWidget from '../../modules/Home/ServicesWidget.astro';
 import Cta from '../../modules/Contacts/Cta.astro';
 import { need, getServices, type PageContent } from '../../lib/api';
 import { fillPage } from '../../lib/seo';
@@ -12,9 +12,7 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/service
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} noindex={services.length === 0}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8">
-    <ServiceList />
-    {services.length === 0 && <p>Service details are being confirmed. Please <a class="text-brand-600 underline" href="/contact-us/">send an enquiry</a>.</p>}
-  </div>
+  <ServicesWidget head={false} />
+  {services.length === 0 && <p class="wrap mt-8">Service details are being confirmed. Please <a class="text-brand-600 underline" href="/contact-us/">send an enquiry</a>.</p>}
   <Cta />
 </Layout>

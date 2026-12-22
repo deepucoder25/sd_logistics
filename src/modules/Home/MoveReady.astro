@@ -1,0 +1,59 @@
+---
+// Home page content block: what the customer sorts out before shifting day, with a one-week checklist beside it.
+import { site } from '../../config/site';
+const city = site.homeCity;
+
+const checklist = [
+  { t: 'Move-out permission and gate pass', d: 'From the society you are leaving. Ask what hours they allow.' },
+  { t: 'Lift booking at both buildings', d: 'Some societies want a service lift booked a day or two ahead.' },
+  { t: 'Maintenance dues cleared', d: 'Many offices will not sign the gate pass until the account is settled.' },
+  { t: 'Internet shifted', d: 'Providers often need a few days to move a connection to a new address.' },
+  { t: 'Meter reading noted', d: 'Take a photo of the electricity meter at the old flat on the last day.' },
+  { t: 'A first-night carton', d: 'Clothes, chargers, toothbrushes, a kettle, bedsheets and some snacks.' },
+];
+---
+<section class="sec mr" aria-labelledby="mr-title">
+  <div class="wrap grid items-start gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+    <div class="mr-copy">
+      <p class="kicker">Before you move</p>
+      <h2 id="mr-title" class="sec-title">Getting your home ready <em>for shifting day</em></h2>
+      <p>Most house moves in {city} are from one society flat to another, and a good part of the planning sits with the societies, not the movers. Both buildings may want a form, a gate pass for the truck and a lift booking. Some allow shifting only between fixed hours, and a few do not allow it on Sundays at all. Call the maintenance office at both ends about a week before and tell us the timings they give you. The loading is then planned around those hours, so the truck is not left standing at the gate.</p>
+      <p>The day before, empty the fridge and switch it off so it can defrost overnight. Drain the washing machine and leave its door open. If you are packing some things yourself, use the cartons for clothes, books and toys, and leave glass, appliances and furniture for the team.</p>
+      <p>At the new home, it helps to stick a room name on each door, such as "kids room" or "store". The cartons carry the same names, so the people unloading can put each one in the right room without asking you every time.</p>
+    </div>
+
+    <aside class="mr-card" aria-labelledby="mr-list-title">
+      <div class="mr-card-head">
+        <span class="mr-card-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /><path d="m9 15 2 2 4-4" /></svg></span>
+        <div><p id="mr-list-title" class="mr-card-t">A week before the move</p><p class="mr-card-s">Things only you can sort out</p></div>
+      </div>
+      <ol class="mr-list">
+        {checklist.map((c) => (
+          <li class="mr-item">
+            <span class="mr-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
+            <span><span class="mr-item-t">{c.t}</span><span class="mr-item-d">{c.d}</span></span>
+          </li>
+        ))}
+      </ol>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .mr-copy p:not(.kicker) { margin-top: 1.05rem; font-size: 1.02rem; line-height: 1.8; color: var(--color-ink-700); }
+  .mr-copy .sec-title + p { margin-top: 1.4rem; }
+  .mr-card { position: relative; overflow: hidden; border-radius: 1.25rem; background: #fff; border: 1px solid var(--color-line); box-shadow: 0 30px 60px -40px rgb(23 23 23 / .5); }
+  @media (min-width: 64rem) { .mr-card { position: sticky; top: 6.5rem; } }
+  .mr-card-head { display: flex; align-items: center; gap: .9rem; padding: 1.3rem 1.4rem; color: #fff; background: linear-gradient(135deg, #ff2236, #c40013); }
+  .mr-card-ic { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; flex: none; border-radius: .8rem; background: rgb(255 255 255 / .18); }
+  .mr-card-t { font-size: 1.1rem; font-weight: 800; }
+  .mr-card-s { font-size: .84rem; color: #ffd3d7; }
+  .mr-list { display: grid; padding: .6rem 1.4rem 1.2rem; }
+  .mr-item { display: flex; gap: .85rem; padding: .85rem 0; border-bottom: 1px dashed #ececec; }
+  .mr-item:last-child { border-bottom: 0; }
+  .mr-check { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; margin-top: .1rem; border-radius: 9999px; color: var(--color-brand-600); background: #fff0f1;
+    transition: background-color .5s ease, color .5s ease; }
+  .mr-item:hover .mr-check { color: #fff; background: var(--color-brand-600); }
+  .mr-item-t { display: block; font-size: .96rem; font-weight: 800; color: var(--color-navy); }
+  .mr-item-d { display: block; margin-top: .15rem; font-size: .87rem; line-height: 1.55; color: var(--color-ink-500); }
+</style>

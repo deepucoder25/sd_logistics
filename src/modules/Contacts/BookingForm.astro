@@ -1,7 +1,7 @@
 ---
 // The enquiry form. Sends to POST /api/v1/bookings; enquiries appear in the admin panel under Enquiries.
 // To ask for another detail, add a field here and the same field in app/Modules/Contacts/Controllers/Contacts.php.
-import { site, whatsappLink } from '../../config/site';
+import { site, whatsappLink, whatsappLabel } from '../../config/site';
 import { getServices } from '../../lib/api';
 
 interface Props {
@@ -25,7 +25,7 @@ const id = `f-${uid ?? source}`;
 ---
 <booking-form class:list={['card block', compact && 'rounded-md border-0 p-5 sm:p-6']}>
   <div>
-    <h2 class:list={[compact ? 'text-xl font-extrabold tracking-tight text-[#0a1a30]' : 'text-xl']}>{heading}</h2>
+    <h2 class:list={[compact ? 'text-xl font-extrabold tracking-tight text-[#171717]' : 'text-xl']}>{heading}</h2>
     <p class="mt-1 text-sm text-ink-500">{compact ? 'Name and mobile number are enough to start.' : 'Fields marked * are required.'}</p>
   </div>
   <noscript><p class="mt-3 font-semibold">This form needs JavaScript. Please call {site.phone}.</p></noscript>
@@ -71,13 +71,13 @@ const id = `f-${uid ?? source}`;
       <p class="text-sm font-semibold text-navy">Prefer to talk? Reach us directly</p>
       <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
         {site.phone && (
-          <a class="btn btn-dark w-full" href={`tel:${site.phoneIntl}`}>
+          <a class="btn btn-dark w-full" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
-            Call {site.phone}
+            Call now {site.phone}
           </a>
         )}
         {site.whatsapp && (
-          <a class="btn btn-light w-full" target="_blank" rel="noopener" href={whatsappLink(service ? `Hello, I would like to ask about ${service.toLowerCase()}.` : undefined)}>
+          <a class="btn btn-light w-full" target="_blank" rel="noopener" href={whatsappLink(service ? `Hello, I would like to ask about ${service.toLowerCase()}.` : undefined)} aria-label={whatsappLabel()}>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#0f7a43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
             WhatsApp
           </a>

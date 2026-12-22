@@ -1,5 +1,5 @@
 ---
-import { site } from '../../config/site';
+import { site, whatsappLabel } from '../../config/site';
 import { assets } from '../../lib/assets';
 import { getServices } from '../../lib/api';
 const logo = assets.logo?.[0];
@@ -7,8 +7,8 @@ const path = Astro.url.pathname;
 
 const services = await getServices().catch(() => []);
 
-// The desktop menu. Every item points at a page that exists; Services is filled from the database.
-// Add, remove or reorder items here. An item with children gets a dropdown.
+// The desktop menu. Services is filled from the database. An item with children gets a dropdown;
+// more than six children open as a wide panel.
 type Item = { label: string; href: string; children: { label: string; href: string }[] };
 const L = (label: string, href: string, children: Item['children'] = []): Item => ({ label, href, children });
 const menu: Item[] = [
@@ -20,133 +20,61 @@ const menu: Item[] = [
   L('Gallery', '/gallery/', [
     { label: 'Photo gallery', href: '/gallery/' },
     { label: 'Video gallery', href: '/video-gallery/' },
-    { label: 'Reviews', href: '/reviews/' },
+    { label: 'Customer reviews', href: '/reviews/' },
+    { label: 'Blog', href: '/blog/' },
   ]),
-  L('Blog', '/blog/'),
   L('FAQs', '/faqs/'),
-  L('Contact Us', '/contact-us/'),
+  L('Contact', '/contact-us/'),
 ];
 const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
-// Small links in the top bar. "quote: true" opens the enquiry form in a dialog. "d" is an SVG icon path (24x24).
-const quick = [
-  {
-    "href": "/reviews/",
-    "quote": false,
-    "d": "M12 17.300 18.200 21l-1.650-7.030L22 9.240l-7.190-.61L12 2 9.190 8.630 2 9.240l5.460 4.730L5.820 21z",
-    "label": "Reviews"
-  },
-  {
-    "href": "/faqs/",
-    "quote": false,
-    "d": "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 17h-2v-2h2zm2-7.800-.9.900c-.7.700-1.100 1.300-1.100 2.900h-2v-.5c0-1.100.4-2.100 1.100-2.800l1.200-1.300a2 2 0 1 0-3.400-1.400H8a4 4 0 1 1 7 2.200z",
-    "label": "FAQs"
-  },
-  {
-    "href": "/contact-us/",
-    "quote": true,
-    "d": "M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z",
-    "label": "Enquiry"
-  }
-] as { href: string; quote: boolean; d: string; label: string }[];
 const callNo = site.phone2 || site.phone;
-const wa = site.whatsapp ? `+${site.whatsapp.slice(0, 2)} ${site.whatsapp.slice(2, 7)} ${site.whatsapp.slice(7)}` : '';
-// What scrolls in the strip comes from the company settings, so it stays true to this business.
-const notices = [
-  site.happyClients && site.established && `${site.happyClients} happy clients since ${site.established}`,
-  site.googleRating && `Rated ${site.googleRating}/5 on Google${site.googleReviewCount ? ` by ${site.googleReviewCount} customers` : ''}`,
-  site.tagline,
-  site.eyebrow && `${site.eyebrow.replace(/\s*·\s*/g, ', ')} in ${site.homeCity}`,
-  site.phone && `Free enquiry: call ${site.phone}`,
-].filter(Boolean) as string[];
+const tel = `tel:+91${callNo.replace(/\D/g, '').slice(-10)}`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.addressText)}`;
+const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z';
 ---
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
 
-{/* Desktop: utility bar, news strip and brand row scroll away; the menu bar below stays. */}
-<div class="hidden lg:block">
-  <div class="topbar text-[0.8125rem] text-white">
-    <div class="wrap flex items-center justify-between py-1.5">
-      <span class="flex items-center gap-5">
-        {site.phone && <a class="flex items-center gap-2 font-semibold hover:text-brand-100" href={`tel:${site.phoneIntl}`}>
-          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11 11 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.57 3.600a1 1 0 0 1-.25 1z" /></svg>{site.phone}</a>}
-        {site.phone2 && <a class="font-semibold hover:text-brand-100" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}>{site.phone2}</a>}
-        {site.email && <a class="hover:text-brand-100" href={`mailto:${site.email}`}>{site.email}</a>}
-      </span>
-      <nav aria-label="Quick links" class="flex items-center divide-x divide-white/25">
-        {quick.map((q) => (
-          <a class="flex items-center gap-1.5 px-4 first:pl-0 last:pr-0 hover:text-brand-100" href={q.href} data-quote={q.quote ? '' : undefined}><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d={q.d} /></svg>{q.label}</a>
-        ))}
-      </nav>
-    </div>
-  </div>
-
-  <div class="strip overflow-hidden text-sm text-white" aria-label="Announcement">
-    <div class="strip-track flex w-max py-1.5">
-      {[0, 1].map((copy) => (
-        <div class="flex shrink-0" aria-hidden={copy ? 'true' : undefined}>
-          {notices.map((n) => <span class="notice">{n}</span>)}
-        </div>
-      ))}
-    </div>
-  </div>
-
-  <div class="bg-white">
-    <div class="wrap flex items-center gap-8 py-2">
-      <a href="/" class="flex shrink-0 items-center gap-5">
-        {logo ? (
-          <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} class="block h-[4.25rem] w-auto" />
-        ) : (
-          <span class="text-2xl font-extrabold tracking-tight text-navy">{site.name}</span>
-        )}
-      </a>
-      <div class="ml-auto flex items-center gap-7">
-        <a href="/contact-us/" data-quote class="info-card info-quote" style="--d:.05s">
-          <span class="info-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 1-2zm3 5v2h10V9zm0 3.500V14h7v-1.500z" /></svg></span>
-          <span><span class="info-label">Send an enquiry</span><span class="info-value">{site.phone}</span></span>
-        </a>
-        <a href={`tel:+91${callNo.replace(/\D/g, '').slice(-10)}`} class="info-card info-call" style="--d:.15s">
-          <span class="info-icon"><svg class="call-man" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
-            <g class="cm-body"><path d="M5 49C5 37 13 32.500 24 32.500S43 37 43 49Z" fill="#065080" /><rect x="20.500" y="27" width="7" height="8" rx="3" fill="#e8b98f" /></g>
-            <path d="M36.500 44V33" stroke="#065080" stroke-width="5.500" stroke-linecap="round" />
-            <g class="cm-head">
-              <circle cx="24" cy="20" r="9.500" fill="#f1c8a0" />
-              <path d="M14.200 19C13.500 11 19 9 24 9s10.500 2.500 9.800 10c-2-3.500-5.500-5-9.800-5s-7.800 1.500-9.800 5Z" fill="#1d2433" />
-              <circle cx="20.500" cy="20.500" r="1.200" fill="#1d2433" /><circle cx="27.500" cy="20.500" r="1.200" fill="#1d2433" />
-              <ellipse class="cm-mouth" cx="24" cy="25.500" rx="2.600" ry="1.600" fill="#a8453a" />
-            </g>
-            <g class="cm-phone"><rect x="32.500" y="14" width="5.500" height="13" rx="2.200" fill="#1d2433" /><rect x="33.700" y="16" width="3" height="7" rx="1" fill="#2fa8e6" /><circle cx="35.200" cy="30" r="3" fill="#f1c8a0" /></g>
-            <path class="cm-wave w1" d="M40.500 17.500a6.500 6.500 0 0 1 0 8" fill="none" stroke="#f0a30a" stroke-width="2" stroke-linecap="round" />
-            <path class="cm-wave w2" d="M43.500 15a10 10 0 0 1 0 13" fill="none" stroke="#f0a30a" stroke-width="2" stroke-linecap="round" />
-          </svg></span>
-          <span><span class="info-label">Call us</span><span class="info-value">{callNo}</span></span>
-        </a>
-        {site.whatsapp && (
-          <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" class="info-card info-wa" style="--d:.25s">
-            <span class="info-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15L2 22l5.200-1.350A10 10 0 1 0 12 2zm5.200 14.100c-.2.600-1.300 1.150-1.800 1.200-.5.050-1 .25-3.400-.7-2.900-1.150-4.700-4.100-4.850-4.300-.15-.2-1.150-1.500-1.150-2.900s.75-2.050 1-2.350c.25-.3.550-.35.750-.35h.55c.2 0 .4 0 .6.450.2.500.7 1.700.75 1.850.1.150.1.300 0 .5-.1.150-.15.300-.3.450l-.45.500c-.15.150-.3.300-.15.600.15.300.7 1.150 1.500 1.850 1.050.9 1.900 1.200 2.200 1.350.3.150.45.100.6-.1.200-.2.700-.8.900-1.100.2-.3.350-.25.600-.15.250.1 1.600.75 1.900.9.300.15.450.2.550.35.100.1.100.7-.15 1.350z" /></svg></span>
-            <span><span class="info-label">WhatsApp</span><span class="info-value">{wa}</span></span>
-          </a>
-        )}
-      </div>
-    </div>
+{/* Top bar: address and email on the left, phone and quick links on the right. Desktop only. */}
+<div class="hd-top hidden xl:block">
+  <div class="wrap flex items-center justify-between gap-6">
+    <ul class="flex items-center gap-6">
+      <li><a class="hd-top-link" href={mapLink} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>
+        Gowshala Road, Krishna Chowk, {site.homeCity}</a></li>
+      {site.email && <li><a class="hd-top-link" href={`mailto:${site.email}`}>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg>
+        {site.email}</a></li>}
+    </ul>
+    <ul class="flex items-center gap-6">
+      <li><a class="hd-top-link" href="/reviews/">Reviews</a></li>
+      <li><a class="hd-top-link" href="/blog/">Blog</a></li>
+      <li><a class="hd-top-link" href="/contact-us/" data-quote>Enquiry</a></li>
+      {site.phone && <li><a class="hd-top-call" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={phonePath} /></svg>
+        {site.phone}</a></li>}
+    </ul>
   </div>
 </div>
 
-{/* Desktop menu bar, sticky. */}
-<header class="menubar sticky top-0 z-40 hidden lg:block">
-  <div class="wrap flex items-center justify-center">
-    <nav aria-label="Main" class="flex items-center gap-1 py-1.5">
+{/* Desktop: one sticky bar with the logo, the menu and the quote button. */}
+<header class="hd sticky top-0 z-40 hidden xl:block">
+  <div class="wrap flex items-center gap-6">
+    <a href="/" class="shrink-0 py-2">
+      {logo
+        ? <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} class="block h-16 w-auto" />
+        : <span class="text-2xl font-extrabold tracking-tight text-navy">{site.name}</span>}
+    </a>
+    <nav aria-label="Main" class="mx-auto flex items-stretch self-stretch">
       {menu.map((m) => (
-        <div class:list={['menu-item', m.children.length > 6 ? 'mega' : 'relative']}>
+        <div class:list={['menu-item flex', m.children.length > 6 ? 'mega' : 'relative']}>
           <a href={m.href} aria-current={active(m.href) ? 'page' : undefined} class="menu-link">
             {m.label}
-            {m.children.length > 0 && <svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>}
+            {m.children.length > 0 && <svg class="chev" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>}
           </a>
           {m.children.length > 0 && (
             <div class="dropdown">
               {m.children.length > 6 && (
-                <div class="mega-head">
-                  <span>{m.label}</span>
-                  <a href={m.href}>View all →</a>
-                </div>
+                <div class="mega-head"><span>{m.label}</span><a href={m.href}>View all services →</a></div>
               )}
               <ul>
                 {m.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
@@ -156,38 +84,27 @@ const notices = [
         </div>
       ))}
     </nav>
+    <a class="hd-cta" href="/contact-us/" data-quote>
+      Get a Quote
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
   </div>
 </header>
 
-{/* Mobile: compact bar with the menu button. */}
-<div class="topbar text-white lg:hidden">
-  <div class="wrap grid grid-cols-2 gap-1.5 pt-1.5">
-    {site.phone && <a class="m-call" href={`tel:${site.phoneIntl}`}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11 11 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.57 3.600a1 1 0 0 1-.25 1z" /></svg>{site.phone}</a>}
-    {site.phone2 && <a class="m-call" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11 11 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.57 3.600a1 1 0 0 1-.25 1z" /></svg>{site.phone2}</a>}
-  </div>
-  <div>
-    <nav aria-label="Quick links" class="wrap flex flex-wrap items-center justify-center gap-1.5 pt-1.5 pb-1.5">
-      {quick.map((q) => (
-        <a class="m-chip" href={q.href} data-quote={q.quote ? '' : undefined}><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d={q.d} /></svg>{q.label}</a>
-      ))}
-    </nav>
-  </div>
-</div>
-<header class="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur lg:hidden">
-  <div class="wrap flex min-h-[4.25rem] items-center gap-4">
+{/* Phones and tablets: logo, call button and the menu button. */}
+<header class="hd-m sticky top-0 z-40 xl:hidden">
+  <div class="wrap flex min-h-[4.25rem] items-center gap-3">
     <a href="/" class="mr-auto shrink-0">
-      {logo ? (
-        <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} class="block h-12 w-auto sm:h-14" />
-      ) : (
-        <span class="text-lg font-extrabold text-navy">{site.name}</span>
-      )}
+      {logo
+        ? <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} class="block h-12 w-auto sm:h-14" />
+        : <span class="text-lg font-extrabold text-navy">{site.name}</span>}
     </a>
-    <a class="m-callnow" href={`tel:+91${callNo.replace(/\D/g, '').slice(-10)}`} aria-label="Call now">
-      <svg class="m-callnow-ph" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200a1 1 0 0 1 1-.25 11 11 0 0 0 3.600.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.57 3.600a1 1 0 0 1-.25 1z" /></svg>
+    <a class="m-callnow" href={tel} aria-label={`Call now ${callNo}`}>
+      <svg class="m-callnow-ph" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d={phonePath} /></svg>
       <span>Call Now</span>
     </a>
-    <button type="button" popovertarget="side-menu" class="-mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center text-navy" aria-label="Menu">
-      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M3.500 6h17M3.500 12h17M3.500 18h17" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
+    <button type="button" popovertarget="side-menu" class="m-burger" aria-label="Menu">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" /></svg>
     </button>
   </div>
 </header>
@@ -196,156 +113,80 @@ const notices = [
 <nav id="side-menu" popover aria-label="Menu" class="side-menu flex-col bg-white shadow-2xl">
   <div class="flex items-center justify-between border-b border-line px-5 py-3">
     <a href="/" class="shrink-0">
-      {logo ? (
-        <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} class="block h-11 w-auto" />
-      ) : (
-        <span class="text-lg font-extrabold text-[#0a1a30]">{site.name}</span>
-      )}
+      {logo
+        ? <img src={logo.src} width={logo.width} height={logo.height} alt={site.name} class="block h-11 w-auto" />
+        : <span class="text-lg font-extrabold text-navy">{site.name}</span>}
     </a>
-    <button type="button" popovertarget="side-menu" popovertargetaction="hide" class="-mr-2 flex size-11 cursor-pointer items-center justify-center text-[#0a1a30]" aria-label="Close menu">
+    <button type="button" popovertarget="side-menu" popovertargetaction="hide" class="-mr-2 flex size-11 cursor-pointer items-center justify-center text-navy" aria-label="Close menu">
       <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round" /></svg>
     </button>
   </div>
   <div class="side-links flex-1 overflow-x-hidden overflow-y-auto px-3 py-2">
-    {site.nav.map((n) => (
-      <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}
-        class="block rounded-lg px-3 py-3 text-base font-semibold text-ink aria-[current=page]:bg-brand-50 aria-[current=page]:text-brand-700">{n.label}</a>
+    {[{ label: 'Home', href: '/' }, ...site.nav].map((n) => (
+      <a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="side-link">{n.label}
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+      </a>
     ))}
   </div>
   <div class="side-actions grid gap-2 border-t border-line p-4">
-    <a class="btn btn-accent" href="/contact-us/" data-quote>Send an enquiry</a>
-    {site.phone && <a class="btn btn-dark" href={`tel:${site.phoneIntl}`}>Call {site.phone}</a>}
-    {site.whatsapp && <a class="btn btn-wa" href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>}
+    <a class="btn btn-accent" href="/contact-us/" data-quote>Get a Quote</a>
+    {site.phone && <a class="btn btn-dark" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>Call now {site.phone}</a>}
+    {site.whatsapp && <a class="btn btn-wa" href={`https://wa.me/${site.whatsapp}`} aria-label={whatsappLabel()} target="_blank" rel="noopener">WhatsApp</a>}
   </div>
 </nav>
 
 <style is:global>
-  .m-call { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.1rem; border-radius: .55rem; font-size: .85rem; font-weight: 700; letter-spacing: .01em;
-    background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .22); transition: background-color .2s ease; }
-  .m-call:active { background: rgb(255 255 255 / .26); }
-  .m-chip { display: inline-flex; align-items: center; gap: .3rem; min-height: 1.9rem; padding: 0 .6rem; border-radius: 9999px; font-size: .75rem; font-weight: 600; white-space: nowrap;
-    background: rgb(6 36 62 / .35); transition: background-color .2s ease; }
-  .m-chip:active { background: rgb(6 36 62 / .6); }
-  .m-callnow { display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0; height: 2.5rem; padding: 0 1rem 0 .85rem; border-radius: 9999px; color: #fff; font-size: .85rem; font-weight: 700; white-space: nowrap;
-    background: #065080; box-shadow: 0 4px 12px rgb(6 80 128 / .28); transition: background-color .2s ease, transform .2s ease; }
-  .m-callnow:active { background: #043d63; transform: scale(.97); }
-  .m-callnow-ph { transform-origin: 50% 50%; animation: m-ring 2.4s ease-in-out infinite; }
-  @keyframes m-ring { 0%, 60%, 100% { transform: rotate(0); } 66%, 78%, 90% { transform: rotate(-16deg); } 72%, 84% { transform: rotate(16deg); } }
-  @media (prefers-reduced-motion: reduce) { .m-callnow-ph { animation: none; } }
-  .topbar { background: linear-gradient(90deg, var(--color-brand-700), var(--color-brand-600) 50%, #1f74c9); }
-  .strip { background: var(--color-navy); border-bottom: 1px solid rgb(255 255 255 / .08); }
-  .notice { display: inline-flex; align-items: center; gap: 2.5rem; padding-left: 2.5rem; white-space: nowrap; }
-  .notice::after { content: ""; width: .35rem; height: .35rem; border-radius: 9999px; background: rgb(255 255 255 / .45); }
-  .strip-track { animation: strip-scroll 70s linear infinite; }
-  .strip:hover .strip-track { animation-play-state: paused; }
-  @keyframes strip-scroll { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .strip-track { animation: none; } }
+  .hd-top { background: #171717; color: #cfcfcf; font-size: .8rem; }
+  .hd-top .wrap { min-height: 2.5rem; }
+  .hd-top-link { display: inline-flex; align-items: center; gap: .45rem; transition: color .2s ease; }
+  .hd-top-link svg { color: var(--color-brand-500); }
+  .hd-top-link:hover { color: #fff; }
+  .hd-top-call { display: inline-flex; align-items: center; gap: .45rem; align-self: stretch; padding: .65rem 1.1rem; margin-right: -1rem; font-weight: 700; color: #fff; background: var(--color-brand-600);
+    clip-path: polygon(.8rem 0, 100% 0, 100% 100%, 0 100%); padding-left: 1.6rem; transition: background-color .2s ease; }
+  .hd-top-call:hover { background: var(--color-brand-700); }
 
-  /* Friendly motion: cards rise in one by one, each icon gives a soft pulse, and hovering makes it react. */
-  .info-card { animation: info-in .6s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: var(--d, 0s); }
-  @keyframes info-in { from { opacity: 0; transform: translateY(12px); } }
-  .info-icon { position: relative; isolation: isolate; }
-  .info-icon::before {
-    content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: -1;
-    background: currentColor; opacity: 0; animation: info-pulse 2.8s ease-out infinite; animation-delay: calc(var(--d, 0s) + 1s);
-  }
-  @keyframes info-pulse { 0% { transform: scale(1); opacity: .28; } 70%, 100% { transform: scale(1.65); opacity: 0; } }
-  .info-icon svg { transition: transform .3s ease; }
-  .info-quote:hover .info-icon svg { animation: info-nod 1.1s ease-in-out infinite; }
-  .info-call:hover .info-icon svg:not(.call-man) { animation: info-ring 1.1s ease-in-out infinite; }
-  .info-wa:hover .info-icon svg { animation: info-bounce 1.1s ease-in-out infinite; }
-  @keyframes info-pop { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.25) rotate(-6deg); } 70% { transform: scale(.95); } }
-  @keyframes info-ring { 0%, 40%, 100% { transform: rotate(0); } 4% { transform: rotate(-20deg); } 8% { transform: rotate(18deg); } 12% { transform: rotate(-16deg); } 16% { transform: rotate(14deg); } 20% { transform: rotate(-10deg); } 24% { transform: rotate(8deg); } 28% { transform: rotate(-4deg); } 32% { transform: rotate(0); } }
-  /* The icons move on their own: the phone rings, WhatsApp bounces, the chat bubble nods. */
-  .info-call .info-icon svg { animation: info-ring 3s ease-in-out infinite; }
-  .info-wa .info-icon svg { animation: info-bounce 3s ease-in-out infinite; animation-delay: .6s; }
-  .info-quote .info-icon svg { animation: info-nod 3s ease-in-out infinite; animation-delay: 1.2s; }
-  @keyframes info-bounce { 0%, 55%, 100% { transform: translateY(0) scale(1); } 63% { transform: translateY(-5px) scale(1.12); } 71% { transform: translateY(0) scale(.94); } 79% { transform: translateY(-2px) scale(1.04); } 87% { transform: translateY(0) scale(1); } }
-  @keyframes info-nod { 0%, 55%, 100% { transform: rotate(0) scale(1); } 65% { transform: rotate(-10deg) scale(1.12); } 75% { transform: rotate(8deg) scale(1.08); } 85% { transform: rotate(-3deg) scale(1); } }
-  /* The man on the phone: he talks, nods a little, and sound waves leave the handset. */
-  .info-call .info-icon { overflow: hidden; }
-  .info-call .info-icon svg.call-man { animation: none; }
-  .call-man .cm-head { transform-origin: 24px 30px; animation: cm-nod 2.6s ease-in-out infinite; }
-  .call-man .cm-mouth { transform-origin: 24px 25.5px; animation: cm-talk .5s ease-in-out infinite; }
-  .call-man .cm-phone { transform-origin: 35px 30px; animation: cm-hold 2.6s ease-in-out infinite; }
-  .call-man .cm-wave { opacity: 0; animation: cm-wave 1.6s ease-out infinite; }
-  .call-man .w2 { animation-delay: .35s; }
-  @keyframes cm-nod { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) translateY(-.5px); } }
-  @keyframes cm-talk { 0%, 100% { transform: scaleY(.5); } 50% { transform: scaleY(1.15); } }
-  @keyframes cm-hold { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
-  @keyframes cm-wave { 0% { opacity: 0; transform: translateX(-2px); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateX(2px); } }
-  @media (prefers-reduced-motion: reduce) { .call-man .cm-head, .call-man .cm-mouth, .call-man .cm-phone, .call-man .cm-wave { animation: none; } .call-man .cm-wave { opacity: 1; } }
-  .info-value { transition: color .25s ease; }
-  .info-card:hover .info-value { color: var(--color-brand-600); }
-  @media (prefers-reduced-motion: reduce) {
-    .info-card, .info-icon::before, .info-icon svg { animation: none !important; }
-  }
-
-  .info-card { display: flex; align-items: center; gap: .8rem; transition: transform .25s ease; }
-  .info-card:hover { transform: translateY(-2px); }
-  .info-icon {
-    display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: 9999px; flex: none;
-    color: var(--color-brand-600); background: var(--color-brand-50); box-shadow: inset 0 0 0 1px var(--color-brand-100);
-    transition: background-color .25s ease, color .25s ease, box-shadow .25s ease;
-  }
-  .info-card:hover .info-icon { background: var(--color-brand-600); color: #fff; box-shadow: 0 8px 18px -6px rgb(23 79 148 / .6); }
-  .info-wa .info-icon { color: #0f7a43; background: #e8f6ee; box-shadow: inset 0 0 0 1px #c8ead6; }
-  .info-wa:hover .info-icon { background: #0f7a43; color: #fff; box-shadow: 0 8px 18px -6px rgb(15 122 67 / .6); }
-  .info-label { display: block; font-size: 1rem; font-weight: 700; color: var(--color-navy); line-height: 1.2; }
-  .info-value { display: block; margin-top: .15rem; font-size: .95rem; color: var(--color-ink-500); }
-
-  .menubar {
-    background: rgb(255 255 255 / .94); backdrop-filter: blur(14px);
-    border-top: 1px solid var(--color-line); border-bottom: 1px solid var(--color-line);
-    box-shadow: 0 16px 32px -22px rgb(10 26 48 / .45);
-  }
-  .menubar::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: linear-gradient(90deg, transparent, var(--color-brand-500) 25%, var(--color-brand-700) 50%, var(--color-brand-500) 75%, transparent); }
-  .menu-link {
-    position: relative; display: inline-flex; align-items: center; gap: .4rem; padding: .42rem .8rem; border-radius: 9999px;
-    font-size: .92rem; font-weight: 600; color: var(--color-ink-700); white-space: nowrap;
-    transition: color .25s ease, background-color .25s ease, box-shadow .25s ease;
-  }
-  .menu-link:hover, .menu-item:focus-within > .menu-link { color: var(--color-brand-700); background: var(--color-brand-50); }
-  .menu-link[aria-current="page"] { color: #fff; background: var(--color-brand-700); padding-left: .95rem; padding-right: .95rem; }
-  /* A short bar under the label marks the page, flat and without shadows. */
-  .menu-link[aria-current="page"]::after {
-    content: ""; position: absolute; left: 50%; bottom: 3px; width: 1rem; height: 2px; translate: -50% 0;
-    border-radius: 2px; background: rgb(255 255 255 / .75);
-  }
+  .hd { background: rgb(255 255 255 / .96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-line); box-shadow: 0 12px 30px -24px rgb(23 23 23 / .5); }
+  .menu-link { position: relative; display: inline-flex; align-items: center; gap: .35rem; padding: 0 .8rem; font-size: .93rem; font-weight: 700; color: var(--color-ink-700); white-space: nowrap; transition: color .2s ease; }
+  .menu-link::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: 0; height: 3px; background: var(--color-brand-600); transform: scaleX(0); transition: transform .25s ease; }
+  .menu-link:hover, .menu-item:focus-within > .menu-link { color: var(--color-brand-600); }
+  .menu-link:hover::after, .menu-link[aria-current="page"]::after { transform: scaleX(1); }
+  .menu-link[aria-current="page"] { color: var(--color-brand-600); }
   .chev { transition: transform .25s ease; }
   .menu-item:hover .chev, .menu-item:focus-within .chev { transform: rotate(180deg); }
+  .hd-cta { display: inline-flex; align-items: center; gap: .5rem; flex: none; padding: .85rem 1.3rem; border-radius: .5rem; font-size: .9rem; font-weight: 800; color: #fff; background: var(--color-brand-600);
+    box-shadow: 0 10px 22px -12px rgb(224 0 22 / .8); transition: background-color .2s ease, transform .2s ease; }
+  .hd-cta:hover { background: var(--color-navy); transform: translateY(-1px); }
 
-  .dropdown {
-    position: absolute; left: 50%; top: 100%; z-index: 50; min-width: 15rem; padding-top: .6rem;
-    opacity: 0; visibility: hidden; translate: -50% 8px;
-    transition: opacity .22s ease, translate .22s ease, visibility .22s;
-  }
-  .menu-item:hover .dropdown, .menu-item:focus-within .dropdown { opacity: 1; visibility: visible; translate: -50% 0; }
-  .dropdown ul {
-    max-height: 70vh; overflow-y: auto; padding: .5rem; border-radius: 1rem; background: #fff;
-    border: 1px solid var(--color-line); border-top: 3px solid var(--color-brand-500);
-    box-shadow: 0 24px 50px -16px rgb(10 26 48 / .4);
-  }
-  /* A long list opens as a wide panel under the whole bar, in columns. */
+  .dropdown { position: absolute; left: 0; top: 100%; z-index: 50; min-width: 15rem; opacity: 0; visibility: hidden; translate: 0 10px; transition: opacity .2s ease, translate .2s ease, visibility .2s; }
+  .menu-item:hover .dropdown, .menu-item:focus-within .dropdown { opacity: 1; visibility: visible; translate: 0 0; }
+  .dropdown ul { padding: .5rem; background: #fff; border: 1px solid var(--color-line); border-top: 3px solid var(--color-brand-600); border-radius: 0 0 .75rem .75rem; box-shadow: 0 24px 50px -18px rgb(23 23 23 / .4); }
+  .dropdown a { display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem; border-radius: .45rem; font-size: .9rem; font-weight: 600; color: var(--color-ink-700); white-space: nowrap; transition: background-color .2s ease, color .2s ease; }
+  .dropdown a::before { content: ""; width: .4rem; height: .4rem; flex: none; background: var(--color-brand-600); transform: rotate(45deg); opacity: .35; transition: opacity .2s ease; }
+  .dropdown a:hover { background: var(--color-brand-50); color: var(--color-brand-600); }
+  .dropdown a:hover::before { opacity: 1; }
   .menu-item.mega { position: static; }
-  .mega .dropdown { left: 50%; width: min(60rem, calc(100vw - 2rem)); }
-  .mega .dropdown ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: .15rem .75rem; max-height: none; overflow: visible; border-radius: 0 0 1rem 1rem; padding: .6rem; }
-  .mega .dropdown { top: calc(100% - .5rem); padding-top: .5rem; }
-  .mega-head { display: flex; align-items: center; justify-content: space-between; padding: .85rem 1.4rem .75rem; border: 1px solid var(--color-line); border-bottom: 0; border-radius: 1rem 1rem 0 0; background: #fff; border-top: 3px solid var(--color-brand-500); }
-  .mega-head span { font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-500); }
-  .mega-head a { font-size: .85rem; font-weight: 700; color: var(--color-brand-600); }
-  .mega-head a:hover { text-decoration: underline; }
-  .mega .dropdown ul { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; box-shadow: 0 30px 50px -20px rgb(10 26 48 / .4); }
-  .mega .dropdown a { white-space: normal; padding: .65rem .9rem; display: flex; align-items: center; gap: .6rem; }
-  .mega .dropdown li a::before { content: ""; width: .35rem; height: .35rem; flex: none; border-radius: 9999px; background: var(--color-brand-500); opacity: .5; transition: opacity .2s ease, transform .2s ease; }
-  .mega .dropdown li a:hover::before { opacity: 1; transform: scale(1.4); }
-  .dropdown a {
-    display: block; padding: .55rem .9rem; border-radius: .6rem; font-size: .9rem; font-weight: 600;
-    color: var(--color-ink-700); white-space: nowrap; transition: background-color .2s ease, color .2s ease, padding .2s ease;
-  }
-  .dropdown a:hover { background: var(--color-brand-50); color: var(--color-brand-600); padding-left: 1.2rem; }
-</style>
+  .mega .dropdown { left: 50%; width: min(52rem, calc(100vw - 2rem)); translate: -50% 10px; }
+  .mega:hover .dropdown, .mega:focus-within .dropdown { translate: -50% 0; }
+  .mega-head { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1.25rem; background: var(--color-navy); border-top: 3px solid var(--color-brand-600); }
+  .mega-head span { font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #fff; }
+  .mega-head a { font-size: .85rem; font-weight: 700; color: #ff8a95; }
+  .mega-head a:hover { color: #fff; }
+  .mega .dropdown ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: .15rem 1rem; padding: .75rem; border-top: 0; }
 
+  .hd-m { background: rgb(255 255 255 / .96); backdrop-filter: blur(12px); border-top: 3px solid var(--color-brand-600); border-bottom: 1px solid var(--color-line); }
+  .m-callnow { display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0; height: 2.6rem; padding: 0 1rem 0 .85rem; border-radius: .5rem; color: #fff; font-size: .85rem; font-weight: 800; white-space: nowrap;
+    background: var(--color-brand-600); box-shadow: 0 6px 14px -6px rgb(224 0 22 / .6); }
+  .m-callnow:active { background: var(--color-brand-700); transform: scale(.97); }
+  .m-callnow-ph { animation: m-ring 2.4s ease-in-out infinite; }
+  @keyframes m-ring { 0%, 60%, 100% { transform: rotate(0); } 66%, 78%, 90% { transform: rotate(-16deg); } 72%, 84% { transform: rotate(16deg); } }
+  .m-burger { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; cursor: pointer; border-radius: .5rem; color: #fff; background: var(--color-navy); }
+  @media (prefers-reduced-motion: reduce) { .m-callnow-ph { animation: none; } }
+
+  .side-link { display: flex; align-items: center; justify-content: space-between; padding: .85rem .75rem; border-bottom: 1px solid #f1f1f1; font-size: 1rem; font-weight: 700; color: var(--color-ink); }
+  .side-link svg { color: #c4c4c4; }
+  .side-link[aria-current="page"] { color: var(--color-brand-600); }
+  .side-link[aria-current="page"] svg { color: var(--color-brand-600); }
+</style>
 
 <style>
   /* display and overlay are transitioned too, so the closing slide can be seen. */
@@ -357,27 +198,18 @@ const notices = [
   }
   .side-menu:popover-open { display: flex; translate: 0 0; }
   @starting-style { .side-menu:popover-open { translate: 100% 0; } }
-
-  .side-menu::backdrop {
-    background: rgb(12 28 50 / 0);
-    transition: background-color .42s ease, overlay .42s allow-discrete, display .42s allow-discrete;
-  }
-  .side-menu:popover-open::backdrop { background: rgb(12 28 50 / .55); }
-  @starting-style { .side-menu:popover-open::backdrop { background: rgb(12 28 50 / 0); } }
-
-  /* The links and buttons follow the panel in, one after another. */
+  .side-menu::backdrop { background: rgb(23 23 23 / 0); transition: background-color .42s ease, overlay .42s allow-discrete, display .42s allow-discrete; }
+  .side-menu:popover-open::backdrop { background: rgb(23 23 23 / .55); }
+  @starting-style { .side-menu:popover-open::backdrop { background: rgb(23 23 23 / 0); } }
   .side-menu:popover-open :is(.side-links > a, .side-actions > a) { animation: side-item .4s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .side-links > a:nth-child(1) { animation-delay: .08s !important; }
-  .side-links > a:nth-child(2) { animation-delay: .12s !important; }
-  .side-links > a:nth-child(3) { animation-delay: .16s !important; }
-  .side-links > a:nth-child(4) { animation-delay: .2s !important; }
-  .side-links > a:nth-child(5) { animation-delay: .24s !important; }
-  .side-links > a:nth-child(6) { animation-delay: .28s !important; }
-  .side-actions > a { animation-delay: .24s !important; }
+  .side-links > a:nth-child(2) { animation-delay: .05s; }
+  .side-links > a:nth-child(3) { animation-delay: .1s; }
+  .side-links > a:nth-child(4) { animation-delay: .15s; }
+  .side-links > a:nth-child(5) { animation-delay: .2s; }
+  .side-links > a:nth-child(n+6) { animation-delay: .25s; }
+  .side-actions > a { animation-delay: .25s; }
   @keyframes side-item { from { opacity: 0; translate: 1.5rem 0; } }
-
-  @media (min-width: 64rem) { .side-menu:popover-open { display: none; } }
-  /* With motion turned off nothing slides; the menu only fades. */
+  @media (min-width: 80rem) { .side-menu:popover-open { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     .side-menu { translate: none; opacity: 0; transition: opacity .25s ease, overlay .25s allow-discrete, display .25s allow-discrete; }
     .side-menu:popover-open { translate: none; opacity: 1; }

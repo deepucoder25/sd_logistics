@@ -2,19 +2,19 @@
 @import '@fontsource-variable/plus-jakarta-sans';
 
 @theme {
-  --color-brand-50: #f1f5fb;
-  --color-brand-100: #dfe8f5;
-  --color-brand-500: #3a74bd;
-  --color-brand-600: #174f94;
-  --color-brand-700: #103a70;
-  --color-navy: #0a1a30;
-  --color-accent: #f0a30a;
-  --color-accent-600: #d98f00;
-  --color-sand: #f7f5f0;
-  --color-ink: #0d1b2e;
-  --color-ink-700: #3a4658;
-  --color-ink-500: #5a6677;
-  --color-line: #dde3ec;
+  --color-brand-50: #fff0f1;
+  --color-brand-100: #ffe1e4;
+  --color-brand-500: #ff263c;
+  --color-brand-600: #e00016;
+  --color-brand-700: #b30012;
+  --color-navy: #171717;
+  --color-accent: #e00016;
+  --color-accent-600: #b30012;
+  --color-sand: #f6f6f6;
+  --color-ink: #171717;
+  --color-ink-700: #3a3a3a;
+  --color-ink-500: #5f5f5f;
+  --color-line: #e7e7e7;
   --font-sans: 'Plus Jakarta Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -30,16 +30,30 @@
 @layer components {
   .wrap { @apply mx-auto w-full max-w-7xl px-4 sm:px-6; }
   .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-700 disabled:cursor-wait disabled:opacity-60; }
-  .btn-dark { @apply bg-navy hover:bg-brand-700; }
-  .btn-accent { @apply bg-accent text-navy hover:bg-accent-600; }
+  .btn-dark { @apply bg-navy hover:bg-brand-600; }
+  .btn-accent { @apply bg-accent text-white hover:bg-navy; }
   .btn-light { @apply border border-line bg-white text-ink hover:bg-brand-50; }
   .btn-wa { @apply bg-[#0f7a43] hover:bg-[#0b6235]; }
   .btn-sm { @apply min-h-9 px-3 py-1.5; }
-  .field { @apply block min-h-11 w-full min-w-0 rounded-md border border-[#7d8796] bg-white px-3 py-2 text-base text-ink; }
+  .field { @apply block min-h-11 w-full min-w-0 rounded-md border border-[#8a8a8a] bg-white px-3 py-2 text-base text-ink; }
   .label { @apply mb-1 block text-sm font-semibold text-ink; }
   .card { @apply rounded-md border border-line bg-white p-5 sm:p-6; }
   .section-title { @apply text-2xl font-extrabold tracking-[-0.025em] text-navy sm:text-[2rem]; }
-  .section-title::after { content: ""; @apply mt-3 block h-[3px] w-12 rounded-full bg-[#065080]; }
+  .section-title::after { content: ""; @apply mt-3 block h-[3px] w-12 rounded-full bg-[#e00016]; }
+
+  /* Shared section heading: small red kicker, then a large title with one part in red. */
+  .kicker { display: inline-flex; align-items: center; gap: .6rem; font-size: .76rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: var(--color-brand-600); }
+  .kicker::before { content: ""; width: .55rem; height: .55rem; background: var(--color-brand-600); transform: rotate(45deg); }
+  .kicker-light { color: #ff6b78; }
+  .kicker-light::before { background: #ff6b78; }
+  .sec-title { margin-top: .7rem; font-size: clamp(1.8rem, 1.2rem + 2.4vw, 2.7rem); line-height: 1.1; font-weight: 800; letter-spacing: -.03em; color: var(--color-navy); }
+  .sec-title em { font-style: normal; color: var(--color-brand-600); }
+  .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+  .sec-link { display: inline-flex; align-items: center; gap: .45rem; padding: .7rem 1.1rem; border: 1.5px solid var(--color-navy); border-radius: .5rem; font-size: .88rem; font-weight: 700; color: var(--color-navy); transition: background-color .2s ease, color .2s ease; }
+  .sec-link:hover { background: var(--color-navy); color: #fff; }
+  .sec-link svg { transition: transform .2s ease; }
+  .sec-link:hover svg { transform: translateX(3px); }
+  .sec { padding-block: clamp(3.5rem, 2rem + 5vw, 6rem); }
 
   .prose { @apply max-w-none text-[1.0625rem] leading-7; overflow-wrap: break-word; }
   .prose h2 { @apply mt-10 mb-3 text-2xl; }
@@ -65,7 +79,7 @@
 /* Sidebar enquiry form on desktop: stays in view while the page scrolls, and is drawn tighter so it fits.
    On a short screen it scrolls inside itself, so the send button stays reachable. */
 @media (min-width: 64rem) {
-  .sticky-form { position: sticky; top: 5rem; max-height: calc(100vh - 5.5rem); overflow-y: auto; }
+  .sticky-form { position: sticky; top: 6.5rem; max-height: calc(100vh - 7rem); overflow-y: auto; }
   .sticky-form .card { padding: 1rem 1.25rem; }
   .sticky-form h2 { font-size: 1.125rem; line-height: 1.35; }
   .sticky-form form { margin-top: 0.75rem; gap: 0.5rem 0.75rem; }
@@ -96,7 +110,7 @@ booking-form { scroll-margin-top: 5rem; }
 .prose table { @apply my-6 block w-full overflow-x-auto border-collapse text-left text-[0.95rem] leading-snug; }
 .prose thead th { @apply bg-navy font-semibold text-white; }
 .prose th, .prose td { @apply border border-line px-4 py-3 align-top; }
-.prose tbody tr:nth-child(even) td { background: #f7f9fc; }
+.prose tbody tr:nth-child(even) td { background: #f8f8f8; }
 .prose tbody td:first-child { @apply font-semibold text-navy; }
 .prose blockquote { @apply my-5 border-l-4 border-accent bg-sand px-5 py-3; }
 .faq details { @apply border-b border-line; }

@@ -1,0 +1,54 @@
+---
+// Home page content block: the packing material the team brings, and what each one is used for.
+const items = [
+  { name: 'Bubble wrap', text: 'For glass tops, mirrors, photo frames, crockery and the TV screen. The air pockets take the knocks that a bumpy road passes up through the truck floor.',
+    icon: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><circle cx="15.5" cy="9.5" r="1.6"/><circle cx="12" cy="14.5" r="1.6"/><circle cx="8.5" cy="16.5" r=".9"/><circle cx="15.5" cy="16.5" r=".9"/>' },
+  { name: 'Corrugated sheets', text: 'Ridged cardboard rolled around wardrobes, beds, tables and fridge doors. It covers corners and polished surfaces, which is where most scratches happen during loading.',
+    icon: '<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9c2.1-1.6 3.6-1.6 5.7 0s3.6 1.6 5.6 0 3.6-1.6 5.7 0M3.5 14c2.1-1.6 3.6-1.6 5.7 0s3.6 1.6 5.6 0 3.6-1.6 5.7 0"/>' },
+  { name: 'Stretch film', text: 'Clear plastic wound tight over the sheets so they stay in place. It also keeps drawers and doors shut, and keeps dust off sofas and mattresses.',
+    icon: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 8l12 3M6 13l12 3M6 18l12-1"/>' },
+  { name: 'Cartons in more than one size', text: 'Small cartons for books, files and utensils, so a full one can still be lifted by one person. Bigger ones for clothes, bedding, soft toys and other light things.',
+    icon: '<path d="M21 8 12 3 3 8v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/>' },
+  { name: 'Tape and marker', text: 'Every carton is sealed and marked with the room it belongs to. Heavy or delicate pieces get "fragile", "this side up" or "front" written on them, as in the photos from our moves.',
+    icon: '<path d="M14.5 4.5 19.5 9.5 9 20H4v-5Z"/><path d="m12.5 6.5 5 5"/>' },
+];
+---
+<section class="sec pm" aria-labelledby="pm-title">
+  <div class="wrap">
+    <div class="pm-head">
+      <div>
+        <p class="kicker">Packing material</p>
+        <h2 id="pm-title" class="sec-title">What your things <em>are packed in</em></h2>
+      </div>
+      <p class="pm-intro">The team brings all the material on the day of packing, so you do not have to collect boxes from shops. This is what goes into a normal house move, and why.</p>
+    </div>
+    <ul class="pm-grid">
+      {items.map((m) => (
+        <li class="pm-card">
+          <span class="pm-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={m.icon} /></span>
+          <h3 class="pm-name">{m.name}</h3>
+          <p class="pm-text">{m.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pm { background: #f7f7f7; }
+  .pm-head { display: grid; gap: 1rem 3rem; align-items: end; }
+  @media (min-width: 64rem) { .pm-head { grid-template-columns: 1fr 1fr; } }
+  .pm-intro { font-size: 1.02rem; line-height: 1.75; color: var(--color-ink-700); }
+  .pm-grid { display: grid; gap: 1rem; margin-top: 2.4rem; }
+  @media (min-width: 40rem) { .pm-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .pm-grid { grid-template-columns: repeat(6, 1fr); } .pm-card { grid-column: span 2; } .pm-card:nth-child(n + 4) { grid-column: span 3; } }
+  .pm-card { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; align-items: center; align-content: start; column-gap: 1rem; padding: 1.6rem 1.5rem; border-radius: 1.1rem; background: #fff; border: 1px solid var(--color-line);
+    transition: transform .7s cubic-bezier(.25, .8, .25, 1), box-shadow .7s ease, border-color .6s ease; }
+  .pm-card::after { content: ""; position: absolute; right: -2.5rem; top: -2.5rem; width: 7rem; height: 7rem; border-radius: 9999px; background: #fff0f1; transition: transform .8s cubic-bezier(.25, .8, .25, 1); }
+  .pm-card:hover { transform: translateY(-5px); border-color: #ffc2c8; box-shadow: 0 26px 44px -30px rgb(224 0 22 / .45); }
+  .pm-card:hover::after { transform: scale(1.35); }
+  .pm-ic { position: relative; z-index: 1; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: .9rem; color: #fff; background: linear-gradient(135deg, #ff2236, #c40013);
+    box-shadow: 0 12px 22px -12px rgb(224 0 22 / .8); }
+  .pm-name { position: relative; z-index: 1; font-size: 1.12rem; font-weight: 800; color: var(--color-navy); }
+  .pm-text { position: relative; z-index: 1; grid-column: 1 / -1; margin-top: 1rem; font-size: .93rem; line-height: 1.7; color: var(--color-ink-500); }
+</style>

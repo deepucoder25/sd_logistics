@@ -24,12 +24,12 @@ const source = path === '/' ? 'home'
     overflow-y: auto;
     overscroll-behavior: contain;
     border: 0;
-    border-top: 4px solid #2a66a8;
+    border-top: 4px solid #e00016;
     border-radius: 0.75rem;
     background: #fff;
     color: inherit;
   }
-  .quote-modal::backdrop { background: rgb(18 38 63 / 0.65); }
+  .quote-modal::backdrop { background: rgb(30 30 30 / 0.65); }
   .quote-modal[open] { animation: quote-in 0.25s ease-out; }
   .quote-modal booking-form h2 { padding-right: 2.5rem; }
   .quote-modal .close {
@@ -42,9 +42,9 @@ const source = path === '/' ? 'home'
     height: 2.5rem;
     border-radius: 0.5rem;
     cursor: pointer;
-    color: #0a1a30;
+    color: #171717;
   }
-  .quote-modal .close:hover { background: #f4f6fa; }
+  .quote-modal .close:hover { background: #f6f6f6; }
   /* On phones the dialog sits on the bottom edge, near the thumb. */
   @media (width < 40rem) {
     .quote-modal { width: 100%; margin-bottom: 0; border-radius: 1rem 1rem 0 0; }

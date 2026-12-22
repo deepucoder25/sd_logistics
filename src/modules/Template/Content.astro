@@ -8,7 +8,7 @@ const entries = [...items.map((s) => ({ id: s.id, label: s.heading })), ...(page
 ---
 <div class="content">
   {toc && entries.length > 3 && (
-    <nav class="toc mt-6 rounded-md border border-line bg-[#f7f9fc] px-5 py-4" aria-label="On this page">
+    <nav class="toc mt-6 rounded-md border border-line bg-[#f8f8f8] px-5 py-4" aria-label="On this page">
       <p class="text-sm font-bold text-navy">On this page</p>
       <ol class="mt-2 grid gap-x-8 gap-y-1 text-[0.9rem] sm:grid-cols-2">
         {entries.map((e) => (

@@ -1,161 +1,415 @@
 ---
 import BookingForm from '../Contacts/BookingForm.astro';
-import { site, whatsappLink } from '../../config/site';
+import { site, whatsappLink, whatsappLabel } from '../../config/site';
 import { assets } from '../../lib/assets';
 
-// The home page hero. "highlight" is a word or phrase of the title shown in the brand colour (defaults to the city).
+// The home page hero: a slider of two or three slides. Each slide has its own photo (behind a pale overlay) and
+// its own text on the left; the call buttons, the truck and the enquiry form stay put and load only once.
+// The first slide carries the page's h1. A slide whose photo is missing is left out (the first slide always stays).
+// "highlight" is the part of the page title shown in red (defaults to the city).
 interface Props { title: string; intro?: string; highlight?: string }
 const { title, intro, highlight = site.homeCity } = Astro.props;
 const [lead, tail] = highlight && title.includes(highlight) ? title.split(highlight) : [title, undefined];
+// Slide text is written around what people search for (packers and movers, house shifting, car transport,
+// part load / full truck load) with the city in each heading, and each slide links to its service page.
+interface Slide { photo: typeof assets.hero; chip: string; before: string; em?: string; after?: string; text: string; html?: boolean; points: string[]; link?: { href: string; label: string } }
+const city = site.homeCity;
+const slides: Slide[] = [
+  { photo: assets.hero, chip: site.eyebrow, before: lead ?? title, em: tail === undefined ? undefined : highlight, after: tail,
+    text: intro ?? `House shifting and office relocation in ${city}, with packing, loading, transport and unpacking done by one team. We move flats, independent houses and offices within ${city} and to other cities.`,
+    html: !!intro,
+    points: ['Written quote before the move', 'Packing material brought by our team', `Local and intercity shifting from ${city}`],
+    link: { href: '/services/home-shifting/', label: `Home shifting in ${city}` } },
+  { photo: assets.services['car-transportation'] ?? null, chip: 'Car carrier · Bike transport', before: 'Car and bike transport ', em: `from ${city}`,
+    text: `Shifting to another city? We pick up your car from your home in ${city} and carry it on a car carrier truck to your new address. Bikes and scooters are wrapped in foam and corrugated sheet and tied down for the trip.`,
+    points: ['Door to door car transport', 'Condition report at pickup', 'Bike and scooter shifting'],
+    link: { href: '/services/car-transportation/', label: 'Car transportation service' } },
+  { photo: assets.services['cargo-services'] ?? null, chip: 'Part load · Full truck load', before: 'Cargo and goods transport ', em: `from ${city}`,
+    text: `Book a part load for a few cartons or a full truck load for stock and machinery. We pick up from your shop, office or warehouse in ${city} and deliver to the door at the other end.`,
+    points: ['Part load truck booking', 'Full truck load (FTL)', 'Pickup and door delivery'],
+    link: { href: '/services/cargo-services/', label: `Cargo services in ${city}` } },
+].filter((s, i) => i === 0 || s.photo);
+
+// The truck is drawn once and used twice: upright, and flipped as its reflection on the wet road.
+const wheel = (x: number) => `<g class="wheel" style="transform-origin:${x}px 172px"><circle cx="${x}" cy="172" r="22" fill="#141414"/><circle cx="${x}" cy="172" r="10" fill="#d9d9d9"/><path d="M${x} 162v20M${x - 10} 172h20" stroke="#141414" stroke-width="3"/></g>`;
+const truck = `
+  <rect x="70" y="40" width="300" height="130" rx="8" fill="#fff"/>
+  <rect x="70" y="40" width="300" height="130" rx="8" fill="url(#hero-sheen)"/>
+  <rect x="70" y="128" width="300" height="16" fill="#e00016"/>
+  <rect x="70" y="150" width="300" height="6" fill="#171717"/>
+  <text x="220" y="94" text-anchor="middle" font-family="inherit" font-size="34" font-weight="800" fill="#171717" letter-spacing="-1">SD LOGISTICS</text>
+  <text x="220" y="118" text-anchor="middle" font-family="inherit" font-size="13" font-weight="700" fill="#e00016" letter-spacing="3">PACKERS AND MOVERS</text>
+  <path d="M374 72h74c6 0 10 2 13 7l29 44c2 3 3 6 3 10v33a4 4 0 0 1-4 4H374z" fill="#e00016"/>
+  <path d="M390 84h52c3 0 5 1 7 4l20 32H390z" fill="#1f1f1f"/>
+  <path d="M398 90h14l-8 24h-6z" fill="#fff" opacity=".22"/>
+  <rect x="374" y="134" width="119" height="5" fill="#b30012"/>
+  <rect x="474" y="146" width="18" height="10" rx="2" fill="#ffd166"/>
+  <rect x="400" y="140" width="22" height="4" rx="2" fill="#fff" opacity=".7"/>
+  ${wheel(140)}${wheel(300)}${wheel(448)}`;
 ---
-<section class="hero-bg">
-  <div class="hero-decor" aria-hidden="true">
-    <span class="hero-dots"></span>
-    <span class="hero-glow hero-glow-blue"></span>
-    <span class="hero-glow hero-glow-gold"></span>
-    <span class="hero-ring"></span>
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    {slides.map((s, i) => s.photo && (
+      <img class:list={['hero-photo', { 'is-active': i === 0 }]} data-slide-bg={i} src={s.photo.at(-1)!.src}
+        srcset={s.photo.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="100vw" width={s.photo[0]!.width} height={s.photo[0]!.height}
+        alt="" decoding="async" fetchpriority={i === 0 ? 'high' : 'low'} />
+    ))}
+    <span class="hero-veil"></span>
+    <span class="hero-sun"></span>
   </div>
-  <div class="wrap relative z-10 py-6 lg:py-8">
-    <div class="grid items-center gap-10 lg:grid-cols-[1fr_30rem] lg:gap-10">
-      <div>
-        <p class="hero-eyebrow">{site.eyebrow}</p>
-        <h1 class="mt-3 text-[2.3rem] leading-[1.08] font-extrabold tracking-[-0.035em] text-navy sm:text-[3.25rem]">
-          {tail === undefined ? lead : <>{lead}<span class="whitespace-nowrap text-brand-600">{highlight}</span>{tail}</>}
-        </h1>
-        {intro
-          ? <div class="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-700 [&_p+p]:mt-3" set:html={intro} />
-          : <p class="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-700">{site.tagline}</p>}
-        <div class="mt-5 flex flex-wrap gap-3">
-          {site.phone && (
-            <a class="btn btn-dark px-6" href={`tel:${site.phoneIntl}`}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
-              Call {site.phone}
-            </a>
-          )}
-          {site.whatsapp && (
-            <a class="btn btn-light border-[#cdd6e3] px-6" target="_blank" rel="noopener"
-              href={whatsappLink()}>
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#0f7a43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
-              WhatsApp
-            </a>
-          )}
+
+  <div class="wrap relative z-10 grid items-center gap-8 pt-7 pb-20 lg:grid-cols-[1fr_25rem] lg:gap-12 lg:pt-9 lg:pb-14">
+    <div class="min-w-0">
+      {/* All slides sit in the same grid cell, so the block is as tall as the tallest slide and nothing jumps. */}
+      <div class="hero-slider" data-hero-slider aria-roledescription="carousel" aria-label="What we do">
+        <div class="hero-slides">
+          {slides.map((s, i) => {
+            const Heading = i === 0 ? 'h1' : 'h2';
+            return (
+              <div class:list={['hero-slide', { 'is-active': i === 0 }]} data-slide={i} role="group" aria-roledescription="slide"
+                aria-label={`${i + 1} of ${slides.length}`} aria-hidden={i === 0 ? undefined : 'true'} inert={i !== 0}>
+                <p class="hero-chip">
+                  <span class="hero-chip-dot" aria-hidden="true"></span>
+                  {s.chip}
+                </p>
+                <Heading class="hero-title">{s.before}{s.em && <em>{s.em}</em>}{s.after}</Heading>
+                {s.html ? <div class="hero-lead" set:html={s.text} /> : <p class="hero-lead">{s.text}</p>}
+                <ul class="hero-points">
+                  {s.points.map((p) => (
+                    <li>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+                {s.link && (
+                  <a class="hero-more" href={s.link.href}>
+                    {s.link.label}
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </a>
+                )}
+              </div>
+            );
+          })}
         </div>
-      {(site.googleRating || site.happyClients) && (
-        <div class="trust">
-          {site.googleRating && (
-            <a href="/reviews/" class="trust-google" aria-label={`Google rating ${site.googleRating} out of 5`}>
-              <span class="trust-g">
-                <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
-                  <path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500Z" />
-                  <path fill="#4285F4" d="M47 24.600c0-1.600-.200-3.100-.400-4.600H24v9h12.900c-.600 3-2.300 5.500-4.800 7.200l7.700 6c4.500-4.200 7.200-10.400 7.200-17.600Z" />
-                  <path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200Z" />
-                  <path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48Z" />
-                </svg>
-              </span>
-              <span>
-                <span class="trust-stars" aria-hidden="true">★★★★★</span>
-                <span class="trust-big"><span data-count>{site.googleRating}</span>/5 Rating</span>
-                {site.googleReviewCount && <span class="trust-small">Based on <b>{site.googleReviewCount}</b> Reviews</span>}
-              </span>
-            </a>
-          )}
-          {site.googleRating && site.happyClients && <span class="trust-sep" aria-hidden="true"></span>}
-          {site.happyClients && (
-            <div class="trust-clients">
-              <span class="trust-faces" aria-hidden="true">
-                {(assets.crew?.length ? assets.crew : [0, 1, 2]).map((face, i) => (
-                  typeof face === 'string'
-                    ? <span class={`face face-${i}`}><img src={face} width="44" height="44" alt="" loading="lazy" /></span>
-                    : <span class={`face face-${i}`}>
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="12" cy="8.500" r="4" /><path d="M4 21a8 8 0 0 1 16 0z" /></svg>
-                      </span>
-                ))}
-              </span>
-              <span>
-                <span class="trust-big" data-count>{site.happyClients}</span>
-                <span class="trust-small">Happy Customers</span>
-              </span>
+
+        {slides.length > 1 && (
+          <div class="hero-nav">
+            <button type="button" class="hero-arrow" data-prev aria-label="Previous slide">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+            </button>
+            <div class="hero-dots">
+              {slides.map((s, i) => (
+                <button type="button" class:list={['hero-dot', { 'is-active': i === 0 }]} data-dot={i} aria-label={`Show slide ${i + 1}: ${s.chip}`} aria-current={i === 0 ? 'true' : 'false'}></button>
+              ))}
             </div>
-          )}
-        </div>
-      )}
+            <button type="button" class="hero-arrow" data-next aria-label="Next slide">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+            </button>
+          </div>
+        )}
       </div>
 
-      <div id="enquiry" class="order-first scroll-mt-24 lg:order-none lg:col-start-2 lg:row-start-1">
-        <BookingForm source="home" uid="hero" compact heading="Get in touch" />
+      {/* Both buttons stay on one row; on narrow phones the labels shorten to fit. */}
+      <div class="hero-ctas mt-6">
+        {site.phone && (
+          <a class="hero-btn hero-btn-red" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg>
+            <span class="hero-label-long">Call {site.phone}</span><span class="hero-label-short">Call now</span>
+          </a>
+        )}
+        {site.whatsapp && (
+          <a class="hero-btn hero-btn-glass" target="_blank" rel="noopener" href={whatsappLink()} aria-label={whatsappLabel()}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg>
+            <span class="hero-label-long">WhatsApp us</span><span class="hero-label-short">WhatsApp</span>
+          </a>
+        )}
       </div>
+
+      {/* The truck on a wet road, with its reflection fading into the water. */}
+      <svg class="hero-truck" viewBox="0 0 560 300" role="img" aria-label="SD Logistics moving truck">
+        <defs>
+          <linearGradient id="hero-sheen" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity="0" />
+            <stop offset=".45" stop-color="#fff" stop-opacity="0" />
+            <stop offset=".5" stop-color="#ffd9dd" stop-opacity=".5" />
+            <stop offset=".56" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="hero-road" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5a1a20" stop-opacity=".22" />
+            <stop offset="1" stop-color="#000" stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="hero-fade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".55" />
+            <stop offset=".6" stop-color="#fff" stop-opacity="0" />
+          </linearGradient>
+          <mask id="hero-refl-mask"><rect x="0" y="194" width="560" height="106" fill="url(#hero-fade)" /></mask>
+          <linearGradient id="hero-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0" /><stop offset=".15" stop-color="#fff" /><stop offset=".85" stop-color="#fff" /><stop offset="1" stop-color="#fff" stop-opacity="0" /></linearGradient>
+          <mask id="hero-side-mask"><rect x="0" y="0" width="560" height="300" fill="url(#hero-side)" /></mask>
+          <radialGradient id="hero-glow" cx=".5" cy=".5" r=".5">
+            <stop offset="0" stop-color="#e00016" stop-opacity=".55" />
+            <stop offset="1" stop-color="#e00016" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="290" cy="196" rx="270" ry="30" fill="url(#hero-glow)" />
+        <g mask="url(#hero-side-mask)">
+        <rect x="0" y="194" width="560" height="106" fill="url(#hero-road)" />
+        <path class="road-line" d="M0 212h560" stroke="#171717" stroke-opacity=".3" stroke-width="3" stroke-dasharray="26 22" />
+        </g>
+        <g class="speed" stroke-linecap="round" stroke-width="4">
+          <path d="M6 70h46" stroke="#ff3347" /><path d="M20 98h34" stroke="#171717" stroke-opacity=".35" /><path d="M0 126h52" stroke="#ff3347" /><path d="M24 154h28" stroke="#171717" stroke-opacity=".35" />
+        </g>
+        <g mask="url(#hero-refl-mask)">
+          <g transform="translate(0 388) scale(1 -1)"><g class="truck" set:html={truck} /></g>
+        </g>
+        <g class="truck truck-main" set:html={truck} />
+      </svg>
     </div>
 
+    <div id="enquiry" class="hero-form scroll-mt-24">
+      <div class="hero-form-glow" aria-hidden="true"></div>
+      <div class="hero-form-tag">
+        <span class="hero-live" aria-hidden="true"></span>
+        We reply the same working day
+      </div>
+      <BookingForm source="home" uid="hero" compact heading="Get a moving quote" />
+    </div>
   </div>
 </section>
 
+<script>
+  // Hero slider: changes the left-hand text and the background photo every few seconds. Pauses while the pointer
+  // is over the text, while anything in the hero (the form included) has focus, and while the tab is hidden.
+  // No autoplay for people who ask for reduced motion; the arrows and dots still work.
+  const root = document.querySelector<HTMLElement>('[data-hero-slider]');
+  const slides = root ? [...root.querySelectorAll<HTMLElement>('[data-slide]')] : [];
+  if (root && slides.length > 1) {
+    const hero = root.closest('section')!;
+    const photos = [...hero.querySelectorAll<HTMLElement>('[data-slide-bg]')];
+    const dots = [...root.querySelectorAll<HTMLElement>('[data-dot]')];
+    const DELAY = 6000;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current = 0;
+    let timer = 0;
+    let hovered = false;
+    let focused = false;
+
+    const paused = () => still || hovered || focused || document.hidden;
+    const schedule = () => {
+      clearTimeout(timer);
+      root.classList.toggle('is-paused', paused());
+      if (!paused()) timer = window.setTimeout(() => show(current + 1), DELAY);
+    };
+    let leaving = 0;
+    // dir: 'next' brings the new slide in from the right, 'prev' from the left.
+    const show = (n: number, dir: 'next' | 'prev' = 'next') => {
+      const previous = slides[current];
+      current = (n + slides.length) % slides.length;
+      root.dataset.dir = dir;
+      // The old slide stays visible a moment longer so its text can slide out.
+      clearTimeout(leaving);
+      slides.forEach((s) => s.classList.remove('is-leaving'));
+      if (previous && previous !== slides[current]) {
+        previous.classList.add('is-leaving');
+        leaving = window.setTimeout(() => previous.classList.remove('is-leaving'), 500);
+      }
+      slides.forEach((s, i) => {
+        const on = i === current;
+        s.classList.toggle('is-active', on);
+        s.inert = !on;
+        if (on) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true');
+      });
+      photos.forEach((p) => p.classList.toggle('is-active', Number(p.dataset.slideBg) === current));
+      dots.forEach((d, i) => {
+        d.classList.remove('is-active');
+        d.setAttribute('aria-current', String(i === current));
+      });
+      // Restart the progress bar on the active dot.
+      void dots[current]?.offsetWidth;
+      dots[current]?.classList.add('is-active');
+      schedule();
+    };
+
+    root.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1, 'prev'));
+    root.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1, 'next'));
+    dots.forEach((d, i) => d.addEventListener('click', () => { if (i !== current) show(i, i < current ? 'prev' : 'next'); }));
+    root.addEventListener('pointerenter', () => { hovered = true; schedule(); });
+    root.addEventListener('pointerleave', () => { hovered = false; schedule(); });
+    hero.addEventListener('focusin', (e) => {
+      // Clicking an arrow or dot should not stop the slider for good, so only other controls pause it.
+      if (!(e.target as HTMLElement).closest('.hero-nav')) { focused = true; schedule(); }
+    });
+    hero.addEventListener('focusout', (e) => {
+      if (!hero.contains(e.relatedTarget as Node)) { focused = false; schedule(); }
+    });
+    document.addEventListener('visibilitychange', schedule);
+    schedule();
+  }
+</script>
+
 <style is:global>
-  .hero-bg { position: relative; isolation: isolate; background: linear-gradient(120deg, #fbfcfe 0%, #f1f4f9 45%, #e6edf8 100%); border-bottom: 1px solid #e0e5ed; }
-  .hero-decor { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .hero-decor > * { position: absolute; }
-  .hero-dots { inset: 0; background-image: radial-gradient(rgb(23 79 148 / .2) 1.2px, transparent 1.3px); background-size: 22px 22px;
-    -webkit-mask-image: radial-gradient(60% 75% at 0% 0%, #000, transparent 75%); mask-image: radial-gradient(60% 75% at 0% 0%, #000, transparent 75%); }
-  .hero-glow { border-radius: 9999px; }
-  .hero-glow-blue { width: 52rem; height: 52rem; top: -22rem; right: -14rem; background: radial-gradient(closest-side, rgb(58 116 189 / .26), transparent); }
-  .hero-glow-gold { width: 34rem; height: 34rem; bottom: -20rem; left: 28%; background: radial-gradient(closest-side, rgb(240 163 10 / .18), transparent); }
-  .hero-ring { width: 40rem; height: 40rem; right: -17rem; bottom: -23rem; border-radius: 9999px; border: 1px solid rgb(23 79 148 / .14);
-    box-shadow: 0 0 0 3.5rem rgb(23 79 148 / .035), 0 0 0 7rem rgb(23 79 148 / .025); }
-  .hero-eyebrow { display: flex; align-items: center; gap: .75rem; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--color-ink-500); }
-  .hero-eyebrow::before { content: ""; width: 2rem; height: 2px; background: var(--color-brand-600); }
-  .trust { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; margin-top: 1.75rem; padding: .9rem 1.4rem .9rem 1rem; width: fit-content; max-width: 100%;
-    background: #fff; border: 1px solid #dde3ec; border-radius: 1rem; box-shadow: 0 18px 36px -30px rgb(10 26 48 / .4); }
-  .trust-google, .trust-clients { display: flex; align-items: center; gap: .85rem; }
-  .trust-google { transition: opacity .2s ease; }
-  .trust-google:hover { opacity: .85; }
-  .trust-g { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 9999px; background: #fff; border: 1px solid #e3e8f0; box-shadow: 0 6px 14px -8px rgb(10 26 48 / .35); flex: none; }
-  .trust-stars { display: block; font-size: 1.05rem; letter-spacing: .1em; line-height: 1; color: #f2a100; }
-  .trust-big { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; color: var(--color-navy); }
-  .trust-small { display: block; font-size: .8125rem; line-height: 1.35; color: var(--color-ink-500); }
-  .trust-small b { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 2px; font-weight: 700; }
-  .trust-clients .trust-big { font-size: 1.3rem; }
-  .trust-clients .trust-small { font-size: .875rem; font-weight: 600; }
-  .trust-sep { align-self: stretch; width: 1px; background: #dde3ec; }
-  .trust-faces { display: flex; }
-  .face img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .face { display: grid; place-items: end center; width: 2.6rem; height: 2.6rem; overflow: hidden; border-radius: 9999px; border: 2px solid #fff; color: rgb(255 255 255 / .9); }
-  .face + .face { margin-left: -.7rem; }
-  .face-0 { background: #274a78; }
-  .face-1 { background: #3a74bd; }
-  .face-2 { background: #0a1a30; }
-  @media (max-width: 30rem) { .trust-sep { display: none; } }
+  .hero { position: relative; isolation: isolate; overflow: hidden; color: #171717;
+    background: linear-gradient(180deg, #fffdfc 0%, #fff6f5 55%, #ffeceb 100%); }
+  .hero-bg > * { position: absolute; pointer-events: none; }
+
+  /* The photo fills the hero; the veil over it is nearly white behind the text and lets more of the photo
+     through on the right, then fades to a light pink at the bottom edge. */
+  .hero-photo { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 1s ease; }
+  .hero-photo.is-active { opacity: 1; }
+
+  /* Slider: every slide fills the same grid cell; only the active one is shown. */
+  .hero-slides { display: grid; }
+  .hero-slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+  .hero-slide.is-active { opacity: 1; visibility: visible; transition: opacity .3s ease, visibility 0s; }
+
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Going forward, the new text glides in from the right (from the left when going back), sharpening from a
+       soft blur, part after part: tag, heading, text, each point, link. The old text slides out the other way. */
+    .hero-slider { --in: 56px; --out: -40px; }
+    .hero-slide.is-leaving { opacity: 1; visibility: visible; transition: none; }
+    .hero-slider[data-dir="prev"] { --in: -56px; --out: 40px; }
+    /* The first slide is already in place on page load: it only animates after the slide changes, so the heading paints at once. */
+    .hero-slider[data-dir] .hero-slide.is-active > *, .hero-slider[data-dir] .hero-slide.is-active .hero-points li { animation: hero-in .8s cubic-bezier(.2, .8, .2, 1) .2s both; }
+    .hero-slider[data-dir] .hero-slide.is-active > .hero-title { animation-delay: .28s; }
+    .hero-slider[data-dir] .hero-slide.is-active > .hero-lead { animation-delay: .38s; }
+    .hero-slider[data-dir] .hero-slide.is-active > .hero-points { animation: none; }
+    .hero-slider[data-dir] .hero-slide.is-active .hero-points li:nth-child(1) { animation-delay: .48s; }
+    .hero-slider[data-dir] .hero-slide.is-active .hero-points li:nth-child(2) { animation-delay: .56s; }
+    .hero-slider[data-dir] .hero-slide.is-active .hero-points li:nth-child(3) { animation-delay: .64s; }
+    .hero-slider[data-dir] .hero-slide.is-active > .hero-more { animation-delay: .74s; }
+    .hero-slide.is-leaving > * { animation: hero-out .45s cubic-bezier(.4, 0, .7, .2) both; }
+    .hero-slide.is-leaving > .hero-title { animation-delay: .04s; }
+    .hero-slide.is-leaving > .hero-lead, .hero-slide.is-leaving > .hero-points { animation-delay: .08s; }
+    /* A soft red marker sweeps under the red words of the heading. */
+    .hero-title em { position: relative; }
+    .hero-title em::after { content: ""; position: absolute; left: 0; right: 0; bottom: .06em; z-index: -1; height: .2em; border-radius: 9999px;
+      background: rgb(224 0 22 / .16); transform: scaleX(0); transform-origin: left; }
+    .hero-slide.is-active .hero-title em::after { animation: hero-mark .7s cubic-bezier(.65, 0, .35, 1) .55s forwards; }
+    /* The photo of the slide on show zooms in very slowly. */
+    .hero-photo { transition: opacity 1s ease, transform 0s linear 1s; }
+    .hero-photo.is-active { transform: scale(1.06); transition: opacity 1s ease, transform 9s ease-out; }
+  }
+  @keyframes hero-in { from { opacity: 0; transform: translateX(var(--in)); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes hero-out { to { opacity: 0; transform: translateX(var(--out)); filter: blur(4px); } }
+  @keyframes hero-mark { to { transform: scaleX(1); } }
+  .hero-more { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; font-size: .9rem; font-weight: 700; color: #c40013;
+    text-decoration: underline; text-decoration-color: rgb(196 0 19 / .35); text-underline-offset: 4px; text-shadow: 0 0 8px rgb(255 255 255 / .95); }
+  .hero-more:hover { color: #e00016; text-decoration-color: currentColor; }
+  .hero-more svg { transition: transform .2s ease; }
+  .hero-more:hover svg { transform: translateX(3px); }
+  .hero-nav { display: flex; align-items: center; gap: .6rem; margin-top: 1.1rem; }
+  .hero-arrow { display: grid; place-items: center; width: 2.1rem; height: 2.1rem; border-radius: 9999px; color: #171717; background: rgb(255 255 255 / .9);
+    border: 1px solid rgb(0 0 0 / .1); box-shadow: 0 6px 16px -10px rgb(0 0 0 / .4); transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  .hero-arrow:hover { color: #fff; background: #e00016; border-color: #e00016; }
+  /* Wide screens have room beside the content: the arrows move to the left and right edges of the hero,
+     halfway down. (They are placed against .wrap, the nearest positioned box; 80rem is its max width.) */
+  @media (min-width: 85rem) {
+    .hero-arrow { position: absolute; top: 50%; z-index: 5; width: 2.9rem; height: 2.9rem; transform: translateY(-50%); }
+    .hero-arrow svg { width: 20px; height: 20px; }
+    .hero-arrow[data-prev] { left: calc((80rem - 100vw) / 2 + 1rem); }
+    .hero-arrow[data-next] { right: calc((80rem - 100vw) / 2 + 1.5rem); }
+  }
+  .hero-dots { display: flex; align-items: center; gap: 0; }
+  /* The visible dot is small; the padding around it makes a 24px tap area. */
+  .hero-dot { position: relative; overflow: hidden; box-sizing: content-box; width: .6rem; height: .6rem; padding: .45rem; border-radius: 9999px; background: rgb(23 23 23 / .25); background-clip: content-box; transition: width .3s ease, background-color .3s ease; }
+  .hero-dot:hover { background-color: rgb(23 23 23 / .45); }
+  /* The active dot stretches into a bar that fills up until the next slide. */
+  .hero-dot.is-active { width: 2.4rem; background-color: rgb(224 0 22 / .25); }
+  .hero-dot.is-active::after { content: ""; position: absolute; inset: .45rem; border-radius: 9999px; background: #e00016; transform-origin: left; animation: hero-progress 6s linear forwards; }
+  .hero-slider.is-paused .hero-dot.is-active::after { animation-play-state: paused; }
+  @keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-slide, .hero-slide.is-active, .hero-photo { transition: none; transform: none; }
+    .hero-dot.is-active::after { animation: none; }
+  }
+  .hero-veil { inset: 0; background:
+    linear-gradient(180deg, transparent 80%, rgb(255 236 235 / .55) 100%),
+    linear-gradient(90deg, rgb(255 253 252 / .78) 0%, rgb(255 253 252 / .62) 30%, rgb(255 250 249 / .22) 55%, transparent 100%); }
+  /* Phones and tablets: the hero is tall because the form sits inside it, so the photo covers only the top part
+     (heading, points, buttons) at a sensible zoom and fades out above the form. */
+  @media (max-width: 63.99rem) {
+    .hero-photo { height: 36rem; bottom: auto; object-position: 45% center;
+      -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+    .hero-veil { background: linear-gradient(180deg, rgb(255 252 251 / .55) 0%, rgb(255 252 251 / .35) 45%, rgb(255 246 245 / .6) 34rem, transparent 36rem); }
+  }
+  /* A soft red glow on the right, behind the form. */
+  .hero-sun { width: 44rem; height: 44rem; right: -10rem; top: -8rem; border-radius: 9999px;
+    background: radial-gradient(closest-side, rgb(255 120 110 / .35), rgb(224 0 22 / .12) 45%, transparent); filter: blur(10px); }
+  @media (max-width: 63.99rem) { .hero-sun { display: none; } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-truck .truck-main { animation: truck-bob .5s ease-in-out infinite; }
+    .hero-truck .wheel { animation: wheel-spin .6s linear infinite; }
+    .hero-truck .road-line { animation: road-move .5s linear infinite; }
+    .hero-truck .speed path { animation: speed 1.2s ease-in-out infinite; }
+    .hero-truck .speed path:nth-child(2) { animation-delay: .3s; }
+    .hero-truck .speed path:nth-child(3) { animation-delay: .6s; }
+    .hero-truck .speed path:nth-child(4) { animation-delay: .9s; }
+    .hero-live::after { animation: live 1.8s ease-out infinite; }
+  }
+  @keyframes truck-bob { 50% { transform: translateY(-1.5px); } }
+  @keyframes wheel-spin { to { transform: rotate(360deg); } }
+  @keyframes road-move { to { stroke-dashoffset: 48; } }
+  @keyframes speed { 0%, 100% { opacity: .2; transform: translateX(10px); } 50% { opacity: 1; transform: translateX(0); } }
+  @keyframes live { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+
+  /* Text side. */
+  .hero-chip { display: inline-flex; align-items: center; gap: .6rem; max-width: 100%; padding: .45rem .95rem .45rem .7rem; border-radius: 9999px; font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #c40013;
+    background: rgb(255 255 255 / .8); border: 1px solid rgb(224 0 22 / .25); backdrop-filter: blur(10px); box-shadow: 0 8px 24px -14px rgb(224 0 22 / .6); }
+  .hero-chip-dot { width: .5rem; height: .5rem; flex: none; border-radius: 9999px; background: #ff3347; box-shadow: 0 0 0 4px rgb(255 51 71 / .25); }
+  .hero-title { margin-top: .8rem; font-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -.04em; color: #0a0a0a; text-shadow: 0 1px 18px rgb(255 255 255 / .9); }
+  .hero-title em { font-style: normal; background: linear-gradient(100deg, #e00016 0%, #ff4458 45%, #c40013 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .hero-lead { margin-top: .75rem; max-width: 36rem; font-size: 1rem; line-height: 1.65; font-weight: 500; color: #1f1f1f; text-shadow: 0 0 10px rgb(255 255 255 / .95), 0 0 2px rgb(255 255 255 / .9); }
+  .hero-points { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+  .hero-points li { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .9rem .5rem .55rem; border-radius: 9999px; font-size: .88rem; font-weight: 600; color: #111;
+    background: rgb(255 255 255 / .85); border: 1px solid rgb(0 0 0 / .08); backdrop-filter: blur(12px); box-shadow: 0 6px 18px -12px rgb(0 0 0 / .3); }
+  .hero-points svg { flex: none; padding: 3px; width: 1.4rem; height: 1.4rem; border-radius: 9999px; color: #fff; background: linear-gradient(135deg, #ff3347, #b30012); box-shadow: 0 4px 12px -2px rgb(224 0 22 / .7); }
+  .hero-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .55rem; min-height: 3rem; padding: 0 1.4rem; border-radius: .75rem; font-size: .95rem; font-weight: 800; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+  .hero-btn:hover { transform: translateY(-2px); }
+  .hero-ctas { display: flex; gap: .75rem; }
+  .hero-ctas .hero-btn { justify-content: center; white-space: nowrap; }
+  .hero-label-short { display: none; }
+  @media (max-width: 29.99rem) {
+    .hero-ctas { gap: .6rem; }
+    .hero-ctas .hero-btn { flex: 1 1 0; padding: 0 .8rem; }
+    .hero-label-long { display: none; }
+    .hero-label-short { display: inline; }
+  }
+  .hero-btn-red { color: #fff; background: linear-gradient(135deg, #ff1f35, #c40013); box-shadow: 0 18px 36px -14px rgb(224 0 22 / .95), inset 0 1px 0 rgb(255 255 255 / .3); }
+  .hero-btn-red::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .35) 50%, transparent 70%); transform: translateX(-120%); transition: transform .6s ease; }
+  .hero-btn-red:hover::after { transform: translateX(120%); }
+  .hero-btn-red:hover { box-shadow: 0 22px 44px -12px rgb(224 0 22 / 1), inset 0 1px 0 rgb(255 255 255 / .3); }
+  .hero-btn-glass { color: #171717; background: #fff; border: 1px solid rgb(0 0 0 / .12); box-shadow: 0 12px 28px -16px rgb(0 0 0 / .35); }
+  .hero-btn-glass:hover { border-color: #16a34a; color: #15803d; }
+
+  .hero-truck { display: none; position: relative; width: 100%; max-width: 23rem; height: auto; margin-top: -1rem; margin-bottom: -2.5rem; filter: drop-shadow(0 20px 24px rgb(90 10 20 / .18)); }
+  @media (min-width: 40rem) { .hero-truck { display: block; } }
+  @media (min-width: 64rem) { .hero-truck { top: -3rem; margin-left: auto; margin-right: 0; } }
+
+  /* The form on a white card with a red header strip. */
+  .hero-form { position: relative; }
+  .hero-form-glow { position: absolute; inset: 8% -6% -6% 6%; z-index: -1; border-radius: 2rem; background: radial-gradient(closest-side, rgb(224 0 22 / .22), transparent); filter: blur(30px); }
+  .hero-form-tag { display: flex; align-items: center; gap: .6rem; padding: .75rem 1.3rem; border-radius: 1.25rem 1.25rem 0 0; font-size: .8rem; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, #e00016, #b30012); }
+  .hero-live { position: relative; width: .55rem; height: .55rem; border-radius: 9999px; background: #4ade80; }
+  .hero-live::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #4ade80; }
+  .hero-form booking-form { color: #171717; border-radius: 0 0 1.25rem 1.25rem; border: 1px solid rgb(0 0 0 / .06); border-top: 0;
+    background: #fff; box-shadow: 0 40px 70px -34px rgb(120 0 12 / .35), 0 10px 24px -18px rgb(0 0 0 / .2); }
+  .hero-form booking-form .field { color: #171717; background: #f7f7f7; border-color: #e5e5e5; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+  .hero-form booking-form .field:focus { outline: none; border-color: #e00016; background: #fff; box-shadow: 0 0 0 3px rgb(224 0 22 / .15); }
+  .hero-form booking-form .btn { background: linear-gradient(135deg, #ff1f35, #c40013); box-shadow: 0 16px 30px -14px rgb(224 0 22 / .8), inset 0 1px 0 rgb(255 255 255 / .3); }
+  .hero-form booking-form .btn:hover { filter: brightness(1.08); }
 </style>
 
-<script>
-  // The page is served with the final figures; the count only replays them on screen.
-  function countUp(el: HTMLElement) {
-    const final = el.textContent!.trim();
-    const [, digits, rest] = final.match(/^([\d.]+)(.*)$/) ?? [];
-    if (!digits) return;
-    const target = Number(digits);
-    const decimals = digits.split('.')[1]?.length ?? 0;
-    // A year counting up from zero reads oddly, so it only covers the last few decades.
-    const start = target > 1900 ? target - 40 : 0;
-    let began: number | undefined;
-    const step = (now: number) => {
-      began ??= now;
-      const progress = Math.min((now - began) / 1600, 1);
-      const eased = 1 - (1 - progress) ** 3;
-      el.textContent = progress < 1 ? (start + (target - start) * eased).toFixed(decimals) + rest : final;
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    el.textContent = start.toFixed(decimals) + rest;
-    requestAnimationFrame(step);
-  }
-
-  document.addEventListener('astro:page-load', () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const seen = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        seen.unobserve(entry.target);
-        countUp(entry.target as HTMLElement);
-      }
-    }, { threshold: 0.6 });
-    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => seen.observe(el));
-  });
-</script>
+<style is:global>
+  /* A tighter form, so the hero stays short. */
+  .hero-form booking-form { padding: 1.1rem 1.3rem 1.2rem; }
+  .hero-form booking-form h2 { font-size: 1.15rem; }
+  .hero-form booking-form form { margin-top: .75rem; row-gap: .5rem; }
+  .hero-form booking-form .label { margin-bottom: .2rem; font-size: .8rem; }
+  .hero-form booking-form .field { min-height: 2.5rem; padding-block: .35rem; font-size: .95rem; }
+  .hero-form booking-form textarea.field { height: 2.9rem; }
+  .hero-form booking-form .btn { min-height: 2.75rem; }
+  .hero-form-tag { padding: .6rem 1.3rem; }
+</style>

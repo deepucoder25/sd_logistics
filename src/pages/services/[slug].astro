@@ -26,18 +26,18 @@ const schema = [
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={image?.[1]?.src}>
   <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-6 grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
+  <div class="wrap mt-10 grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
     <div class="min-w-0">
       {image && (
         <img src={image[0]!.src} srcset={image.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 44rem, 100vw"
-          width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="aspect-[2/1] w-full rounded-md object-cover object-[center_35%]" fetchpriority="high" />
+          width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="aspect-[16/9] w-full rounded-xl bg-[#f1f1f1] object-contain" fetchpriority="high" />
       )}
       <Content page={page} />
     </div>
     <aside class="sticky-form lg:mt-6"><BookingForm source="service" compact notes={false} direct service={service.name} heading={`Ask about ${service.name.toLowerCase()}`} /></aside>
   </div>
   <section class="wrap mt-14" aria-labelledby="other-title">
-    <h2 id="other-title" class="section-title">Other services</h2>
+    <p class="kicker">Keep exploring</p><h2 id="other-title" class="sec-title">Other <em>services</em></h2>
     <ul class="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4">
       {others.map((o) => (
         <li class="border-b border-line">

@@ -80,6 +80,9 @@ export const site: SiteConfig = {
   contentPages: comp.contentPages,
 };
 
+/** One spoken name for every WhatsApp link, so links to the same chat read the same. */
+export const whatsappLabel = () => (site.whatsapp ? `WhatsApp us on +${site.whatsapp.slice(0, 2)} ${site.whatsapp.slice(2, 7)} ${site.whatsapp.slice(7)}` : 'WhatsApp us');
+
 /** A wa.me link that opens a chat with the business, starting with the given (or the default) message. */
 export const whatsappLink = (text = site.whatsappText) =>
   `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;

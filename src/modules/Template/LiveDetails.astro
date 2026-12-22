@@ -34,6 +34,7 @@
       document.querySelectorAll<HTMLAnchorElement>('a[href*="wa.me/"]').forEach((a) => {
         a.hidden = !now.whatsapp;
         a.href = a.href.replace(/wa\.me\/\d*/, `wa.me/${now.whatsapp}`);
+        if (now.whatsapp && a.hasAttribute('aria-label')) a.setAttribute('aria-label', `WhatsApp us on +${now.whatsapp.slice(0, 2)} ${now.whatsapp.slice(2, 7)} ${now.whatsapp.slice(7)}`);
       });
     }
     if (now.mail !== undefined) {

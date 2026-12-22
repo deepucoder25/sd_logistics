@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import fontLatin from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import '../../styles/global.css';
 import Head from './Head.astro';
 import Header from './Header.astro';
@@ -23,6 +24,8 @@ interface Props {
 <html lang="en-IN" transition:animate="none">
   <head>
     <Head {...Astro.props} />
+    <!-- The Latin font file is fetched straight away, so headings are drawn in the right font sooner. -->
+    <link rel="preload" href={fontLatin} as="font" type="font/woff2" crossorigin />
     <!-- Opens internal links without a full page reload. -->
     <ClientRouter />
   </head>
