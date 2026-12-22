@@ -2,8 +2,8 @@
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
 import ReviewList, { type Review } from '../modules/Reviews/ReviewList.astro';
-import Cta from '../modules/Contacts/Cta.astro';
-import ContactAside from '../modules/Contacts/ContactAside.astro';
+import Content from '../modules/Template/Content.astro';
+import PageEnd from '../modules/Contacts/PageEnd.astro';
 import WriteReview from '../modules/Reviews/WriteReview.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage } from '../lib/seo';
@@ -16,10 +16,12 @@ const reviews: Review[] = [{ author: '__VP_AUTHOR__', initial: '__VP_INITIAL__',
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/reviews/' }];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8 grid items-start gap-8 lg:grid-cols-[1fr_20rem]">
-  <div class="min-w-0">
+  <PageHero title={page.title} crumbs={crumbs} />
+  <div class="wrap page-grid">
+  <div class="page-main !max-w-none">
+      <div class="page-intro mb-8" set:html={page.intro} />
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <h2 class="text-2xl font-extrabold text-navy">What our customers wrote</h2>
     {site.googleRating && (
       <p class="text-lg">Google rating: <strong>{site.googleRating} out of 5</strong>{site.googleReviewCount && ` from ${site.googleReviewCount} reviews`}.</p>
     )}
@@ -30,8 +32,8 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/reviews
     <Fragment set:html={'<!--/if:list--><!--if:empty-->'} />
     <p class="rounded-md border border-dashed border-[#d6d6d6] p-6 text-center">No reviews have been published on this website yet. Be the first to write one.</p>
     <Fragment set:html={'<!--/if:empty-->'} />
+    <Content page={page} toc={false} />
+  <PageEnd />
+    </div>
   </div>
-  <ContactAside />
-  </div>
-  <Cta />
 </Layout>

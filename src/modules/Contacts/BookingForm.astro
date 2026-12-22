@@ -18,14 +18,16 @@ interface Props {
   direct?: boolean;
   /** Set when a page holds two forms with the same source, so field ids stay unique. */
   uid?: string;
+  /** The heading's tag. The pop-up form uses a paragraph, so it does not add a heading to every page's outline. */
+  as?: 'h2' | 'h3' | 'p';
 }
-const { source, heading = 'Send an enquiry', service, compact = false, notes = true, direct = false, uid } = Astro.props;
+const { source, heading = 'Send an enquiry', service, compact = false, notes = true, direct = false, uid, as: Tag = 'h2' } = Astro.props;
 const services = await getServices();
 const id = `f-${uid ?? source}`;
 ---
 <booking-form class:list={['card block', compact && 'rounded-md border-0 p-5 sm:p-6']}>
   <div>
-    <h2 class:list={[compact ? 'text-xl font-extrabold tracking-tight text-[#171717]' : 'text-xl']}>{heading}</h2>
+    <Tag id={`${id}-title`} class:list={[compact ? 'text-xl font-extrabold tracking-tight text-[#171717]' : 'text-xl font-extrabold']}>{heading}</Tag>
     <p class="mt-1 text-sm text-ink-500">{compact ? 'Name and mobile number are enough to start.' : 'Fields marked * are required.'}</p>
   </div>
   <noscript><p class="mt-3 font-semibold">This form needs JavaScript. Please call {site.phone}.</p></noscript>

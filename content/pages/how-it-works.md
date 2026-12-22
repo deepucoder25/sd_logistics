@@ -1,5 +1,5 @@
 title: How It Works
-metaTitle: How Shifting Works, from Quote to Unpacking | {{company}}
+metaTitle: How Shifting Works, Step by Step | SD Logistics
 metaDescription: The steps of a move with {{company}}, {{city}}: enquiry, survey, written quote, packing, transport, delivery and unpacking.
 ---
 A move is easier when you know what happens next. These are the steps, from the first call to the last carton.

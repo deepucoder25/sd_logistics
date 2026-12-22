@@ -1,0 +1,34 @@
+---
+// The close of inner pages: links to the other services. The red call-to-action band in the footer follows it.
+import { getServices } from '../../lib/api';
+
+interface Props { services?: boolean }
+const { services: showServices = true } = Astro.props;
+const path = Astro.url.pathname;
+const services = showServices ? (await getServices().catch(() => [])).filter((s) => path !== `/services/${s.slug}/`) : [];
+const arrow = '<path d="M5 12h14M13 6l6 6-6 6" />';
+---
+{services.length > 0 && (
+  <nav class="pe-svc" aria-labelledby="pe-svc-title">
+    <h2 id="pe-svc-title" class="pe-svc-title">{path.startsWith('/services/') ? 'Other services' : 'Our services'}</h2>
+    <ul>
+      {services.map((s) => (
+        <li><a href={`/services/${s.slug}/`}>{s.name}<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} /></a></li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+
+<style is:global>
+  .pe-svc { margin-top: 3.5rem; }
+  .pe-svc-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; color: #171717; }
+  .pe-svc ul { margin-top: 1rem; display: grid; gap: .6rem; }
+  @media (min-width: 36rem) { .pe-svc ul { grid-template-columns: repeat(2, 1fr); } }
+  .pe-svc a { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .9rem 1.1rem; border: 1px solid var(--color-line); border-radius: .75rem;
+    background: #fff; font-size: .95rem; font-weight: 700; color: #171717; transition: border-color .2s ease, color .2s ease, box-shadow .2s ease; }
+  .pe-svc a svg { flex: none; color: var(--color-brand-600); transition: transform .2s ease; }
+  .pe-svc a:hover { border-color: #f3b9bf; color: var(--color-brand-600); box-shadow: 0 12px 28px -20px rgb(224 0 22 / .55); }
+  .pe-svc a:hover svg { transform: translateX(3px); }
+
+</style>

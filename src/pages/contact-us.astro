@@ -4,47 +4,53 @@ import PageHero from '../modules/Template/PageHero.astro';
 import Content from '../modules/Template/Content.astro';
 import BookingForm from '../modules/Contacts/BookingForm.astro';
 import { need, type PageContent } from '../lib/api';
-import { fillPage, businessLd } from '../lib/seo';
+import { fillPage, businessLd, faqLd } from '../lib/seo';
 import { site, whatsappLink, whatsappLabel } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/contact-us'));
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/contact-us/' }];
 const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.addressText)}`;
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site)]}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap sec grid items-start gap-10 lg:grid-cols-[1fr_28rem]">
-    <div>
-      <ul class="ct-grid">
-        {site.phone && <li class="ct-item"><span class="ct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg></span>
-          <span><span class="ct-k">Call us</span><a class="ct-v" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>{site.phone}</a>{site.phone2 && <a class="ct-v" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}>{site.phone2}</a>}</span></li>}
-        {site.whatsapp && <li class="ct-item"><span class="ct-ic ct-ic-wa" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg></span>
-          <span><span class="ct-k">WhatsApp</span><a class="ct-v" href={whatsappLink()} aria-label={whatsappLabel()} target="_blank" rel="noopener">WhatsApp us</a></span></li>}
-        <li class="ct-item" data-email hidden={!site.email}><span class="ct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg></span>
-          <span><span class="ct-k">Email</span><a class="ct-v ct-v-sm" href={`mailto:${site.email}`}>{site.email}</a></span></li>
-        <li class="ct-item"><span class="ct-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg></span>
-          <span><span class="ct-k">Office</span><a class="ct-addr" href={mapLink} target="_blank" rel="noopener">{site.addressText}</a></span></li>
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site), ...faqLd(page.faqs)]}>
+  <PageHero title={`Contact ${site.name}`} crumbs={crumbs} />
+  <div class="wrap page-grid">
+    <article class="page-main">
+      <div class="page-intro" set:html={page.intro} />
+      <section class="prose" aria-labelledby="ct-details">
+        <h2 id="ct-details" class="!mt-0">Phone, WhatsApp and office address</h2>
+      </section>
+      <ul class="ct-cards">
+        {site.phone && <li><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg></span><span class="ct-k">Phone</span>
+          <a class="ct-v" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>{site.phone}</a>
+          {site.phone2 && <a class="ct-v" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}>{site.phone2}</a>}</li>}
+        {site.whatsapp && <li><span class="ct-ic ct-ic-wa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg></span><span class="ct-k">WhatsApp</span>
+          <a class="ct-v" href={whatsappLink()} aria-label={whatsappLabel()} target="_blank" rel="noopener">Send us a message</a></li>}
+        {site.email && <li><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg></span><span class="ct-k">Email</span>
+          <a class="ct-v ct-v-sm" href={`mailto:${site.email}`}>{site.email}</a></li>}
+        <li><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg></span><span class="ct-k">Office</span>
+          <address class="ct-addr">{site.addressText}</address>
+          <a class="ct-map" href={mapLink} target="_blank" rel="noopener">Open in Google Maps →</a></li>
       </ul>
-
-      <Content page={page} />
-    </div>
-    <div class="ct-form"><BookingForm source="contact" heading="Send an enquiry" compact /></div>
+      <div class="ct-form"><BookingForm source="contact" heading="Send an enquiry" /></div>
+      <Content page={page} toc={false} />
+    </article>
   </div>
 </Layout>
 
 <style>
-  .ct-grid { display: grid; gap: 1rem; }
-  @media (min-width: 40rem) { .ct-grid { grid-template-columns: 1fr 1fr; } }
-  .ct-item { display: flex; align-items: flex-start; gap: .9rem; padding: 1.3rem; border-radius: .9rem; border: 1px solid var(--color-line); background: #fff; transition: border-color .2s ease, box-shadow .2s ease; }
-  .ct-item:hover { border-color: #ffc2c8; box-shadow: 0 18px 34px -28px rgb(23 23 23 / .5); }
-  .ct-item[hidden] { display: none; }
-  .ct-ic { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: .7rem; color: #fff; background: var(--color-brand-600); }
-  .ct-ic-wa { background: #0f7a43; }
-  .ct-k { display: block; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--color-ink-500); }
-  .ct-v { display: block; margin-top: .15rem; font-size: 1.2rem; font-weight: 800; color: var(--color-navy); overflow-wrap: anywhere; }
+  .ct-cards { display: grid; gap: 1rem; margin-top: 1.25rem; }
+  @media (min-width: 40rem) { .ct-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) { .ct-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .ct-cards li { display: flex; flex-direction: column; padding: 1.4rem; border: 1px solid #ececec; border-radius: 1rem; background: #fff; transition: border-color .25s ease, box-shadow .25s ease; }
+  .ct-cards li:hover { border-color: #f3c4c9; box-shadow: 0 22px 44px -30px rgb(224 0 22 / .5); }
+  .ct-ic { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: .8rem; color: #fff; background: linear-gradient(135deg, #ff1f35, #c40013); }
+  .ct-ic-wa { background: linear-gradient(135deg, #18a35a, #0f7a43); }
+  .ct-k { margin-top: 1rem; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-500); }
+  .ct-v { margin-top: .2rem; font-size: 1.15rem; font-weight: 800; color: #171717; overflow-wrap: anywhere; }
   .ct-v-sm { font-size: 1rem; }
-  .ct-v:hover, .ct-addr:hover { color: var(--color-brand-600); }
-  .ct-addr { display: block; margin-top: .2rem; font-size: .92rem; line-height: 1.55; font-weight: 600; color: var(--color-ink-700); }
-  .ct-form :global(booking-form) { border-top: 4px solid var(--color-brand-600); box-shadow: 0 30px 60px -36px rgb(23 23 23 / .6); }
-  @media (min-width: 64rem) { .ct-form { position: sticky; top: 6.5rem; } }
+  .ct-v:hover, .ct-map:hover { color: var(--color-brand-600); }
+  .ct-addr { margin-top: .25rem; font-style: normal; font-size: .95rem; line-height: 1.6; color: var(--color-ink-700); }
+  .ct-map { margin-top: .6rem; font-size: .88rem; font-weight: 700; color: var(--color-brand-600); }
+  .ct-form { margin-top: 2.5rem; }
+  .ct-form :global(booking-form) { border: 1px solid #ececec; border-top: 4px solid var(--color-brand-600); border-radius: 1rem; box-shadow: 0 30px 60px -44px rgb(23 23 23 / .6); }
 </style>

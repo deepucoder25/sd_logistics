@@ -116,9 +116,62 @@ booking-form { scroll-margin-top: 5rem; }
 .faq details { @apply border-b border-line; }
 .faq summary { @apply relative cursor-pointer list-none py-4 pr-10 text-[1.0625rem] leading-snug font-semibold text-navy hover:text-brand-600; }
 .faq summary::-webkit-details-marker { display: none; }
+/* The question is an H3 for the page outline, but looks like the rest of the summary. */
+.faq .faq-q { margin: 0; font: inherit; color: inherit; }
 .faq summary::after { content: '+'; @apply absolute top-3.5 right-1 text-2xl leading-none font-normal text-brand-600; }
 .faq details[open] summary::after { content: '\2212'; }
 .faq .answer { @apply pb-4 text-[0.98rem] leading-relaxed; }
 .faq .answer p { @apply my-2; }
 .prose .faq details { @apply py-0; }
 .prose p, .prose ul, .prose ol { max-width: 52rem; }
+
+/* Inner pages: one centred column of text, no sidebar. Lists of cards (blog, reviews) use the full width. */
+.page-grid { padding-block: 2.5rem 0; }
+@media (min-width: 64rem) { .page-grid { padding-block: 3.5rem 0; } }
+.page-main { min-width: 0; overflow-wrap: anywhere; }
+.page-main .prose p, .page-main .prose ol, .page-main .toc { max-width: none; }
+.page-main.\!max-w-none { max-width: none; }
+
+/* The opening paragraph: larger, with a red rule on the left. */
+.page-intro { margin-bottom: 2.5rem; padding-left: 1.25rem; border-left: 3px solid var(--color-brand-600); font-size: 1.15rem; line-height: 1.8; color: #333; }
+.page-intro p + p { margin-top: .8rem; }
+.page-intro a { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
+.page-main > img { border-radius: 1rem; box-shadow: 0 24px 50px -34px rgb(23 23 23 / .6); }
+
+/* Section headings: a short red bar above each H2 instead of a full-width line. */
+.page-main .prose h2 { margin-top: 3.5rem; padding-top: 0; border-top: 0; font-size: clamp(1.4rem, 1.15rem + 1vw, 1.8rem); }
+.page-main .prose h2::before { content: ''; display: block; width: 2.75rem; height: 4px; margin-bottom: 1rem; border-radius: 9999px; background: linear-gradient(90deg, var(--color-brand-600), #ff6b78); }
+.page-main .prose section:first-child h2 { margin-top: 2.5rem; }
+.page-main .prose p { color: #3a3a3a; }
+
+/* Bullet lists become a grid of small cards with a red tick. */
+.page-main .prose ul { display: grid; gap: .65rem; max-width: none; margin-block: 1.25rem; }
+@media (min-width: 40rem) { .page-main .prose ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.page-main .prose ul > li { margin: 0; padding: .85rem 1rem .85rem 2.9rem; border: 1px solid #eee; border-radius: .8rem; background: #fcfcfc; line-height: 1.6; }
+.page-main .prose ul > li::before { top: .95rem; left: 1rem; width: 1.2rem; height: 1.2rem; border-radius: 9999px; background: var(--color-brand-600)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 70% no-repeat; }
+
+/* "On this page" as a row of chips. */
+.page-main .toc { margin-top: 0; padding: 1.1rem 1.25rem; border: 1px solid #f3dede; border-radius: 1rem; background: #fffafa; }
+.page-main .toc ol { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.page-main .toc li a { display: inline-block; padding: .35rem .85rem; border: 1px solid #f0d4d4; border-radius: 9999px; background: #fff; font-size: .85rem; font-weight: 600; text-decoration: none; }
+.page-main .toc li a:hover { border-color: var(--color-brand-600); color: var(--color-brand-600); }
+
+/* Questions as separate rounded cards. */
+.page-main .faq { display: grid; gap: .75rem; border-top: 0; }
+.page-main .faq details { border: 1px solid #ececec; border-radius: .9rem; background: #fff; padding: 0 1.25rem; transition: border-color .2s ease, box-shadow .2s ease; }
+.page-main .faq details[open] { border-color: #f3c4c9; box-shadow: 0 16px 36px -28px rgb(224 0 22 / .5); }
+.page-main .faq summary::after { right: 0; }
+/* At full width: more cards per row, and a photo no taller than about half the screen, shown whole. */
+@media (min-width: 64rem) {
+  .page-main .prose ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pe-svc ul { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+.page-main > img { display: block; width: auto; max-width: 100%; max-height: 32rem; margin-inline: auto; }
+
+/* Photo on the left, intro on the right (stacked on phones). The photo is shown whole. */
+.page-lead { margin-bottom: 2.5rem; }
+.page-lead .page-intro { margin-bottom: 0; }
+.page-lead.has-img { display: grid; gap: 1.75rem; align-items: center; }
+@media (min-width: 64rem) { .page-lead.has-img { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; } }
+.lead-img { display: block; width: 100%; height: auto; border-radius: 1rem; background: #f1f1f1; box-shadow: 0 24px 50px -34px rgb(23 23 23 / .6); }

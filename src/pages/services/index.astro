@@ -2,17 +2,33 @@
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
 import ServicesWidget from '../../modules/Home/ServicesWidget.astro';
-import Cta from '../../modules/Contacts/Cta.astro';
 import { need, getServices, type PageContent } from '../../lib/api';
-import { fillPage } from '../../lib/seo';
+import { fillPage, businessLd } from '../../lib/seo';
 
+// The services page is only the service boxes: a short intro, one card per service, then the contact card.
 const page = fillPage(await need<PageContent>('/pages/services'));
 const services = await getServices();
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }];
+const schema = [
+  businessLd(Astro.site),
+  { '@type': 'ItemList', itemListElement: services.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: s.name, url: new URL(`/services/${s.slug}/`, Astro.site).href })) },
+];
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} noindex={services.length === 0}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <ServicesWidget head={false} />
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} noindex={services.length === 0}>
+  <PageHero title="Packers and Movers Services" crumbs={crumbs} />
+  <div class="wrap pt-10 sm:pt-14">
+    <div class="page-intro" set:html={page.intro} />
+    <h2 class="sr-only">All services</h2>
+  </div>
+  <div class="svc-page">
+    <ServicesWidget head={false} />
+  </div>
   {services.length === 0 && <p class="wrap mt-8">Service details are being confirmed. Please <a class="text-brand-600 underline" href="/contact-us/">send an enquiry</a>.</p>}
-  <Cta />
 </Layout>
+
+<style>
+  /* The widget brings its own section padding; here the intro sits right above it. */
+  .svc-page :global(.sec) { padding-block: 0; }
+  .svc-page :global(.svc-grid) { margin-top: 0; }
+  .page-intro { margin-bottom: 2.25rem; }
+</style>

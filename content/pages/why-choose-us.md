@@ -1,5 +1,5 @@
 title: Why Choose Us
-metaTitle: Why Customers Choose {{company}}
+metaTitle: Why Choose {{company}}, {{city}}
 metaDescription: What you get when you move with {{company}}, {{city}}, and what to check before you hire any packers and movers.
 ---
 You are trusting a moving company with everything you own, often after a phone call and a quick search. Here is how we work, and what you should check with any company you are thinking of hiring, including us.

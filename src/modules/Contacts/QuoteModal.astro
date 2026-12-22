@@ -7,11 +7,11 @@ const source = path === '/' ? 'home'
   : path.startsWith('/services/') ? 'service'
   : 'contact';
 ---
-<dialog id="quote-modal" class="quote-modal" aria-label="Send an enquiry">
+<dialog id="quote-modal" class="quote-modal" aria-labelledby="f-modal-title">
   <button type="button" class="close" data-close aria-label="Close">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
   </button>
-  <BookingForm source={source} uid="modal" heading="Send an enquiry" compact />
+  <BookingForm source={source} uid="modal" heading="Send an enquiry" as="p" compact />
 </dialog>
 
 <style is:global>
@@ -31,7 +31,7 @@ const source = path === '/' ? 'home'
   }
   .quote-modal::backdrop { background: rgb(30 30 30 / 0.65); }
   .quote-modal[open] { animation: quote-in 0.25s ease-out; }
-  .quote-modal booking-form h2 { padding-right: 2.5rem; }
+  .quote-modal booking-form #f-modal-title { padding-right: 2.5rem; }
   .quote-modal .close {
     position: absolute;
     top: 0.75rem;

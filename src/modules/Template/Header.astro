@@ -13,17 +13,20 @@ type Item = { label: string; href: string; children: { label: string; href: stri
 const L = (label: string, href: string, children: Item['children'] = []): Item => ({ label, href, children });
 const menu: Item[] = [
   L('Home', '/'),
-  L('About Us', '/about-us/'),
+  L('About Us', '/about-us/', [
+    { label: 'About Us', href: '/about-us/' },
+    { label: 'Customer reviews', href: '/reviews/' },
+    { label: 'Blog', href: '/blog/' },
+    { label: 'FAQs', href: '/faqs/' },
+  ]),
   L('Services', '/services/', services.map((s) => ({ label: s.name, href: `/services/${s.slug}/` }))),
   L('Why Us', '/why-choose-us/'),
   L('How It Works', '/how-it-works/'),
   L('Gallery', '/gallery/', [
     { label: 'Photo gallery', href: '/gallery/' },
     { label: 'Video gallery', href: '/video-gallery/' },
-    { label: 'Customer reviews', href: '/reviews/' },
-    { label: 'Blog', href: '/blog/' },
   ]),
-  L('FAQs', '/faqs/'),
+  L('Locations', '/locations/'),
   L('Contact', '/contact-us/'),
 ];
 const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -66,16 +69,13 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
     </a>
     <nav aria-label="Main" class="mx-auto flex items-stretch self-stretch">
       {menu.map((m) => (
-        <div class:list={['menu-item flex', m.children.length > 6 ? 'mega' : 'relative']}>
+        <div class="menu-item relative flex">
           <a href={m.href} aria-current={active(m.href) ? 'page' : undefined} class="menu-link">
             {m.label}
             {m.children.length > 0 && <svg class="chev" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>}
           </a>
           {m.children.length > 0 && (
             <div class="dropdown">
-              {m.children.length > 6 && (
-                <div class="mega-head"><span>{m.label}</span><a href={m.href}>View all services →</a></div>
-              )}
               <ul>
                 {m.children.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
               </ul>
@@ -122,11 +122,23 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
     </button>
   </div>
   <div class="side-links flex-1 overflow-x-hidden overflow-y-auto px-3 py-2">
-    {[{ label: 'Home', href: '/' }, ...site.nav].map((n) => (
-      <a href={n.href} aria-current={active(n.href) ? 'page' : undefined} class="side-link">{n.label}
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-      </a>
-    ))}
+    {/* The same items as the desktop menu. An item with children opens its list on tap instead of leaving the page. */}
+    {menu.map((m) => {
+      const list = m.children.some((c) => c.href === m.href) ? m.children : [{ label: `All ${m.label.toLowerCase()}`, href: m.href }, ...m.children];
+      return m.children.length === 0 ? (
+        <a href={m.href} aria-current={active(m.href) ? 'page' : undefined} class="side-link">{m.label}
+        </a>
+      ) : (
+        <details class="side-group" open={list.some((c) => path === c.href) || undefined}>
+          <summary class:list={['side-link', { 'is-active': list.some((c) => active(c.href)) }]}>{m.label}
+            <svg class="side-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+          </summary>
+          <ul class="side-sub">
+            {list.map((c) => <li><a href={c.href} aria-current={path === c.href ? 'page' : undefined}>{c.label}</a></li>)}
+          </ul>
+        </details>
+      );
+    })}
   </div>
   <div class="side-actions grid gap-2 border-t border-line p-4">
     <a class="btn btn-accent" href="/contact-us/" data-quote>Get a Quote</a>
@@ -147,9 +159,7 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
 
   .hd { background: rgb(255 255 255 / .96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-line); box-shadow: 0 12px 30px -24px rgb(23 23 23 / .5); }
   .menu-link { position: relative; display: inline-flex; align-items: center; gap: .35rem; padding: 0 .8rem; font-size: .93rem; font-weight: 700; color: var(--color-ink-700); white-space: nowrap; transition: color .2s ease; }
-  .menu-link::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: 0; height: 3px; background: var(--color-brand-600); transform: scaleX(0); transition: transform .25s ease; }
   .menu-link:hover, .menu-item:focus-within > .menu-link { color: var(--color-brand-600); }
-  .menu-link:hover::after, .menu-link[aria-current="page"]::after { transform: scaleX(1); }
   .menu-link[aria-current="page"] { color: var(--color-brand-600); }
   .chev { transition: transform .25s ease; }
   .menu-item:hover .chev, .menu-item:focus-within .chev { transform: rotate(180deg); }
@@ -157,21 +167,12 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
     box-shadow: 0 10px 22px -12px rgb(224 0 22 / .8); transition: background-color .2s ease, transform .2s ease; }
   .hd-cta:hover { background: var(--color-navy); transform: translateY(-1px); }
 
-  .dropdown { position: absolute; left: 0; top: 100%; z-index: 50; min-width: 15rem; opacity: 0; visibility: hidden; translate: 0 10px; transition: opacity .2s ease, translate .2s ease, visibility .2s; }
-  .menu-item:hover .dropdown, .menu-item:focus-within .dropdown { opacity: 1; visibility: visible; translate: 0 0; }
-  .dropdown ul { padding: .5rem; background: #fff; border: 1px solid var(--color-line); border-top: 3px solid var(--color-brand-600); border-radius: 0 0 .75rem .75rem; box-shadow: 0 24px 50px -18px rgb(23 23 23 / .4); }
-  .dropdown a { display: flex; align-items: center; gap: .6rem; padding: .6rem .85rem; border-radius: .45rem; font-size: .9rem; font-weight: 600; color: var(--color-ink-700); white-space: nowrap; transition: background-color .2s ease, color .2s ease; }
-  .dropdown a::before { content: ""; width: .4rem; height: .4rem; flex: none; background: var(--color-brand-600); transform: rotate(45deg); opacity: .35; transition: opacity .2s ease; }
-  .dropdown a:hover { background: var(--color-brand-50); color: var(--color-brand-600); }
-  .dropdown a:hover::before { opacity: 1; }
-  .menu-item.mega { position: static; }
-  .mega .dropdown { left: 50%; width: min(52rem, calc(100vw - 2rem)); translate: -50% 10px; }
-  .mega:hover .dropdown, .mega:focus-within .dropdown { translate: -50% 0; }
-  .mega-head { display: flex; align-items: center; justify-content: space-between; padding: .9rem 1.25rem; background: var(--color-navy); border-top: 3px solid var(--color-brand-600); }
-  .mega-head span { font-size: .75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #fff; }
-  .mega-head a { font-size: .85rem; font-weight: 700; color: #ff8a95; }
-  .mega-head a:hover { color: #fff; }
-  .mega .dropdown ul { display: grid; grid-template-columns: repeat(2, 1fr); gap: .15rem 1rem; padding: .75rem; border-top: 0; }
+  /* Simple dropdown: a plain white list under the menu item. */
+  .dropdown { position: absolute; left: 0; top: 100%; z-index: 50; min-width: 14rem; opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility .15s; }
+  .menu-item:hover .dropdown, .menu-item:focus-within .dropdown { opacity: 1; visibility: visible; }
+  .dropdown ul { padding: .35rem 0; background: #fff; border: 1px solid var(--color-line); border-radius: .5rem; box-shadow: 0 8px 20px -8px rgb(23 23 23 / .25); }
+  .dropdown a { display: block; padding: .55rem 1rem; font-size: .9rem; font-weight: 500; color: var(--color-ink-700); white-space: nowrap; transition: background-color .15s ease, color .15s ease; }
+  .dropdown a:hover { background: #f5f5f5; color: var(--color-brand-600); }
 
   .hd-m { background: rgb(255 255 255 / .96); backdrop-filter: blur(12px); border-top: 3px solid var(--color-brand-600); border-bottom: 1px solid var(--color-line); }
   .m-callnow { display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0; height: 2.6rem; padding: 0 1rem 0 .85rem; border-radius: .5rem; color: #fff; font-size: .85rem; font-weight: 800; white-space: nowrap;
@@ -186,6 +187,15 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
   .side-link svg { color: #c4c4c4; }
   .side-link[aria-current="page"] { color: var(--color-brand-600); }
   .side-link[aria-current="page"] svg { color: var(--color-brand-600); }
+  /* Tap a parent item to open its list; the arrow turns. */
+  .side-group > summary { cursor: pointer; list-style: none; }
+  .side-group > summary::-webkit-details-marker { display: none; }
+  .side-group > summary.is-active, .side-group[open] > summary { color: var(--color-brand-600); }
+  .side-chev { color: #c4c4c4; transition: transform .25s ease; }
+  .side-group[open] .side-chev { transform: rotate(90deg); color: var(--color-brand-600); }
+  .side-sub { padding: .25rem 0 .6rem .75rem; border-bottom: 1px solid #f1f1f1; }
+  .side-sub a { display: block; padding: .55rem .75rem; border-left: 2px solid #f0e0e0; font-size: .95rem; font-weight: 600; color: var(--color-ink-700); }
+  .side-sub a:hover, .side-sub a[aria-current] { color: var(--color-brand-600); border-left-color: var(--color-brand-600); }
 </style>
 
 <style>
@@ -201,12 +211,12 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
   .side-menu::backdrop { background: rgb(23 23 23 / 0); transition: background-color .42s ease, overlay .42s allow-discrete, display .42s allow-discrete; }
   .side-menu:popover-open::backdrop { background: rgb(23 23 23 / .55); }
   @starting-style { .side-menu:popover-open::backdrop { background: rgb(23 23 23 / 0); } }
-  .side-menu:popover-open :is(.side-links > a, .side-actions > a) { animation: side-item .4s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .side-links > a:nth-child(2) { animation-delay: .05s; }
-  .side-links > a:nth-child(3) { animation-delay: .1s; }
-  .side-links > a:nth-child(4) { animation-delay: .15s; }
-  .side-links > a:nth-child(5) { animation-delay: .2s; }
-  .side-links > a:nth-child(n+6) { animation-delay: .25s; }
+  .side-menu:popover-open :is(.side-links > *, .side-actions > a) { animation: side-item .4s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .side-links > :nth-child(2) { animation-delay: .05s; }
+  .side-links > :nth-child(3) { animation-delay: .1s; }
+  .side-links > :nth-child(4) { animation-delay: .15s; }
+  .side-links > :nth-child(5) { animation-delay: .2s; }
+  .side-links > :nth-child(n+6) { animation-delay: .25s; }
   .side-actions > a { animation-delay: .25s; }
   @keyframes side-item { from { opacity: 0; translate: 1.5rem 0; } }
   @media (min-width: 80rem) { .side-menu:popover-open { display: none; } }
@@ -214,7 +224,7 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
     .side-menu { translate: none; opacity: 0; transition: opacity .25s ease, overlay .25s allow-discrete, display .25s allow-discrete; }
     .side-menu:popover-open { translate: none; opacity: 1; }
     @starting-style { .side-menu:popover-open { translate: none; opacity: 0; } }
-    .side-menu:popover-open :is(.side-links > a, .side-actions > a) { animation: none; }
+    .side-menu:popover-open :is(.side-links > *, .side-actions > a) { animation: none; }
   }
   :global(html:has(#side-menu:popover-open)) { overflow: hidden; }
 </style>

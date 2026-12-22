@@ -2,8 +2,7 @@
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
 import Content from '../modules/Template/Content.astro';
-import StageTimeline from '../modules/Template/StageTimeline.astro';
-import Cta from '../modules/Contacts/Cta.astro';
+import PageEnd from '../modules/Contacts/PageEnd.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd, faqLd } from '../lib/seo';
 import { site } from '../config/site';
@@ -13,14 +12,19 @@ export function getStaticPaths() {
 }
 const page = fillPage(await need<PageContent>(`/pages/${Astro.params.page}`));
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: `/${page.key}/` }];
-// On How It Works the numbered sections become a timeline; the rest stay as normal text.
-const stages = page.key === 'how-it-works' ? page.sections.filter((s) => /^\d+\./.test(s.heading)) : [];
-const rest = { ...page, sections: page.sections.filter((s) => !stages.includes(s)) };
-const schema = [...(page.key === 'about-us' ? [businessLd(Astro.site)] : []), ...faqLd(page.faqs)];
+// The H1 carries the search words; the short title stays in the menu and breadcrumbs.
+const headings: Record<string, string> = {
+  'why-choose-us': `Why Choose ${site.name}`,
+  'how-it-works': 'How Shifting Works, Step by Step',
+  faqs: 'Packers and Movers FAQs',
+  locations: 'Areas We Serve',
+};
+const schema = faqLd(page.faqs);
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  {stages.length > 0 && <div class="wrap mt-8"><StageTimeline stages={stages} /></div>}
-  <div class="wrap mt-4"><Content page={rest} /></div>
-  <Cta />
+  <PageHero title={headings[page.key] ?? page.title} crumbs={crumbs} />
+  <div class="wrap page-grid">
+    <article class="page-main"><div class="page-intro mb-8" set:html={page.intro} /><Content page={page} /><PageEnd services={!['why-choose-us', 'faqs', 'how-it-works', 'locations'].includes(page.key)} />
+    </article>
+  </div>
 </Layout>

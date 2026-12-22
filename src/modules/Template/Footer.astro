@@ -4,6 +4,7 @@ import comp from '../../generated/site.json';
 import { assets } from '../../lib/assets';
 import { socialIcon } from '../../lib/social';
 import { getServices } from '../../lib/api';
+import Cta from '../Contacts/Cta.astro';
 const services = await getServices();
 const logo = assets.logo?.[0];
 const year = new Date().getFullYear();
@@ -19,6 +20,8 @@ const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComp
 const wa = site.whatsapp ? `+${site.whatsapp.slice(0, 2)} ${site.whatsapp.slice(2, 7)} ${site.whatsapp.slice(7)}` : '';
 const arrow = '<path d="m9 6 6 6-6 6" />';
 ---
+{/* The red call-to-action band sits on the top edge of the footer, on every page. */}
+<Cta />
 <footer class="ft">
   <div class="ft-body">
     <div class="wrap grid grid-cols-2 gap-x-5 gap-y-10 pt-16 pb-10 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr] lg:gap-10">
@@ -88,7 +91,7 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
   body > footer.ft { padding-bottom: 0; }
   .ft { margin-top: clamp(3rem, 2rem + 4vw, 5rem); }
   .cta-wrap + footer.ft, main:has(> .cta-wrap:last-child) + footer.ft { margin-top: -5rem; }
-  main:has(> .cta-wrap:last-child) + footer.ft .ft-body > .wrap:first-child { padding-top: 8rem; }
+  main:has(> .cta-wrap:last-child) + footer.ft .ft-body > .wrap:first-child, .cta-wrap + footer.ft .ft-body > .wrap:first-child { padding-top: 8rem; }
   .ft-body { position: relative; overflow: hidden; color: #cfcfcf; font-size: .9rem; background: #111;
     padding-bottom: calc(var(--dock, 0px) + env(safe-area-inset-bottom));
     background-image: radial-gradient(34rem 20rem at 100% 100%, rgb(224 0 22 / .16), transparent 70%); }

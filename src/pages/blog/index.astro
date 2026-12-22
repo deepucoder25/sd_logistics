@@ -1,8 +1,8 @@
 ---
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
-import Cta from '../../modules/Contacts/Cta.astro';
 import BlogCard from '../../modules/Blog/BlogCard.astro';
+import PageEnd from '../../modules/Contacts/PageEnd.astro';
 import { need, type PageContent } from '../../lib/api';
 import { fillPage } from '../../lib/seo';
 import { templatePost } from '../../lib/templates';
@@ -12,12 +12,14 @@ const page = fillPage(await need<PageContent>('/pages/blog'));
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Blog', href: '/blog/' }];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-8">
+  <PageHero title="Shifting Tips and Guides" crumbs={crumbs} />
+  <div class="wrap page-grid">
+  <div class="page-main !max-w-none">
+      <div class="page-intro mb-8" set:html={page.intro} />
     <Fragment set:html={'<!--if:empty-->'} />
     <p>No articles have been published yet.</p>
     <Fragment set:html={'<!--/if:empty-->'} />
-    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       <Fragment set:html={'<!--repeat:post-->'} />
       <li><BlogCard post={templatePost} /></li>
       <Fragment set:html={'<!--/repeat:post-->'} />
@@ -28,6 +30,7 @@ const crumbs = [{ name: 'Home', href: '/' }, { name: 'Blog', href: '/blog/' }];
       <a class="btn btn-light btn-sm" href="/blog/?page=__VP_NEXT__">Older</a><Fragment set:html={'<!--/if:older-->'} />
     </nav>
     <Fragment set:html={'<!--/if:pager-->'} />
+  <PageEnd />
+    </div>
   </div>
-  <Cta />
 </Layout>

@@ -1,18 +1,21 @@
 ---
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
-import Cta from '../modules/Contacts/Cta.astro';
 import { site } from '../config/site';
 import { assets } from '../lib/assets';
 
 const title = 'Photo Gallery';
+const heading = "Packing and Shifting Photos";
+const intro = `<p>These photos show how goods are packed before a move: beds taken apart and wrapped, wardrobes covered in sheet and stretch film, mattresses bagged, and cartons sealed and stacked for loading. Select a photo to see it larger.</p>`;
 const crumbs = [{ name: 'Home', href: '/' }, { name: title, href: '/gallery/' }];
 const photos = assets.gallery;
 ---
-<Layout title={`Photo Gallery | ${site.name}`} crumbs={crumbs} noindex={photos.length === 0}
-  description={`Photos of the work of ${site.name}, ${site.homeCity}.`}>
-  <PageHero title={title} crumbs={crumbs} intro={`<p>Photos of our work. Select a photo to see it larger.</p>`} />
-  <photo-gallery class="wrap mt-6 block">
+<Layout title={`Packing Photos | ${site.name}`} crumbs={crumbs} noindex={photos.length === 0}
+  description={`Photos of household goods packed and loaded by ${site.name}, ${site.homeCity}: wrapped furniture, mattresses, wardrobes and sealed cartons.`}>
+  <PageHero title={heading} crumbs={crumbs} />
+  <photo-gallery class="wrap block pt-8 sm:pt-11">
+      <div class="page-intro mb-8" set:html={intro} />
+    <h2 class="mb-5 text-2xl font-extrabold text-navy">Photos from our moves</h2>
     {photos.length === 0 && <p>Photos will be added here.</p>}
     <ul class="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
       {photos.map((p) => (
@@ -32,7 +35,6 @@ const photos = assets.gallery;
       <p class="mt-2 text-center text-sm font-semibold text-white"></p>
     </dialog>
   </photo-gallery>
-  <Cta />
 </Layout>
 
 <script>

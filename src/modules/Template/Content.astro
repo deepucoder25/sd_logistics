@@ -30,7 +30,7 @@ const entries = [...items.map((s) => ({ id: s.id, label: s.heading })), ...(page
         <div class="faq mt-2 border-t border-line">
           {page.faqs.map((f) => (
             <details>
-              <summary>{f.question}</summary>
+              <summary><h3 class="faq-q">{f.question}</h3></summary>
               <div class="answer"><Fragment set:html={f.html} /></div>
             </details>
           ))}

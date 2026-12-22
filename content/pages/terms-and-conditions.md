@@ -1,5 +1,5 @@
 title: Terms and Conditions
-metaTitle: Website Terms and Conditions | {{company}}
+metaTitle: Terms and Conditions | {{company}}
 metaDescription: Rules for using the {{company}} website: enquiry forms, reviews and what the website does not promise.
 ---
 These terms apply to the use of this website. Have them checked by someone who knows the law that applies to your business.

@@ -1,124 +1,31 @@
 ---
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
-import ServicesWidget from '../modules/Home/ServicesWidget.astro';
-import BoxesArt from '../modules/Home/BoxesArt.astro';
-import Cta from '../modules/Contacts/Cta.astro';
+import Content from '../modules/Template/Content.astro';
+import PageEnd from '../modules/Contacts/PageEnd.astro';
 import { need, type PageContent } from '../lib/api';
-import { fillPage, businessLd } from '../lib/seo';
+import { fillPage, businessLd, faqLd } from '../lib/seo';
 import { assets } from '../lib/assets';
 import { site } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/about-us'));
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/about-us/' }];
-const hero = assets.hero;
-const facts = [
-  site.established && { value: String(site.established), label: 'Established' },
-  site.happyClients && { value: site.happyClients, label: 'Happy clients' },
-  site.googleRating && { value: `${site.googleRating} / 5`, label: 'Google rating' },
-  site.googleReviewCount && { value: site.googleReviewCount, label: 'Google reviews' },
-].filter(Boolean) as { value: string; label: string }[];
-const steps = [
-  { title: 'Call or send the form', text: 'Tell us both addresses, the date and the main items.' },
-  { title: 'Survey', text: 'We see the goods at your place or on a video call.' },
-  { title: 'Written quote', text: 'Read what is included and when payment is due.' },
-  { title: 'Move day', text: 'We pack, load, deliver and set things down where you want them.' },
-];
-const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.addressText)}`;
+const photo = assets.hero;
 ---
-<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site)]}>
-  <PageHero title={page.title} crumbs={crumbs} />
-
-  <section class="sec wrap grid items-center gap-12 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-    <div>
-      <p class="kicker">Who we are</p>
-      <h2 class="sec-title">A moving business <em>based in {site.address.locality}</em></h2>
-      <div class="prose mt-5" set:html={page.intro} />
-      <div class="mt-7 flex flex-wrap gap-3">
-        <a class="btn btn-accent px-6" href="/contact-us/" data-quote>Get a Quote</a>
-        {site.phone && <a class="btn btn-light px-6" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>Call now {site.phone}</a>}
+<Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site), ...faqLd(page.faqs)]}>
+  <PageHero title={`About ${site.name}`} crumbs={crumbs} />
+  <div class="wrap page-grid">
+    <article class="page-main">
+      <div class:list={['page-lead', { 'has-img': photo }]}>
+        {photo && (
+            <img src={photo[0]!.src} srcset={photo.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 38rem, 100vw"
+              width={photo[0]!.width} height={photo[0]!.height} alt="Packed household goods loaded in a truck"
+              class="lead-img" fetchpriority="high" />
+        )}
+        <div class="page-intro" set:html={page.intro} />
       </div>
-    </div>
-    {hero
-      ? <img src={hero[0]!.src} srcset={hero.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 34rem, 100vw"
-          width={hero[0]!.width} height={hero[0]!.height} alt={site.name} class="w-full rounded-2xl bg-[#f1f1f1] object-contain" />
-      : <BoxesArt />}
-  </section>
-
-  {facts.length > 0 && (
-    <section class="ab-facts" aria-label="Company facts">
-      <dl class="wrap grid grid-cols-2 gap-6 py-10 lg:flex lg:justify-around">
-        {facts.map((f) => (
-          <div class="flex flex-col-reverse text-center">
-            <dt class="mt-1 text-sm font-semibold tracking-wide text-[#bdbdbd] uppercase">{f.label}</dt>
-            <dd class="text-4xl font-extrabold text-white">{f.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  )}
-
-  {page.sections.length > 0 && (
-    <section class="sec wrap">
-      <p class="kicker">How we work</p>
-      <h2 class="sec-title">What you can <em>expect from us</em></h2>
-      <div class="mt-10 grid gap-5 md:grid-cols-3">
-        {page.sections.map((s, i) => (
-          <article class="ab-card">
-            <span class="ab-no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="text-lg font-extrabold text-navy">{s.heading}</h3>
-            <div class="prose mt-2 !text-[.95rem]" set:html={s.html} />
-          </article>
-        ))}
-      </div>
-    </section>
-  )}
-
-  <section class="ab-steps">
-    <div class="wrap sec">
-      <div class="sec-head">
-        <div><p class="kicker">Booking a move</p><h2 class="sec-title">Four steps, <em>no surprises</em></h2></div>
-        <a class="sec-link" href="/how-it-works/">How it works in detail
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-        </a>
-      </div>
-      <ol class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map((s, i) => (
-          <li class="ab-step">
-            <span class="ab-step-no" aria-hidden="true">{i + 1}</span>
-            <h3 class="mt-4 text-lg font-extrabold text-navy">{s.title}</h3>
-            <p class="mt-1.5 text-[.93rem] leading-relaxed text-ink-500">{s.text}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <ServicesWidget />
-
-  <section class="wrap">
-    <div class="ab-office">
-      <span class="ab-office-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg></span>
-      <div class="flex-1">
-        <h2 class="text-xl font-extrabold text-navy">Our office</h2>
-        <address class="mt-1 not-italic text-ink-700">{site.addressText}</address>
-      </div>
-      <div class="flex flex-wrap gap-3">
-        <a class="btn btn-light" href={mapLink} target="_blank" rel="noopener">Open in Maps</a>
-        <a class="btn btn-dark" href="/contact-us/">Contact us</a>
-      </div>
-    </div>
-  </section>
-  <Cta />
+      <Content page={page} />
+    <PageEnd services={false} />
+    </article>
+  </div>
 </Layout>
-
-<style>
-  .ab-facts { background: #151515; background-image: radial-gradient(30rem 14rem at 100% 0%, rgb(224 0 22 / .35), transparent 70%); }
-  .ab-card { position: relative; padding: 2rem 1.6rem 1.6rem; border-radius: 1rem; border: 1px solid var(--color-line); background: #fff; }
-  .ab-no { position: absolute; top: -1rem; left: 1.6rem; display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .5rem; font-size: .9rem; font-weight: 800; color: #fff; background: var(--color-brand-600); }
-  .ab-steps { background: #f6f6f6; }
-  .ab-step { padding: 1.6rem; border-radius: 1rem; background: #fff; border-bottom: 3px solid var(--color-brand-600); }
-  .ab-step-no { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 9999px; font-weight: 800; color: #fff; background: var(--color-navy); }
-  .ab-office { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.5rem; padding: 1.75rem; border-radius: 1rem; border: 1px solid var(--color-line); background: #fff; }
-  .ab-office-ic { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; flex: none; border-radius: .8rem; color: #fff; background: var(--color-brand-600); }
-</style>

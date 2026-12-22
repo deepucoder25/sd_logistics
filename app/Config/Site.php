@@ -56,6 +56,7 @@ class Site extends BaseConfig
             ['label' => 'Services', 'href' => '/services/'],
             ['label' => 'Why choose us', 'href' => '/why-choose-us/'],
             ['label' => 'How it works', 'href' => '/how-it-works/'],
+            ['label' => 'Locations', 'href' => '/locations/'],
             ['label' => 'Reviews', 'href' => '/reviews/'],
             ['label' => 'Contact', 'href' => '/contact-us/'],
         ],
@@ -63,6 +64,7 @@ class Site extends BaseConfig
         'footerLinks' => [
             ['label' => 'Why choose us', 'href' => '/why-choose-us/'],
             ['label' => 'How it works', 'href' => '/how-it-works/'],
+            ['label' => 'Locations', 'href' => '/locations/'],
             ['label' => 'Reviews', 'href' => '/reviews/'],
             ['label' => 'Photo gallery', 'href' => '/gallery/'],
             ['label' => 'Video gallery', 'href' => '/video-gallery/'],
@@ -74,6 +76,6 @@ class Site extends BaseConfig
         // Shown on /video-gallery/: ['id' => 'the part after v= in a YouTube address', 'title' => '...']
         'youtubeVideos' => [],
         // Pages made from content/pages/<name>.md and shown at /<name>/. Add a file there and its name here.
-        'contentPages' => ['why-choose-us', 'how-it-works', 'faqs', 'privacy-policy', 'terms-and-conditions'],
+        'contentPages' => ['why-choose-us', 'how-it-works', 'faqs', 'locations', 'privacy-policy', 'terms-and-conditions'],
     ];
 }

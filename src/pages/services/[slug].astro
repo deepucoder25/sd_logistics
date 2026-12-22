@@ -2,12 +2,12 @@
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
 import Content from '../../modules/Template/Content.astro';
-import BookingForm from '../../modules/Contacts/BookingForm.astro';
-import Cta from '../../modules/Contacts/Cta.astro';
+import PageEnd from '../../modules/Contacts/PageEnd.astro';
 import { need, getServices, type PageContent } from '../../lib/api';
 import { fillPage, absolute, businessLd, serviceLd, faqLd } from '../../lib/seo';
 import { site } from '../../config/site';
 import { assets } from '../../lib/assets';
+import { icons, fallback, scenes } from '../../lib/serviceArt';
 
 export async function getStaticPaths() {
   return (await getServices()).map((s) => ({ params: { slug: s.slug } }));
@@ -16,37 +16,83 @@ const { slug } = Astro.params;
 const service = await need<{ name: string; page: PageContent }>(`/services/${slug}`);
 const page = fillPage(service.page);
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }, { name: service.name, href: `/services/${slug}/` }];
-const others = (await getServices()).filter((s) => s.slug !== slug);
 const image = assets.services[slug!];
+// Without a photo, the page shows the service's drawing, or a large outline of its icon.
+const scene = scenes[slug!];
+const icon = icons[slug!] ?? fallback;
 const schema = [
   businessLd(Astro.site),
-  serviceLd(service.name, absolute(`/services/${slug}/`, Astro.site), Astro.site, { '@type': 'State', name: site.address.region }),
+  serviceLd(service.name, absolute(`/services/${slug}/`, Astro.site), Astro.site, { '@type': 'Country', name: 'India' }),
   ...faqLd(page.faqs),
 ];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={image?.[1]?.src}>
-  <PageHero title={page.title} crumbs={crumbs} intro={page.intro} />
-  <div class="wrap mt-10 grid items-start gap-10 lg:grid-cols-[1fr_24rem]">
-    <div class="min-w-0">
-      {image && (
-        <img src={image[0]!.src} srcset={image.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 44rem, 100vw"
-          width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`} class="aspect-[16/9] w-full rounded-xl bg-[#f1f1f1] object-contain" fetchpriority="high" />
-      )}
+  <PageHero title={service.name} crumbs={crumbs} />
+  <div class="wrap page-grid">
+    <article class="page-main svc-page">
+      <div class="svc-lead">
+        <div class="svc-lead-text">
+          <p class="svc-tag">Service</p>
+          <div class="svc-intro" set:html={page.intro} />
+          <div class="svc-cta">
+            <a class="btn btn-accent px-6" href="/contact-us/" data-quote>Get a quote for {service.name.toLowerCase()}</a>
+            {site.phone && <a class="svc-call" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg>
+              {site.phone}</a>}
+          </div>
+        </div>
+        {image ? (
+          <div class="svc-lead-media">
+            <img src={image[0]!.src} srcset={image.map((v) => `${v.src} ${v.width}w`).join(', ')} sizes="(min-width: 1024px) 36rem, 100vw"
+              width={image[0]!.width} height={image[0]!.height} alt={`${service.name} by ${site.name}`}
+              class="svc-lead-img" fetchpriority="high" />
+          </div>
+        ) : (
+          <div class="svc-lead-media">
+            <div class="svc-art" role="img" aria-label={`${service.name} illustration`}>
+              {scene
+                ? <svg class="svc-art-scene" viewBox="0 0 320 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true" set:html={scene} />
+                : <svg class="svc-art-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icon} />}
+            </div>
+          </div>
+        )}
+      </div>
       <Content page={page} />
-    </div>
-    <aside class="sticky-form lg:mt-6"><BookingForm source="service" compact notes={false} direct service={service.name} heading={`Ask about ${service.name.toLowerCase()}`} /></aside>
+      <PageEnd />
+    </article>
   </div>
-  <section class="wrap mt-14" aria-labelledby="other-title">
-    <p class="kicker">Keep exploring</p><h2 id="other-title" class="sec-title">Other <em>services</em></h2>
-    <ul class="mt-6 grid border-t border-line sm:grid-cols-2 sm:gap-x-8 lg:grid-cols-4">
-      {others.map((o) => (
-        <li class="border-b border-line">
-          <a href={`/services/${o.slug}/`} class="group flex items-center justify-between gap-3 py-3.5 text-[0.95rem] leading-snug font-semibold text-navy hover:text-brand-600">
-            {o.name}<span aria-hidden="true" class="text-brand-600 transition-transform group-hover:translate-x-1">→</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-  <Cta />
 </Layout>
+
+<style>
+  /* Service pages share one layout, set apart from About: text first and the photo on the right
+     in a red frame, then each section as a numbered card. */
+  .svc-lead { display: grid; gap: 2.25rem; align-items: center; margin-bottom: 3rem; }
+  @media (min-width: 64rem) { .svc-lead { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem; } }
+  .svc-tag { display: inline-flex; align-items: center; gap: .5rem; padding: .35rem .85rem; border-radius: 9999px; background: #ffecee; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--color-brand-600); }
+  .svc-intro { margin-top: 1rem; font-size: 1.08rem; line-height: 1.8; color: #333; }
+  .svc-intro :global(p + p) { margin-top: .8rem; }
+  .svc-cta { margin-top: 1.6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; }
+  .svc-call { display: inline-flex; align-items: center; gap: .5rem; font-weight: 800; color: #171717; }
+  .svc-call svg { color: var(--color-brand-600); }
+  .svc-call:hover { color: var(--color-brand-600); }
+  .svc-lead-media { position: relative; padding: 0 1rem 1rem 0; }
+  .svc-lead-media::before { content: ''; position: absolute; inset: 1rem 0 0 1rem; border-radius: 1.25rem; background: linear-gradient(135deg, #ff1f35, #c40013); }
+  /* The drawn panel: same red as the service cards, 4:3 like a photo. */
+  .svc-art { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 1.25rem;
+    background: radial-gradient(120% 90% at 80% 10%, #ff4256, #c40013 55%, #8f000e); box-shadow: 0 24px 50px -30px rgb(23 23 23 / .7); }
+  .svc-lead-media:has(.svc-art)::before { background: #1c1c1c; }
+  .svc-art-scene { position: absolute; inset: 0; width: 100%; height: 100%; padding: 8% 5% 0; }
+  .svc-art-icon { width: 45%; height: auto; color: rgb(255 255 255 / .3); }
+  .svc-lead-img { position: relative; display: block; width: 100%; height: auto; border-radius: 1.25rem; background: #f1f1f1; box-shadow: 0 24px 50px -30px rgb(23 23 23 / .7); }
+
+  /* Each content section is a card with a number badge. The question list keeps its own look. */
+  .svc-page :global(.content .prose) { counter-reset: svc; }
+  .svc-page :global(.content .prose > section:not(#questions)) { counter-increment: svc; position: relative; margin-top: 1.5rem; padding: 1.75rem 1.4rem 1.4rem; border: 1px solid #efe3e4; border-radius: 1.25rem; background: linear-gradient(180deg, #fff, #fffafa); }
+  @media (min-width: 40rem) { .svc-page :global(.content .prose > section:not(#questions)) { padding: 2rem 2.25rem 1.75rem; } }
+  .svc-page :global(.content .prose > section:not(#questions) h2) { display: flex; align-items: center; gap: .85rem; margin-top: 0; }
+  .svc-page :global(.content .prose > section:not(#questions) h2::before) { content: counter(svc, decimal-leading-zero); display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; margin: 0;
+    border-radius: .75rem; background: linear-gradient(135deg, #ff1f35, #c40013); font-size: .9rem; font-weight: 800; color: #fff; }
+  .svc-page :global(.content .prose > section:not(#questions) ul > li) { background: #fff; }
+  .svc-page :global(.content .prose > section > p:last-child) { margin-bottom: 0; }
+  .svc-page :global(#questions) { margin-top: 3rem; }
+</style>

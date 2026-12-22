@@ -12,7 +12,6 @@ import LocalIntercity from '../modules/Home/LocalIntercity.astro';
 import ReviewSlider from '../modules/Reviews/ReviewSlider.astro';
 import IntroWidget from '../modules/Home/IntroWidget.astro';
 import BlogTeasers from '../modules/Blog/BlogTeasers.astro';
-import Cta from '../modules/Contacts/Cta.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd, absolute, faqLd } from '../lib/seo';
 import { assets } from '../lib/assets';
@@ -34,5 +33,4 @@ const schema = [businessLd(Astro.site), { '@type': 'WebSite', name: site.name, u
   <IntroWidget page={page} only="main" />
   {/* <BlogTeasers /> comes back once real articles are published. */}
   <IntroWidget page={page} only="faq" />
-  <Cta heading="Planning a move?" />
 </Layout>
