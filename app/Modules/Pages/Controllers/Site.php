@@ -45,15 +45,9 @@ class Site extends Controller
         }
     }
 
-    /**
-     * Whether the setup page (/api/v1/install) has created the tables. Before that, these pages show
-     * their empty state instead of failing.
-     */
     private static function installed(): bool
     {
-        static $installed = null;
-
-        return $installed ??= Db::instance()->raw->tableExists('settings', false);
+        return Db::instance()->installed();
     }
 
     private function html(Template $template, int $status = 200): mixed

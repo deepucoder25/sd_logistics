@@ -28,6 +28,17 @@ final class Db
         }
     }
 
+    private ?bool $installed = null;
+
+    /**
+     * Whether the setup page (/api/v1/install) has created the tables. Before that, public pages and
+     * the public API show their empty state instead of failing. "settings" is the last table created.
+     */
+    public function installed(): bool
+    {
+        return $this->installed ??= $this->raw->tableExists('settings', false);
+    }
+
     public function sqlite(): bool
     {
         return Vp::config('dbDriver') === 'sqlite';

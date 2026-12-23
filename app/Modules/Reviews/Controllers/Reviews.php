@@ -18,7 +18,7 @@ class Reviews extends Api
 
     public function index()
     {
-        return $this->db()->all(self::PUBLIC_LIST);
+        return $this->db()->installed() ? $this->db()->all(self::PUBLIC_LIST) : [];
     }
 
     /** A visitor's review. Status and source are set here, never by the sender. */

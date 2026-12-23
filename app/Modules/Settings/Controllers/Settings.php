@@ -22,6 +22,9 @@ class Settings extends Api
     /** @return array<string,mixed> what was saved in the admin panel */
     private static function saved(): array
     {
+        if (! Db::instance()->installed()) {
+            return [];
+        }
         $row = Db::instance()->get('SELECT value FROM settings WHERE `key` = ?', self::KEY);
 
         return $row ? (json_decode($row['value'], true) ?: []) : [];
