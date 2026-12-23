@@ -1,5 +1,5 @@
 ---
-import { site, whatsappLabel } from '../../config/site';
+import { site, whatsappLabel, whatsappLink } from '../../config/site';
 import comp from '../../generated/site.json';
 import { assets } from '../../lib/assets';
 import { socialIcon } from '../../lib/social';
@@ -38,7 +38,7 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
             {site.social.map((s) => <li><a href={s.url} target="_blank" rel="noopener" title={s.name} aria-label={s.name} set:html={socialIcon(s)} /></li>)}
           </ul>
           <ul class="social" aria-label="Contact on">
-            {site.whatsapp && <li><a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener" title="WhatsApp" aria-label={whatsappLabel()} set:html={socialIcon({ name: 'WhatsApp', url: 'https://wa.me/' })} /></li>}
+            {site.whatsapp && <li><a href={whatsappLink()} target="_blank" rel="noopener" title="WhatsApp" aria-label={whatsappLabel()} set:html={socialIcon({ name: 'WhatsApp', url: 'https://wa.me/' })} /></li>}
             <li><a href={mapLink} target="_blank" rel="noopener" title="Find us on Google Maps" aria-label="Find us on Google Maps" set:html={socialIcon({ name: 'Google Maps', url: 'https://maps.google.com' })} /></li>
           </ul>
         </div>
@@ -66,7 +66,7 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
           {site.phone && <li class="ft-row"><span class="ft-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg></span>
             <span><span class="ft-sub">Call us</span><a class="ft-contact" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>{site.phone}</a>{site.phone2 && <a class="ft-contact" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}>{site.phone2}</a>}</span></li>}
           {site.whatsapp && <li class="ft-row"><span class="ft-chip ft-chip-wa"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg></span>
-            <span><span class="ft-sub">WhatsApp</span><a class="ft-contact" href={`https://wa.me/${site.whatsapp}`} aria-label={whatsappLabel()} target="_blank" rel="noopener">{wa}</a></span></li>}
+            <span><span class="ft-sub">WhatsApp</span><a class="ft-contact" href={whatsappLink()} aria-label={whatsappLabel()} target="_blank" rel="noopener">{wa}</a></span></li>}
           <li class="ft-row" data-email hidden={!site.email}><span class="ft-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg></span>
             <span><span class="ft-sub">Email</span><a class="ft-contact" href={`mailto:${site.email}`}>{site.email}</a></span></li>
           <li class="ft-row"><span class="ft-chip"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg></span>

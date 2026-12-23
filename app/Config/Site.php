@@ -13,7 +13,7 @@ class Site extends BaseConfig
     public array $comp = [
         'name'        => 'SD Logistics Packers and Movers',
         // One line about the business, shown under the home page heading, in the footer and in the top strip.
-        'tagline'     => 'Home and office shifting, car transport, cargo and storage from Gurugram. One team packs, moves and unpacks.',
+        'tagline'     => 'Home and office shifting, car transport, cargo and storage. One team packs, moves and unpacks.',
         // Small text above the home page heading, such as the main services: 'Design · Build · Support'.
         'eyebrow'     => 'Home Shifting · Office Shifting · Car Transport',
         // The kind of business, for search engines: LocalBusiness, ProfessionalService, Store, Restaurant,

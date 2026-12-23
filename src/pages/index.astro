@@ -21,7 +21,7 @@ const page = fillPage(await need<PageContent>('/pages/home'));
 const schema = [businessLd(Astro.site), { '@type': 'WebSite', name: site.name, url: absolute('/', Astro.site) }, ...faqLd(page.faqs)];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} schema={schema} image={assets.hero?.[1]?.src}>
-  <Hero title={page.title} />
+  <Hero title={page.title} highlight="Packers and Movers" />
   <Highlights />
   {/* Order: what we do, advice before the move, proof, how it works, local or intercity, who we are, answers, then the ask. */}
   <ServicesWidget />

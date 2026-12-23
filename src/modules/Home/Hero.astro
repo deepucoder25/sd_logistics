@@ -6,8 +6,9 @@ import { assets } from '../../lib/assets';
 // The home page hero: a slider of two or three slides. Each slide has its own photo (behind a pale overlay) and
 // its own text on the left; the call buttons, the truck and the enquiry form stay put and load only once.
 // The first slide carries the page's h1. A slide whose photo is missing is left out (the first slide always stays).
-// "highlight" is the part of the page title shown in red (defaults to the city).
-// "city" is used in the slide text; a city page passes its own name. A page that passes "single" shows only
+// "highlight" is the part of the page title shown in red (defaults to the city, if any).
+// "city" is used in the slide text; a city page passes its own name. The home page passes none, so its slides
+// name no city (the site is not written for one main city). A page that passes "single" shows only
 // the first slide (no arrows or dots), and can set that slide's chip, points and link.
 interface Props {
   title: string; intro?: string; highlight?: string; city?: string; single?: boolean;
@@ -15,25 +16,26 @@ interface Props {
   /** A breadcrumb shown above the slide text (city pages). A crumb with an empty href is plain text. */
   crumbs?: { name: string; href: string }[];
 }
-const { title, intro, city = site.homeCity, highlight = city, single = false } = Astro.props;
+const { title, intro, city = "", highlight = city, single = false } = Astro.props;
+const inCity = city ? ` in ${city}` : "";
 const [lead, tail] = highlight && title.includes(highlight) ? title.split(highlight) : [title, undefined];
 // Slide text is written around what people search for (packers and movers, house shifting, car transport,
-// part load / full truck load) with the city in each heading, and each slide links to its service page.
+// part load / full truck load), naming the city only on a city page, and each slide links to its service page.
 interface Slide { photo: typeof assets.hero; chip: string; before: string; em?: string; after?: string; text: string; html?: boolean; points: string[]; link?: { href: string; label: string } }
 const slides: Slide[] = [
   { photo: assets.hero, chip: Astro.props.chip ?? site.eyebrow, before: lead ?? title, em: tail === undefined ? undefined : highlight, after: tail,
-    text: intro ?? `House shifting and office relocation in ${city}, with packing, loading, transport and unpacking done by one team. We move flats, independent houses and offices within ${city} and to other cities.`,
+    text: intro ?? `House shifting and office relocation${inCity}, with packing, loading, transport and unpacking done by one team. We move flats, independent houses and offices within ${city || "the city"} and to other cities.`,
     html: !!intro,
-    points: Astro.props.points ?? ['Written quote before the move', 'Packing material brought by our team', `Local and intercity shifting from ${city}`],
-    link: Astro.props.link ?? { href: '/services/home-shifting/', label: `Home shifting in ${city}` } },
-  { photo: assets.services['car-transportation'] ?? null, chip: 'Car carrier · Bike transport', before: 'Car and bike transport ', em: `from ${city}`,
-    text: `Shifting to another city? We pick up your car from your home in ${city} and carry it on a car carrier truck to your new address. Bikes and scooters are wrapped in foam and corrugated sheet and tied down for the trip.`,
+    points: Astro.props.points ?? ['Written quote before the move', 'Packing material brought by our team', city ? `Local and intercity shifting from ${city}` : "Local and intercity shifting"],
+    link: Astro.props.link ?? { href: '/services/home-shifting/', label: city ? `Home shifting in ${city}` : "Home shifting service" } },
+  { photo: assets.services['car-transportation'] ?? null, chip: 'Car carrier · Bike transport', before: 'Car and bike transport ', em: city ? `from ${city}` : 'between cities',
+    text: `Shifting to another city? We pick up your car from your home${inCity} and carry it on a car carrier truck to your new address. Bikes and scooters are wrapped in foam and corrugated sheet and tied down for the trip.`,
     points: ['Door to door car transport', 'Condition report at pickup', 'Bike and scooter shifting'],
     link: { href: '/services/car-transportation/', label: 'Car transportation service' } },
-  { photo: assets.services['cargo-services'] ?? null, chip: 'Part load · Full truck load', before: 'Cargo and goods transport ', em: `from ${city}`,
-    text: `Book a part load for a few cartons or a full truck load for stock and machinery. We pick up from your shop, office or warehouse in ${city} and deliver to the door at the other end.`,
+  { photo: assets.services['cargo-services'] ?? null, chip: 'Part load · Full truck load', before: 'Cargo and goods transport ', em: city ? `from ${city}` : 'by road',
+    text: `Book a part load for a few cartons or a full truck load for stock and machinery. We pick up from your shop, office or warehouse${inCity} and deliver to the door at the other end.`,
     points: ['Part load truck booking', 'Full truck load (FTL)', 'Pickup and door delivery'],
-    link: { href: '/services/cargo-services/', label: `Cargo services in ${city}` } },
+    link: { href: '/services/cargo-services/', label: city ? `Cargo services in ${city}` : "Cargo services" } },
 ].filter((s, i) => i === 0 || (!single && s.photo));
 
 // The truck is drawn once and used twice: upright, and flipped as its reflection on the wet road.

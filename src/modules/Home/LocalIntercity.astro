@@ -1,20 +1,19 @@
 ---
 // Home page content block: how a move inside the city differs from a move to another city. Plain text, two columns.
-import { site } from '../../config/site';
 interface Props { city?: string }
-const { city = site.homeCity } = Astro.props;
+const { city = '' } = Astro.props;
 ---
 <section class="sec li" aria-labelledby="li-title">
   <div class="wrap">
     <div class="max-w-2xl">
       <p class="kicker">Local or intercity</p>
-      <h2 id="li-title" class="sec-title">Moving within {city} <em>or out of it</em></h2>
+      <h2 id="li-title" class="sec-title">Moving within {city || "the city"} <em>or out of it</em></h2>
       <p class="li-intro">The packing is the same either way. What changes is the time on the road and what you should carry yourself.</p>
     </div>
     <div class="li-cols">
       <div>
         <h3 class="li-title">Local shifting</h3>
-        <p>When both addresses are in {city}, packing, loading and the drive are usually done in one go. A 1 BHK or 2 BHK often fits into a single day. A larger house, or a society that allows only a few hours of shifting, can stretch the job over two days.</p>
+        <p>When both addresses are in {city || "the same city"}, packing, loading and the drive are usually done in one go. A 1 BHK or 2 BHK often fits into a single day. A larger house, or a society that allows only a few hours of shifting, can stretch the job over two days.</p>
         <p>The truck goes from your old door to the new one, so you can be at the new flat when it arrives and show where the furniture should go. Check the lift timings at both societies and where the truck can park. More on <a href="/services/home-shifting/">home shifting</a>.</p>
       </div>
       <div>

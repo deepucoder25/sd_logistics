@@ -1,5 +1,5 @@
 ---
-import { site, whatsappLabel } from '../../config/site';
+import { site, whatsappLabel, whatsappLink } from '../../config/site';
 import { assets } from '../../lib/assets';
 import { getServices, getStates } from '../../lib/api';
 const logo = assets.logo?.[0];
@@ -33,30 +33,45 @@ const menu: Item[] = [
 const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 const callNo = site.phone2 || site.phone;
 const tel = `tel:+91${callNo.replace(/\D/g, '').slice(-10)}`;
-const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.addressText)}`;
 const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z';
 ---
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
 
-{/* Top bar: address and email on the left, phone and quick links on the right. Desktop only. */}
+{/* Top bar, desktop only, in two lines: a slim dark line with quick links and a short note, then a light line with
+    call and email (each with a square icon and a small label) and a joined WhatsApp / locations pill. */}
 <div class="hd-top hidden xl:block">
-  <div class="wrap flex items-center justify-between gap-6">
-    <ul class="flex items-center gap-6">
-      <li><a class="hd-top-link" href={mapLink} target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>
-        Gowshala Road, Krishna Chowk, {site.homeCity}</a></li>
-      {site.email && <li><a class="hd-top-link" href={`mailto:${site.email}`}>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg>
-        {site.email}</a></li>}
-    </ul>
-    <ul class="flex items-center gap-6">
-      <li><a class="hd-top-link" href="/reviews/">Reviews</a></li>
-      <li><a class="hd-top-link" href="/blog/">Blog</a></li>
-      <li><a class="hd-top-link" href="/contact-us/" data-quote>Enquiry</a></li>
-      {site.phone && <li><a class="hd-top-call" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d={phonePath} /></svg>
-        {site.phone}</a></li>}
-    </ul>
+  <div class="hd-top-1">
+    <div class="wrap flex items-center justify-between gap-6">
+      <ul class="hd-quick">
+        <li><a href="/reviews/">Customer reviews</a></li>
+        <li><a href="/blog/">Blog</a></li>
+        <li><a href="/faqs/">FAQs</a></li>
+        <li><a href="/contact-us/" data-quote>Send an enquiry</a></li>
+      </ul>
+      <p class="hd-note">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2z" /><path d="M13 9h4l4 4v3h-8" /><circle cx="6" cy="17.5" r="2" /><circle cx="17" cy="17.5" r="2" /></svg>
+        Written quote before every move</p>
+    </div>
+  </div>
+  <div class="hd-top-2">
+    <div class="wrap flex items-center justify-between gap-6">
+      <ul class="flex items-center gap-8">
+        {site.phone && <li><a class="hd-info" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
+          <span class="hd-info-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={phonePath} /></svg></span>
+          <span><span class="hd-info-k">Call us</span><span class="hd-info-v hd-info-strong">{site.phone}</span></span></a></li>}
+        {site.email && <li><a class="hd-info" href={`mailto:${site.email}`}>
+          <span class="hd-info-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg></span>
+          <span><span class="hd-info-k">Email</span><span class="hd-info-v">{site.email}</span></span></a></li>}
+      </ul>
+      <div class="hd-pill">
+        {site.whatsapp && <a href={whatsappLink()} target="_blank" rel="noopener" aria-label={whatsappLabel()}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg>
+          WhatsApp</a>}
+        <a href="/locations/">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+          Areas we serve</a>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -144,19 +159,34 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
   <div class="side-actions grid gap-2 border-t border-line p-4">
     <a class="btn btn-accent" href="/contact-us/" data-quote>Get a Quote</a>
     {site.phone && <a class="btn btn-dark" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>Call now {site.phone}</a>}
-    {site.whatsapp && <a class="btn btn-wa" href={`https://wa.me/${site.whatsapp}`} aria-label={whatsappLabel()} target="_blank" rel="noopener">WhatsApp</a>}
+    {site.whatsapp && <a class="btn btn-wa" href={whatsappLink()} aria-label={whatsappLabel()} target="_blank" rel="noopener">WhatsApp</a>}
   </div>
 </nav>
 
 <style is:global>
-  .hd-top { background: #171717; color: #cfcfcf; font-size: .8rem; }
-  .hd-top .wrap { min-height: 2.5rem; }
-  .hd-top-link { display: inline-flex; align-items: center; gap: .45rem; transition: color .2s ease; }
-  .hd-top-link svg { color: var(--color-brand-500); }
-  .hd-top-link:hover { color: #fff; }
-  .hd-top-call { display: inline-flex; align-items: center; gap: .45rem; align-self: stretch; padding: .65rem 1.1rem; margin-right: -1rem; font-weight: 700; color: #fff; background: var(--color-brand-600);
-    clip-path: polygon(.8rem 0, 100% 0, 100% 100%, 0 100%); padding-left: 1.6rem; transition: background-color .2s ease; }
-  .hd-top-call:hover { background: var(--color-brand-700); }
+  .hd-top { font-size: .8rem; }
+  /* Line 1: slim and dark. */
+  .hd-top-1 { background: #1a1a1a; color: #bdbdbd; }
+  .hd-top-1 .wrap { min-height: 2.1rem; }
+  .hd-quick { display: flex; align-items: center; gap: 1.4rem; }
+  .hd-quick a { font-size: .78rem; color: #bdbdbd; transition: color .2s ease; }
+  .hd-quick a:hover { color: #fff; }
+  .hd-note { display: inline-flex; align-items: center; gap: .45rem; padding: .2rem .75rem; border-radius: 9999px; background: rgb(224 0 22 / .18);
+    font-size: .76rem; font-weight: 700; color: #ff8a95; }
+  /* Line 2: light pink with contact details. */
+  .hd-top-2 { border-bottom: 1px solid #f3e1e1; background: #fff7f7; color: #3a3a3a; }
+  .hd-top-2 .wrap { min-height: 3.5rem; }
+  .hd-info { display: inline-flex; align-items: center; gap: .65rem; }
+  .hd-info-ic { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: .55rem; color: var(--color-brand-600); background: #fff;
+    border: 1px solid #f3d3d3; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+  .hd-info:hover .hd-info-ic { background: var(--color-brand-600); border-color: var(--color-brand-600); color: #fff; }
+  .hd-info-k { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #8a8a8a; }
+  .hd-info-v { display: block; font-size: .84rem; font-weight: 600; color: #222; }
+  .hd-info-strong { font-weight: 800; color: var(--color-brand-600); }
+  .hd-pill { display: inline-flex; overflow: hidden; border: 1px solid #ead2d2; border-radius: 9999px; background: #fff; }
+  .hd-pill a { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem 1rem; font-size: .8rem; font-weight: 700; color: #222; transition: background-color .2s ease, color .2s ease; }
+  .hd-pill a + a { border-left: 1px solid #ead2d2; }
+  .hd-pill a:hover { background: #ffeef0; color: var(--color-brand-600); }
 
   .hd { background: rgb(255 255 255 / .96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--color-line); box-shadow: 0 12px 30px -24px rgb(23 23 23 / .5); }
   .menu-link { position: relative; display: inline-flex; align-items: center; gap: .35rem; padding: 0 .8rem; font-size: .93rem; font-weight: 700; color: var(--color-ink-700); white-space: nowrap; transition: color .2s ease; }

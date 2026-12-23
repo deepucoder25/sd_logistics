@@ -18,10 +18,14 @@ interface Props {
   direct?: boolean;
   /** Set when a page holds two forms with the same source, so field ids stay unique. */
   uid?: string;
+  /** Labels sit inside the boxes and move up when a box is used or filled. On by default; pass floating={false} for plain labels above the boxes. */
+  floating?: boolean;
   /** The heading's tag. The pop-up form uses a paragraph, so it does not add a heading to every page's outline. */
   as?: 'h2' | 'h3' | 'p';
 }
-const { source, heading = 'Send an enquiry', service, compact = false, notes = true, direct = false, uid, as: Tag = 'h2' } = Astro.props;
+const { source, heading = 'Send an enquiry', service, compact = false, notes = true, direct = false, uid, floating = true, as: Tag = 'h2' } = Astro.props;
+// With floating labels each box gets an empty placeholder, so CSS can tell an empty box from a filled one.
+const ph = floating ? ' ' : undefined;
 const services = await getServices();
 const id = `f-${uid ?? source}`;
 ---
@@ -31,27 +35,27 @@ const id = `f-${uid ?? source}`;
     <p class="mt-1 text-sm text-ink-500">{compact ? 'Name and mobile number are enough to start.' : 'Fields marked * are required.'}</p>
   </div>
   <noscript><p class="mt-3 font-semibold">This form needs JavaScript. Please call {site.phone}.</p></noscript>
-  <form method="post" class:list={['grid grid-cols-1 sm:grid-cols-2', compact ? 'mt-4 gap-x-3 gap-y-2.5' : 'mt-4 gap-3']}>
+  <form method="post" class:list={['grid grid-cols-1 sm:grid-cols-2', floating && 'bf-float', floating && compact && 'bf-compact', compact ? 'mt-4 gap-x-3 gap-y-2.5' : 'mt-4 gap-3']}>
     <input type="hidden" name="source" value={source} />
     <p class="absolute -left-[9999px]" aria-hidden="true">
       <label>Leave this empty <input name="website" tabindex="-1" autocomplete="off" /></label>
     </p>
-    <div><label class="label" for={`${id}-name`}>Name *</label>
-      <input class="field" id={`${id}-name`} name="name" required minlength="2" maxlength="80" autocomplete="name" /></div>
-    <div><label class="label" for={`${id}-phone`}>Mobile number *</label>
-      <input class="field" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" /></div>
+    <div class:list={{ fl: floating }}><label class="label" for={`${id}-name`}>Name *</label>
+      <input class="field" id={`${id}-name`} placeholder={ph} name="name" required minlength="2" maxlength="80" autocomplete="name" /></div>
+    <div class:list={{ fl: floating }}><label class="label" for={`${id}-phone`}>Mobile number *</label>
+      <input class="field" id={`${id}-phone`} placeholder={ph} name="phone" type="tel" inputmode="tel" required maxlength="20" autocomplete="tel" /></div>
     {!compact && (
       <>
-        <div><label class="label" for={`${id}-email`}>Email (optional)</label>
-          <input class="field" id={`${id}-email`} name="email" type="email" maxlength="120" autocomplete="email" /></div>
-        <div><label class="label" for={`${id}-date`}>Preferred date</label>
+        <div class:list={{ fl: floating }}><label class="label" for={`${id}-email`}>Email (optional)</label>
+          <input class="field" id={`${id}-email`} placeholder={ph} name="email" type="email" maxlength="120" autocomplete="email" /></div>
+        <div class:list={{ 'fl fl-fixed': floating }}><label class="label" for={`${id}-date`}>Preferred date</label>
           <input class="field" id={`${id}-date`} name="preferredDate" type="date" /></div>
       </>
     )}
     {service && compact
       ? <input type="hidden" name="serviceType" value={service} />
       : services.length > 0 && (
-        <div class="sm:col-span-2"><label class="label" for={`${id}-service`}>Service</label>
+        <div class:list={['sm:col-span-2', floating && 'fl fl-fixed']}><label class="label" for={`${id}-service`}>Service</label>
           <select class="field" id={`${id}-service`} name="serviceType">
             <option value="">Select</option>
             {services.map((s) => <option selected={s.name === service}>{s.name}</option>)}
@@ -59,8 +63,8 @@ const id = `f-${uid ?? source}`;
           </select></div>
       )}
     {(!compact || notes) && (
-      <div class="sm:col-span-2"><label class="label" for={`${id}-notes`}>{compact ? 'How can we help?' : 'Message'}</label>
-        <textarea class="field" id={`${id}-notes`} name="requirements" rows={compact ? 2 : 4} maxlength="1500"></textarea></div>
+      <div class:list={['sm:col-span-2', floating && 'fl fl-area']}><label class="label" for={`${id}-notes`}>{compact ? 'How can we help?' : 'Message'}</label>
+        <textarea class="field" id={`${id}-notes`} placeholder={ph} name="requirements" rows={compact ? 2 : 4} maxlength="1500"></textarea></div>
     )}
     <div class="flex flex-wrap gap-3 sm:col-span-2">
       <button type="submit" class:list={['btn', compact && 'min-h-12 w-full text-base']}>Send enquiry{compact && <span aria-hidden="true">→</span>}</button>
@@ -79,7 +83,7 @@ const id = `f-${uid ?? source}`;
           </a>
         )}
         {site.whatsapp && (
-          <a class="btn btn-light w-full" target="_blank" rel="noopener" href={whatsappLink(service ? `Hello, I would like to ask about ${service.toLowerCase()}.` : undefined)} aria-label={whatsappLabel()}>
+          <a class="btn btn-light w-full" target="_blank" rel="noopener" href={whatsappLink(service ? `Hello, I would like to ask about ${service.toLowerCase()}.` : undefined)} aria-label={service ? `WhatsApp us about ${service}` : whatsappLabel()}>
             <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#0f7a43" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.700-4.800A8.500 8.500 0 1 1 8 19.400ZM9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.800-2.300-1.100-1 1c-1.200-.500-2.300-1.600-2.800-2.800l1-1L10.300 7Z" /></svg>
             WhatsApp
           </a>
@@ -89,6 +93,29 @@ const id = `f-${uid ?? source}`;
     </div>
   )}
 </booking-form>
+
+<style>
+  /* Floating labels: the label sits inside the box like a placeholder and moves to the top edge when the box
+     has focus or holds a value. The date and service boxes always show something, so their label stays up. */
+  .bf-float .fl { position: relative; }
+  .bf-float .fl .field { min-height: 3.6rem; padding: 1.45rem .95rem .45rem; border: 1px solid #d9d9d9; border-radius: .75rem; background: #fafafa;
+    transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease; }
+  .bf-float .fl .field:hover { border-color: #bdbdbd; }
+  .bf-float .fl .field:focus { outline: none; border-color: var(--color-brand-600); background: #fff; box-shadow: 0 0 0 4px rgb(224 0 22 / .12); }
+  .bf-float .fl textarea.field { min-height: 8rem; padding-top: 1.7rem; resize: vertical; }
+  .bf-float .fl .label { position: absolute; left: 1rem; top: 1.15rem; z-index: 1; margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.2;
+    color: #6f6f6f; pointer-events: none; transition: top .18s ease, font-size .18s ease, color .18s ease; }
+  .bf-float .fl-area .label { top: 1.2rem; }
+  .bf-float .fl:has(.field:focus) .label, .bf-float .fl:has(.field:not(:placeholder-shown)) .label, .bf-float .fl-fixed .label {
+    top: .5rem; font-size: .74rem; font-weight: 700; letter-spacing: .02em; color: #6f6f6f; }
+  .bf-float .fl:has(.field:focus) .label { color: var(--color-brand-600); }
+  .bf-float .fl:has(.field:user-invalid) .label { color: #b3261e; }
+  /* The short form (home hero, pop-up) uses slightly smaller boxes. */
+  .bf-compact .fl .field { min-height: 3.2rem; padding: 1.25rem .85rem .35rem; font-size: .95rem; }
+  .bf-compact .fl textarea.field { min-height: 4.6rem; height: 4.6rem; padding-top: 1.45rem; }
+  .bf-compact .fl .label { left: .9rem; top: .98rem; font-size: .93rem; }
+  .bf-compact .fl:has(.field:focus) .label, .bf-compact .fl:has(.field:not(:placeholder-shown)) .label, .bf-compact .fl-fixed .label { top: .42rem; font-size: .7rem; }
+</style>
 
 <script>
   const API = import.meta.env.PUBLIC_API_URL || '/api/v1';

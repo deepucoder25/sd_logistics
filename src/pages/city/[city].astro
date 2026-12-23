@@ -1,6 +1,6 @@
 ---
 // A city page: the home page hero with one slide of the city's own text, then the rest of the introduction
-// beside a photo, the steps of a move, the city's sections as cards, its questions and links to the other cities.
+// beside a photo, the steps of a move, a price guide, the city's sections as a plain article, its questions and links to the other cities.
 // Text: content/cities/<slug>.md.
 import Layout from '../../modules/Template/Layout.astro';
 import Hero from '../../modules/Home/Hero.astro';
@@ -8,6 +8,7 @@ import Content from '../../modules/Template/Content.astro';
 import CityGuide from '../../modules/City/CityGuide.astro';
 import LocationLinks from '../../modules/City/LocationLinks.astro';
 import CityProcess from '../../modules/City/CityProcess.astro';
+import CityPrices from '../../modules/City/CityPrices.astro';
 import { need, getCities, type PageContent } from '../../lib/api';
 import { fillPage, absolute, businessLd, serviceLd, faqLd } from '../../lib/seo';
 import { site } from '../../config/site';
@@ -77,6 +78,7 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
     </article>
   </div>
   <CityProcess city={location.name} />
+  <CityPrices city={location.name} />
   <div class="wrap">
     <div class="page-main">
       <CityGuide page={{ ...page, intro: '' }} city={location.name} bare />
@@ -91,7 +93,7 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
   .ct-lead { display: grid; gap: 2rem; align-items: center; }
   @media (min-width: 64rem) { .ct-lead { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 3.5rem; } }
   .ct-tag { display: inline-flex; align-items: center; gap: .45rem; padding: .35rem .85rem; border-radius: 9999px; background: #ffecee;
-    font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--color-brand-600); }
+    font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--color-brand-700); }
   .ct-intro { margin-top: 1rem; font-size: 1.06rem; line-height: 1.8; color: #333; }
   .ct-intro :global(p + p) { margin-top: .8rem; }
   .ct-intro :global(a) { font-weight: 700; color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }

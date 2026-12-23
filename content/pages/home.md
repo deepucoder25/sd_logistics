@@ -1,12 +1,12 @@
-title: Packers and Movers in {{city}}
-metaTitle: Packers and Movers in {{city}} | Home and Office Shifting | {{company}}
-metaDescription: {{company}}, {{city}}: home shifting, office relocation, car transport, cargo and storage. Packing, loading, transport and unpacking by one team. Call {{phone}}.
+title: Home and Office Packers and Movers
+metaTitle: Home and Office Shifting | {{company}}
+metaDescription: {{company}}: home shifting, office relocation, car transport, cargo and storage. Packing, loading, transport and unpacking by one team. Call {{phone}}.
 ---
 {{company}} is a moving and transport company based on Gowshala Road, near Krishna Chowk in {{city}}. We shift homes and offices, move cars and bikes between cities, send cargo by road and store goods when the dates do not line up. Call {{phone}} or send the form, and we will look at what you are moving before we give you a price.
 
 ## Home and office shifting
 
-Most of our work is household moves: flats in {{city}} societies, independent floors and PG rooms, moving within the city or out to another state. Our team packs, loads, drives, unloads and puts the furniture back together. For offices, we number every desk so each person's things reach the right place.
+Most of our work is household moves: flats in housing societies, independent floors and PG rooms, moving within the city or out to another state. Our team packs, loads, drives, unloads and puts the furniture back together. For offices, we number every desk so each person's things reach the right place.
 
 - [Home shifting](/services/home-shifting/): flats, houses and PG rooms, local or intercity.
 - [Office shifting](/services/office-shifting/): desks, computers and files, with weekend moves.
@@ -40,9 +40,9 @@ We see the goods first, in person or on a video call, and then send a written qu
 
 Call {{phone}}, message us on WhatsApp or fill in the form on this page. Tell us both addresses, the date and the main items. We then see the goods, in person or on a video call, and send a written quote.
 
-### Do you move outside {{city}}?
+### Do you move to other cities?
 
-Yes. We move homes and goods from {{city}} to other cities and bring them into {{city}} from other parts of the country.
+Yes. We do local moves within a city and intercity moves, taking homes and goods from one city to another across the country.
 
 ### Will the same team pack and unpack?
 

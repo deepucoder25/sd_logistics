@@ -116,7 +116,7 @@ class Site extends Controller
         }
         $template = Template::load('blog-post') ?? throw new \RuntimeException('Missing template');
         $body = $template->fill(Markdown::render($post['body_md']));
-        $more = $this->posts(2, 0, (int) $post['id']);
+        $more = $this->posts(5, 0, (int) $post['id']); // the other recent posts, listed in the sidebar
         $card = self::card($post);
 
         $template->repeat('post', array_map(self::card(...), $more));

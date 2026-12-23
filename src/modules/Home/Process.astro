@@ -2,14 +2,13 @@
 // The five steps of a move, shown on the home page: a road with a truck that drives past each step when the
 // section scrolls into view, leaving a red trail; each step's pin turns red and gets a tick as the truck passes.
 // /how-it-works/ (content/pages/how-it-works.md) has the full story; these steps follow it.
-import { site } from '../../config/site';
 interface Props { city?: string }
-const { city = site.homeCity } = Astro.props;
+const { city = '' } = Astro.props;
 const steps = [
   { title: 'Tell us about the move', text: 'Call, WhatsApp or send the form with both addresses, the date and the main items.', icon: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>' },
   { title: 'Survey and written quote', text: 'We see the goods at your home or on a video call, then send the charges in writing.', icon: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="m9.5 14 2 2 3.5-4"/>' },
   { title: 'Packing and loading', text: 'The team packs, labels each carton by room and loads heavy items at the bottom.', icon: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>' },
-  { title: 'Transport', text: `Within ${city} the truck goes straight to the new address. For other cities you get an expected delivery date.`, icon: '<path d="M2 6h11v10H2z"/><path d="M13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>' },
+  { title: 'Transport', text: `${city ? `Within ${city}` : "For a local move"} the truck goes straight to the new address. For other cities you get an expected delivery date.`, icon: '<path d="M2 6h11v10H2z"/><path d="M13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/>' },
   { title: 'Delivery and unpacking', text: 'Goods are placed in the rooms you choose and furniture is put back together.', icon: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="m9 15 2 2 4-4"/>' },
 ];
 // A small truck drawn once, used on the road.

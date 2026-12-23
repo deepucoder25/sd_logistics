@@ -1,56 +1,134 @@
 ---
+// Contact page: the page's text, then a dark contact panel (call, email, office) beside the enquiry form, then
+// the office on a map. The text sections in content/pages/contact-us.md appear above the two cards.
 import Layout from '../modules/Template/Layout.astro';
 import PageHero from '../modules/Template/PageHero.astro';
-import Content from '../modules/Template/Content.astro';
 import BookingForm from '../modules/Contacts/BookingForm.astro';
 import { need, type PageContent } from '../lib/api';
 import { fillPage, businessLd, faqLd } from '../lib/seo';
-import { site, whatsappLink, whatsappLabel } from '../config/site';
+import { site } from '../config/site';
 
 const page = fillPage(await need<PageContent>('/pages/contact-us'));
 const crumbs = [{ name: 'Home', href: '/' }, { name: page.title, href: '/contact-us/' }];
-const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.addressText)}`;
+const query = encodeURIComponent(site.addressText);
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${query}`;
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const mapEmbed = `https://maps.google.com/maps?q=${query}&z=15&output=embed`;
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={[businessLd(Astro.site), ...faqLd(page.faqs)]}>
   <PageHero title={`Contact ${site.name}`} crumbs={crumbs} />
-  <div class="wrap page-grid">
-    <article class="page-main">
-      <div class="page-intro" set:html={page.intro} />
-      <section class="prose" aria-labelledby="ct-details">
-        <h2 id="ct-details" class="!mt-0">Phone, WhatsApp and office address</h2>
-      </section>
-      <ul class="ct-cards">
-        {site.phone && <li><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg></span><span class="ct-k">Phone</span>
-          <a class="ct-v" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>{site.phone}</a>
-          {site.phone2 && <a class="ct-v" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}>{site.phone2}</a>}</li>}
-        {site.whatsapp && <li><span class="ct-ic ct-ic-wa"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-4.8A8.5 8.5 0 1 1 8 19.4ZM9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.8-2.3-1.1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1L10.3 7Z" /></svg></span><span class="ct-k">WhatsApp</span>
-          <a class="ct-v" href={whatsappLink()} aria-label={whatsappLabel()} target="_blank" rel="noopener">Send us a message</a></li>}
-        {site.email && <li><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg></span><span class="ct-k">Email</span>
-          <a class="ct-v ct-v-sm" href={`mailto:${site.email}`}>{site.email}</a></li>}
-        <li><span class="ct-ic"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg></span><span class="ct-k">Office</span>
-          <address class="ct-addr">{site.addressText}</address>
-          <a class="ct-map" href={mapLink} target="_blank" rel="noopener">Open in Google Maps →</a></li>
-      </ul>
-      <div class="ct-form"><BookingForm source="contact" heading="Send an enquiry" /></div>
-      <Content page={page} toc={false} />
-    </article>
-  </div>
+
+  <section class="cu-top">
+    {page.sections.length > 0 && (
+      <div class="wrap cu-text">
+        {page.sections.map((sec) => (
+          <section id={slug(sec.heading)}>
+            <h2 class="cu-text-title">{sec.heading}</h2>
+            <div class="cu-text-body" set:html={sec.html} />
+          </section>
+        ))}
+      </div>
+    )}
+    <div class="wrap cu-grid">
+      <aside class="cu-panel" aria-labelledby="cu-panel-title">
+        <p class="kicker kicker-light">Get in touch</p>
+        <h2 id="cu-panel-title" class="cu-panel-title">Talk to us about <em>your move</em></h2>
+        <div class="cu-intro" set:html={page.intro} />
+
+        <ul class="cu-list">
+          {site.phone && (
+            <li>
+              <a class="cu-item" href={`tel:${site.phoneIntl}`} aria-label={`Call now ${site.phone}`}>
+                <span class="cu-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z" /></svg></span>
+                <span><span class="cu-k">Call us</span><span class="cu-v">{site.phone}</span></span>
+              </a>
+              {site.phone2 && <a class="cu-extra" href={`tel:+91${site.phone2.replace(/\D/g, '').slice(-10)}`}>Also: {site.phone2}</a>}
+            </li>
+          )}
+          {site.email && (
+            <li>
+              <a class="cu-item" href={`mailto:${site.email}`}>
+                <span class="cu-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg></span>
+                <span><span class="cu-k">Email</span><span class="cu-v cu-v-sm">{site.email}</span></span>
+              </a>
+            </li>
+          )}
+          <li>
+            <a class="cu-item" href={mapLink} target="_blank" rel="noopener">
+              <span class="cu-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg></span>
+              <span><span class="cu-k">Office</span><address class="cu-addr">{site.addressText}</address></span>
+            </a>
+          </li>
+        </ul>
+
+        <p class="cu-reply"><span class="cu-dot" aria-hidden="true"></span>We reply the same working day. For an urgent move, call.</p>
+      </aside>
+
+      <div class="cu-form"><BookingForm source="contact" heading="Send an enquiry" /></div>
+    </div>
+  </section>
+
+
+  <section class="wrap cu-map-wrap" aria-labelledby="cu-map-title">
+    <div class="cu-map">
+      <iframe src={mapEmbed} title={`Map showing the ${site.name} office`} loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div class="cu-map-card">
+        <h2 id="cu-map-title" class="cu-map-title">Visit our office</h2>
+        <address class="cu-map-addr">{site.addressText}</address>
+        <a class="btn btn-accent cu-map-btn" href={mapLink} target="_blank" rel="noopener">Get directions
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+      </div>
+    </div>
+  </section>
 </Layout>
 
 <style>
-  .ct-cards { display: grid; gap: 1rem; margin-top: 1.25rem; }
-  @media (min-width: 40rem) { .ct-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (min-width: 64rem) { .ct-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  .ct-cards li { display: flex; flex-direction: column; padding: 1.4rem; border: 1px solid #ececec; border-radius: 1rem; background: #fff; transition: border-color .25s ease, box-shadow .25s ease; }
-  .ct-cards li:hover { border-color: #f3c4c9; box-shadow: 0 22px 44px -30px rgb(224 0 22 / .5); }
-  .ct-ic { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: .8rem; color: #fff; background: linear-gradient(135deg, #ff1f35, #c40013); }
-  .ct-ic-wa { background: linear-gradient(135deg, #18a35a, #0f7a43); }
-  .ct-k { margin-top: 1rem; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--color-ink-500); }
-  .ct-v { margin-top: .2rem; font-size: 1.15rem; font-weight: 800; color: #171717; overflow-wrap: anywhere; }
-  .ct-v-sm { font-size: 1rem; }
-  .ct-v:hover, .ct-map:hover { color: var(--color-brand-600); }
-  .ct-addr { margin-top: .25rem; font-style: normal; font-size: .95rem; line-height: 1.6; color: var(--color-ink-700); }
-  .ct-map { margin-top: .6rem; font-size: .88rem; font-weight: 700; color: var(--color-brand-600); }
-  .ct-form { margin-top: 2.5rem; }
-  .ct-form :global(booking-form) { border: 1px solid #ececec; border-top: 4px solid var(--color-brand-600); border-radius: 1rem; box-shadow: 0 30px 60px -44px rgb(23 23 23 / .6); }
+  /* Top: contact panel and form side by side on wide screens; each card is as tall as its own content. */
+  .cu-top { padding-block: 2.5rem 0; }
+  @media (min-width: 64rem) { .cu-top { padding-block: 3.5rem 0; } }
+  /* The page's own text from contact-us.md, plain, above the two cards. */
+  .cu-text { margin-bottom: 2.5rem; }
+  .cu-text section + section { margin-top: 2rem; }
+  .cu-text-title { font-size: clamp(1.4rem, 1.15rem + 1vw, 1.8rem); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; color: var(--color-navy); }
+  .cu-text-title::before { content: ''; display: block; width: 2.75rem; height: 4px; margin-bottom: 1rem; border-radius: 9999px; background: linear-gradient(90deg, var(--color-brand-600), #ff6b78); }
+  .cu-text-body { margin-top: .9rem; font-size: 1.02rem; line-height: 1.8; color: #3a3a3a; }
+  .cu-text-body :global(p + p) { margin-top: .85rem; }
+  .cu-text-body :global(a) { font-weight: 700; color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 3px; }
+  .cu-grid { display: grid; gap: 1.5rem; align-items: start; }
+  @media (min-width: 64rem) { .cu-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2rem; } }
+
+  .cu-panel { position: relative; overflow: hidden; padding: 2rem 1.6rem; border-radius: 1.25rem; color: #cfcfcf;
+    background: radial-gradient(circle at 100% 0, rgb(224 0 22 / .35) 0, transparent 55%), radial-gradient(circle at 0 100%, rgb(224 0 22 / .18) 0, transparent 50%), #161616; }
+  @media (min-width: 64rem) { .cu-panel { padding: 2.4rem 2.2rem; } }
+  .cu-panel-title { margin-top: .7rem; font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.2rem); font-weight: 800; line-height: 1.15; letter-spacing: -.02em; color: #fff; }
+  .cu-panel-title em { font-style: normal; color: #ff4d5e; }
+  .cu-intro { margin-top: .9rem; font-size: .98rem; line-height: 1.7; }
+
+  .cu-list { display: grid; gap: .75rem; margin-top: 1.6rem; }
+  .cu-item { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border: 1px solid rgb(255 255 255 / .09); border-radius: .9rem;
+    background: rgb(255 255 255 / .04); transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
+  .cu-item:hover { border-color: rgb(255 77 94 / .5); background: rgb(255 255 255 / .08); transform: translateX(3px); }
+  .cu-ic { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: .75rem; color: #fff; background: linear-gradient(135deg, #ff1f35, #c40013); }
+  .cu-k { display: block; font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #9a9a9a; }
+  .cu-v { display: block; margin-top: .15rem; font-size: 1.1rem; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+  .cu-v-sm { font-size: 1rem; }
+  .cu-addr { display: block; margin-top: .15rem; font-style: normal; font-size: .92rem; line-height: 1.55; color: #e5e5e5; }
+  .cu-extra { display: inline-block; margin: .35rem 0 0 4.65rem; font-size: .88rem; font-weight: 700; color: #ff8a95; }
+  .cu-reply { display: flex; align-items: center; gap: .6rem; margin-top: 1.5rem; font-size: .88rem; color: #bdbdbd; }
+  .cu-dot { flex: none; width: .55rem; height: .55rem; border-radius: 9999px; background: #22c55e; box-shadow: 0 0 0 4px rgb(34 197 94 / .2); }
+
+  .cu-form :global(booking-form) { border: 1px solid #ececec; border-top: 4px solid var(--color-brand-600); border-radius: 1.25rem; box-shadow: 0 30px 60px -44px rgb(23 23 23 / .6); }
+  @media (min-width: 64rem) { .cu-form :global(booking-form) { padding: 2.2rem 2rem; } }
+
+
+  /* Map with the office card laid over it on wide screens. */
+  .cu-map-wrap { margin-block: 3.5rem; }
+  .cu-map { position: relative; overflow: hidden; border: 1px solid #ececec; border-radius: 1.25rem; background: #f1f1f1; }
+  .cu-map iframe { display: block; width: 100%; height: 22rem; border: 0; }
+  @media (min-width: 48rem) { .cu-map iframe { height: 26rem; } }
+  .cu-map-card { padding: 1.4rem; background: #fff; border-top: 1px solid #ececec; }
+  @media (min-width: 48rem) { .cu-map-card { position: absolute; left: 1.5rem; bottom: 1.5rem; max-width: 22rem; border: 0; border-radius: 1rem; box-shadow: 0 24px 50px -26px rgb(23 23 23 / .55); } }
+  .cu-map-title { font-size: 1.2rem; font-weight: 800; color: var(--color-navy); }
+  .cu-map-addr { margin-top: .5rem; font-style: normal; font-size: .93rem; line-height: 1.6; color: var(--color-ink-700); }
+  .cu-map-btn { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1rem; }
 </style>

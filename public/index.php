@@ -38,7 +38,7 @@ header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header($isApi
     ? "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'"
     : "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
-        . "img-src 'self' data: blob:; object-src 'none'; frame-src https://www.youtube-nocookie.com; base-uri 'self'; "
+        . "img-src 'self' data: blob:; object-src 'none'; frame-src https://www.youtube-nocookie.com https://maps.google.com https://www.google.com; base-uri 'self'; "
         . "form-action 'self'; frame-ancestors 'none'");
 
 // Website files. A live server usually sends these itself; this covers "/" and local testing.

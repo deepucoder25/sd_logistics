@@ -1,14 +1,13 @@
 ---
 import Layout from '../../modules/Template/Layout.astro';
 import PageHero from '../../modules/Template/PageHero.astro';
-import PageEnd from '../../modules/Contacts/PageEnd.astro';
-import BlogCard, { type Post } from '../../modules/Blog/BlogCard.astro';
 import { absolute, businessLd, fillValues } from '../../lib/seo';
 import { assets } from '../../lib/assets';
-import { site } from '../../config/site';
-import { templatePost } from '../../lib/templates';
+import { site, whatsappLink } from '../../config/site';
 
 // A template: the backend fills it for each article, so new posts need no rebuild.
+// Layout: the article (photo and text) on the left, about two thirds wide; a sidebar on the right with the
+// other recent posts and a quote card. On phones the sidebar follows the article.
 export const getStaticPaths = () => [{ params: { slug: '__VP_SLUG__' } }];
 
 const api = import.meta.env.PUBLIC_API_URL || '/api/v1';
@@ -28,34 +27,96 @@ const schema = [{
 }, businessLd(Astro.site)];
 const defaultImage = assets.hero ? absolute(assets.hero[1]!.src, Astro.site) : '';
 const fill = Buffer.from(JSON.stringify(fillValues())).toString('base64');
+const arrow = '<path d="M5 12h14M13 6l6 6-6 6" />';
 ---
 <Layout title="__VP_META_TITLE__" description={description} crumbs={crumbs} schema={schema} image={image} type="article">
   <Fragment set:html={`<!--default-image:${defaultImage}--><!--fill:${fill}-->`} />
   <PageHero title="__VP_TITLE__" crumbs={crumbs} />
   <div class="wrap page-grid">
-    <div class="page-main">
-      <article>
-        <p class="flex flex-wrap gap-x-3 border-b border-line pb-3 text-sm font-semibold text-ink-500">
+    <div class="bp-grid">
+      <article class="page-main bp-main">
+        <p class="bp-meta">
           <time datetime="__VP_PUBLISHED__">__VP_DATE__</time>
+          <span aria-hidden="true">·</span>
           <span>__VP_MINUTES__ min read</span>
         </p>
         <Fragment set:html={'<!--if:image-->'} />
-        <img src={image} srcset={`${api}/media/file/__VP_IMAGE__-480.webp 480w, ${api}/media/file/__VP_IMAGE__-960.webp 960w, ${image} 1600w`} sizes="(min-width: 1024px) 46rem, 100vw" alt="__VP_IMAGE_ALT__" width="__VP_IMAGE_WIDTH__" height="__VP_IMAGE_HEIGHT__" class="mt-4 w-full rounded-lg" fetchpriority="high" />
+        <img src={image} srcset={`${api}/media/file/__VP_IMAGE__-480.webp 480w, ${api}/media/file/__VP_IMAGE__-960.webp 960w, ${image} 1600w`} sizes="(min-width: 1024px) 50rem, 100vw" alt="__VP_IMAGE_ALT__" width="__VP_IMAGE_WIDTH__" height="__VP_IMAGE_HEIGHT__" class="bp-img" style="max-width: min(100%, __VP_IMAGE_WIDTH__px)" fetchpriority="high" />
         <Fragment set:html={'<!--/if:image-->'} />
         <div class="prose article-body">__VP_BODY__</div>
       </article>
-      <Fragment set:html={'<!--if:more-->'} />
-        <section class="mt-10">
-          <h2 class="text-2xl">More articles</h2>
-          <ul class="mt-4 grid gap-5 sm:grid-cols-2">
+
+      <aside class="bp-side" aria-label={`More from ${site.name}`}>
+        <Fragment set:html={'<!--if:more-->'} />
+        <section class="bp-card" aria-labelledby="bp-recent">
+          <h2 id="bp-recent" class="bp-card-title">Recent articles</h2>
+          <ul class="bp-posts">
             <Fragment set:html={'<!--repeat:post-->'} />
-            <li><BlogCard post={templatePost} level="h3" /></li>
+            <li class="bp-post">
+              <Fragment set:html={'<!--if:image-->'} />
+              <img src={`${api}/media/file/__VP_IMAGE__-480.webp`} alt="" width="96" height="72" loading="lazy" class="bp-thumb" />
+              <Fragment set:html={'<!--/if:image-->'} />
+              <div>
+                <p class="bp-post-date">__VP_DATE__</p>
+                <a class="bp-post-link" href="/blog/__VP_SLUG__/">__VP_TITLE__</a>
+              </div>
+            </li>
             <Fragment set:html={'<!--/repeat:post-->'} />
           </ul>
+          <a class="bp-all" href="/blog/">All articles
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={arrow} /></a>
         </section>
         <Fragment set:html={'<!--/if:more-->'} />
-    <PageEnd />
+
+        <section class="bp-quote" aria-labelledby="bp-quote-title">
+          <h2 id="bp-quote-title" class="bp-quote-title">Planning a move?</h2>
+          <p>Send both addresses, the date and the main items. We see the goods and send the charges in writing.</p>
+          <a class="btn btn-accent bp-quote-btn" href="/contact-us/" data-quote>Get a free quote</a>
+          {site.phone && <a class="bp-quote-line" href={`tel:${site.phoneIntl}`}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+            Call {site.phone}</a>}
+          {site.whatsapp && <a class="bp-quote-line" href={whatsappLink()} target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.3z" /></svg>
+            WhatsApp us</a>}
+        </section>
+
+      </aside>
     </div>
   </div>
 </Layout>
 
+<style>
+  .bp-grid { display: grid; gap: 2.5rem; }
+  @media (min-width: 64rem) { .bp-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 3rem; align-items: start; } }
+
+  .bp-meta { display: flex; flex-wrap: wrap; gap: .5rem; padding-bottom: .9rem; border-bottom: 1px solid var(--color-line); font-size: .88rem; font-weight: 600; color: var(--color-ink-500); }
+  /* The photo is shown whole and never wider than its own pixels (the inline max-width), so a small upload
+     stays sharp instead of being stretched; a large one fills the article column. */
+  .bp-img { display: block; width: 100%; height: auto; margin: 1.5rem auto 0;
+    border-radius: 1rem; background: #f1f1f1; box-shadow: 0 20px 40px -30px rgb(23 23 23 / .6); }
+
+  /* Sidebar: stays in view while the article scrolls on wide screens. */
+  .bp-side { display: grid; gap: 1.25rem; }
+  @media (min-width: 64rem) { .bp-side { position: sticky; top: 6.5rem; } }
+  .bp-card { padding: 1.3rem; border: 1px solid #eee3e3; border-radius: 1rem; background: #fff; }
+  .bp-card-title { padding-bottom: .75rem; border-bottom: 2px solid #f6e3e3; font-size: 1.1rem; font-weight: 800; color: var(--color-navy); position: relative; }
+  .bp-card-title::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 2.5rem; height: 2px; background: var(--color-brand-600); }
+
+  .bp-posts { display: grid; gap: 1rem; margin-top: 1rem; }
+  .bp-post { position: relative; display: flex; gap: .85rem; align-items: center; }
+  .bp-thumb { flex: none; width: 5.5rem; height: 4.2rem; border-radius: .6rem; object-fit: cover; background: #f1f1f1; }
+  .bp-post-date { font-size: .75rem; font-weight: 600; color: var(--color-ink-500); }
+  .bp-post-link { display: block; margin-top: .2rem; font-size: .95rem; font-weight: 700; line-height: 1.35; color: var(--color-navy); }
+  .bp-post-link::after { content: ""; position: absolute; inset: 0; }
+  .bp-post:hover .bp-post-link { color: var(--color-brand-600); }
+  .bp-all { display: inline-flex; align-items: center; gap: .4rem; margin-top: 1.1rem; font-size: .88rem; font-weight: 700; color: var(--color-brand-600); }
+
+  .bp-quote { padding: 1.5rem 1.3rem; border-radius: 1rem; background: radial-gradient(circle at 100% 0, #3a0a10 0, transparent 60%), #171717; color: #d9d9d9; }
+  .bp-quote-title { font-size: 1.3rem; font-weight: 800; color: #fff; }
+  .bp-quote p { margin-top: .5rem; font-size: .92rem; line-height: 1.65; }
+  .bp-quote-btn { display: flex; justify-content: center; width: 100%; margin-top: 1.1rem; }
+  .bp-quote-line { display: flex; align-items: center; gap: .55rem; margin-top: .85rem; font-size: .92rem; font-weight: 700; color: #fff; }
+  .bp-quote-line svg { color: #ff6b78; }
+  .bp-quote-line:hover { color: #ff6b78; }
+
+</style>
