@@ -91,22 +91,6 @@ const truck = `
                 </p>
                 <Heading class="hero-title">{s.before}{s.em && <em>{s.em}</em>}{s.after}</Heading>
                 {s.html ? <div class="hero-lead" set:html={s.text} /> : <p class="hero-lead">{s.text}</p>}
-                {s.points.length > 0 && (
-                <ul class="hero-points">
-                  {s.points.map((p) => (
-                    <li>
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                )}
-                {s.link && (
-                  <a class="hero-more" href={s.link.href}>
-                    {s.link.label}
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-                  </a>
-                )}
               </div>
             );
           })}
@@ -275,8 +259,8 @@ const truck = `
   .hero-crumbs a:hover { color: var(--color-brand-600); }
   .hero-crumbs svg { color: var(--color-brand-600); }
   .hero-crumbs [aria-current] { font-weight: 700; color: var(--color-brand-600); }
-  .hero { position: relative; isolation: isolate; overflow: hidden; color: #171717;
-    background: linear-gradient(180deg, #fffdfc 0%, #fff6f5 55%, #ffeceb 100%); }
+  .hero { position: relative; isolation: isolate; overflow: hidden; color: #fff;
+    background: linear-gradient(180deg, #121212 0%, #0d0d0d 60%, #0a0a0a 100%); }
   .hero-bg > * { position: absolute; pointer-events: none; }
 
   /* The photo fills the hero; the veil over it is nearly white behind the text and lets more of the photo
@@ -320,9 +304,9 @@ const truck = `
   @keyframes hero-in { from { opacity: 0; transform: translateX(var(--in)); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
   @keyframes hero-out { to { opacity: 0; transform: translateX(var(--out)); filter: blur(4px); } }
   @keyframes hero-mark { to { transform: scaleX(1); } }
-  .hero-more { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; font-size: .9rem; font-weight: 700; color: #c40013;
-    text-decoration: underline; text-decoration-color: rgb(196 0 19 / .35); text-underline-offset: 4px; text-shadow: 0 0 8px rgb(255 255 255 / .95); }
-  .hero-more:hover { color: #e00016; text-decoration-color: currentColor; }
+  .hero-more { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; font-size: .9rem; font-weight: 700; color: #ff4d5e;
+    text-decoration: underline; text-decoration-color: rgb(255 77 94 / .45); text-underline-offset: 4px; }
+  .hero-more:hover { color: #ff7a87; text-decoration-color: currentColor; }
   .hero-more svg { transition: transform .2s ease; }
   .hero-more:hover svg { transform: translateX(3px); }
   .hero-nav { display: flex; align-items: center; gap: .6rem; margin-top: 1.1rem; }
@@ -339,10 +323,10 @@ const truck = `
   }
   .hero-dots { display: flex; align-items: center; gap: 0; }
   /* The visible dot is small; the padding around it makes a 24px tap area. */
-  .hero-dot { position: relative; overflow: hidden; box-sizing: content-box; width: .6rem; height: .6rem; padding: .45rem; border-radius: 9999px; background: rgb(23 23 23 / .25); background-clip: content-box; transition: width .3s ease, background-color .3s ease; }
-  .hero-dot:hover { background-color: rgb(23 23 23 / .45); }
+  .hero-dot { position: relative; overflow: hidden; box-sizing: content-box; width: .6rem; height: .6rem; padding: .45rem; border-radius: 9999px; background: rgb(255 255 255 / .35); background-clip: content-box; transition: width .3s ease, background-color .3s ease; }
+  .hero-dot:hover { background-color: rgb(255 255 255 / .6); }
   /* The active dot stretches into a bar that fills up until the next slide. */
-  .hero-dot.is-active { width: 2.4rem; background-color: rgb(224 0 22 / .25); }
+  .hero-dot.is-active { width: 2.4rem; background-color: rgb(255 255 255 / .2); }
   .hero-dot.is-active::after { content: ""; position: absolute; inset: .45rem; border-radius: 9999px; background: #e00016; transform-origin: left; animation: hero-progress 6s linear forwards; }
   .hero-slider.is-paused .hero-dot.is-active::after { animation-play-state: paused; }
   @keyframes hero-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
@@ -351,14 +335,14 @@ const truck = `
     .hero-dot.is-active::after { animation: none; }
   }
   .hero-veil { inset: 0; background:
-    linear-gradient(180deg, transparent 80%, rgb(255 236 235 / .55) 100%),
-    linear-gradient(90deg, rgb(255 253 252 / .88) 0%, rgb(255 253 252 / .78) 40%, rgb(255 250 249 / .45) 60%, rgb(255 250 249 / .12) 85%, transparent 100%); }
+    linear-gradient(180deg, transparent 75%, rgb(10 10 10 / .7) 100%),
+    linear-gradient(90deg, rgb(8 8 8 / .88) 0%, rgb(8 8 8 / .8) 40%, rgb(8 8 8 / .6) 62%, rgb(8 8 8 / .45) 100%); }
   /* Phones and tablets: the hero is tall because the form sits inside it, so the photo covers only the top part
      (heading, points, buttons) at a sensible zoom and fades out above the form. */
   @media (max-width: 63.99rem) {
     .hero-photo { height: 36rem; bottom: auto; object-position: 45% center;
       -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
-    .hero-veil { background: linear-gradient(180deg, rgb(255 252 251 / .8) 0%, rgb(255 252 251 / .72) 45%, rgb(255 246 245 / .82) 34rem, transparent 36rem); }
+    .hero-veil { background: linear-gradient(180deg, rgb(8 8 8 / .78) 0%, rgb(8 8 8 / .72) 45%, rgb(10 10 10 / .9) 34rem, transparent 36rem); }
   }
   /* A soft red glow on the right, behind the form. */
   .hero-sun { width: 44rem; height: 44rem; right: -10rem; top: -8rem; border-radius: 9999px;
@@ -382,15 +366,15 @@ const truck = `
   @keyframes live { from { transform: scale(1); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
 
   /* Text side. */
-  .hero-chip { display: inline-flex; align-items: center; gap: .6rem; max-width: 100%; padding: .45rem .95rem .45rem .7rem; border-radius: 9999px; font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #c40013;
-    background: rgb(255 255 255 / .8); border: 1px solid rgb(224 0 22 / .25); backdrop-filter: blur(10px); box-shadow: 0 8px 24px -14px rgb(224 0 22 / .6); }
+  .hero-chip { display: inline-flex; align-items: center; gap: .6rem; max-width: 100%; padding: .45rem .95rem .45rem .7rem; border-radius: 9999px; font-size: .74rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #ff4d5e;
+    background: rgb(0 0 0 / .45); border: 1px solid rgb(255 51 71 / .45); backdrop-filter: blur(10px); box-shadow: 0 8px 24px -14px rgb(224 0 22 / .6); }
   .hero-chip-dot { width: .5rem; height: .5rem; flex: none; border-radius: 9999px; background: #ff3347; box-shadow: 0 0 0 4px rgb(255 51 71 / .25); }
-  .hero-title { margin-top: .8rem; font-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -.04em; color: #0a0a0a; text-shadow: 0 1px 18px rgb(255 255 255 / .9); }
-  .hero-title em { font-style: normal; background: linear-gradient(100deg, #e00016 0%, #ff4458 45%, #c40013 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
-  .hero-lead { margin-top: .75rem; max-width: 36rem; font-size: 1rem; line-height: 1.65; font-weight: 600; color: #0a0a0a; text-shadow: 0 0 12px rgb(255 255 255 / 1), 0 0 4px rgb(255 255 255 / 1), 0 0 1px rgb(255 255 255 / 1); }
+  .hero-title { margin-top: .8rem; font-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.4rem); line-height: 1.02; font-weight: 800; letter-spacing: -.04em; color: #fff; text-shadow: 0 2px 18px rgb(0 0 0 / .55); }
+  .hero-title em { font-style: normal; background: linear-gradient(100deg, #ff2a40 0%, #ff5a6b 45%, #ff1f35 100%); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+  .hero-lead { margin-top: .75rem; max-width: 36rem; font-size: 1rem; line-height: 1.65; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgb(0 0 0 / .7); }
   .hero-points { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
-  .hero-points li { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .9rem .5rem .55rem; border-radius: 9999px; font-size: .88rem; font-weight: 600; color: #111;
-    background: rgb(255 255 255 / .85); border: 1px solid rgb(0 0 0 / .08); backdrop-filter: blur(12px); box-shadow: 0 6px 18px -12px rgb(0 0 0 / .3); }
+  .hero-points li { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .9rem .5rem .55rem; border-radius: 9999px; font-size: .88rem; font-weight: 700; color: #fff;
+    background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(12px); box-shadow: 0 6px 18px -12px rgb(0 0 0 / .3); }
   .hero-points svg { flex: none; padding: 3px; width: 1.4rem; height: 1.4rem; border-radius: 9999px; color: #fff; background: linear-gradient(135deg, #ff3347, #b30012); box-shadow: 0 4px 12px -2px rgb(224 0 22 / .7); }
   .hero-btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: .55rem; min-height: 3rem; padding: 0 1.4rem; border-radius: .75rem; font-size: .95rem; font-weight: 800; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
   .hero-btn:hover { transform: translateY(-2px); }
@@ -410,6 +394,8 @@ const truck = `
   .hero-btn-glass { color: #171717; background: #fff; border: 1px solid rgb(0 0 0 / .12); box-shadow: 0 12px 28px -16px rgb(0 0 0 / .35); }
   .hero-btn-glass:hover { border-color: #16a34a; color: #15803d; }
 
+  .hero-truck .road-line { stroke: #fff; }
+  .hero-truck .speed path[stroke="#171717"] { stroke: #fff; }
   .hero-truck { display: none; position: relative; width: 100%; max-width: 23rem; height: auto; margin-top: -1rem; margin-bottom: -2.5rem; filter: drop-shadow(0 20px 24px rgb(90 10 20 / .18)); }
   @media (min-width: 40rem) { .hero-truck { display: block; } }
   @media (min-width: 64rem) { .hero-truck { top: -5.5rem; margin-left: auto; margin-right: 0; margin-bottom: -5rem; }
