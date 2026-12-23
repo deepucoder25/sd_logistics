@@ -45,6 +45,17 @@ class Site extends Controller
         }
     }
 
+    /**
+     * Whether the setup page (/api/v1/install) has created the tables. Before that, these pages show
+     * their empty state instead of failing.
+     */
+    private static function installed(): bool
+    {
+        static $installed = null;
+
+        return $installed ??= Db::instance()->raw->tableExists('settings', false);
+    }
+
     private function html(Template $template, int $status = 200): mixed
     {
         return $this->response->setStatusCode($status)->setContentType('text/html')
@@ -53,7 +64,7 @@ class Site extends Controller
 
     private function notFound(string $path): mixed
     {
-        $redirect = Db::instance()->get('SELECT to_path, status_code FROM redirects WHERE from_path = ?', "/{$path}/");
+        $redirect = self::installed() ? Db::instance()->get('SELECT to_path, status_code FROM redirects WHERE from_path = ?', "/{$path}/") : null;
         if ($redirect) {
             return $this->response->setStatusCode((int) $redirect['status_code'])->setHeader('Location', (defined('SITE_BASE') ? SITE_BASE : '') . $redirect['to_path']);
         }
@@ -80,6 +91,10 @@ class Site extends Controller
 
     private function posts(int $limit, int $offset = 0, int $except = 0): array
     {
+        if (! self::installed()) {
+            return [];
+        }
+
         return Db::instance()->all(Blog::SELECT . " WHERE b.status = 'published' AND b.id <> ?
             ORDER BY b.published_at DESC, b.id DESC LIMIT ? OFFSET ?", $except, $limit, $offset);
     }
@@ -89,7 +104,7 @@ class Site extends Controller
         $template = Template::load('blog-list') ?? throw new \RuntimeException('Missing template');
         $current = max(1, (int) $this->request->getGet('page'));
         $perPage = 12;
-        $total = (int) Db::instance()->get("SELECT COUNT(*) AS n FROM blogs WHERE status = 'published'")['n'];
+        $total = self::installed() ? (int) Db::instance()->get("SELECT COUNT(*) AS n FROM blogs WHERE status = 'published'")['n'] : 0;
         $pages = (int) ceil($total / $perPage);
 
         $template->repeat('post', array_map(self::card(...), $this->posts($perPage, ($current - 1) * $perPage)));
@@ -110,7 +125,7 @@ class Site extends Controller
 
     private function blogPost(string $slug): mixed
     {
-        $post = Db::instance()->get(Blog::SELECT . " WHERE b.slug = ? AND b.status = 'published'", $slug);
+        $post = self::installed() ? Db::instance()->get(Blog::SELECT . " WHERE b.slug = ? AND b.status = 'published'", $slug) : null;
         if (! $post) {
             return null;
         }
@@ -147,7 +162,7 @@ class Site extends Controller
     private function reviews(): mixed
     {
         $template = Template::load('reviews') ?? throw new \RuntimeException('Missing template');
-        $reviews = Db::instance()->all(Reviews::PUBLIC_LIST);
+        $reviews = self::installed() ? Db::instance()->all(Reviews::PUBLIC_LIST) : [];
 
         $template->repeat('review', array_map(static fn ($r) => [
             'values' => [
@@ -178,6 +193,9 @@ class Site extends Controller
     /** Every page in the sitemap: [path, last change]. */
     public static function sitemapUrls(): array
     {
+        if (! self::installed()) {
+            return self::built()['urls'] ?? [];
+        }
         $posts = Db::instance()->all("SELECT slug, updated_at FROM blogs WHERE status = 'published' ORDER BY published_at DESC LIMIT 1000");
         $urls = self::built()['urls'] ?? [];
         if ($posts) {
