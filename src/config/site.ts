@@ -30,6 +30,10 @@ export interface SiteConfig {
   addressText: string;
   established?: number;
   happyClients?: string;
+  /** GST registration number. */
+  gstin?: string;
+  /** Udyam (MSME) registration number. */
+  udyam?: string;
   /** For search engines (LocalBusiness priceRange). '' leaves it out. */
   priceRange: string;
   googleRating?: number;
@@ -68,6 +72,8 @@ export const site: SiteConfig = {
   established: Number(comp.startYear) || undefined,
   priceRange: comp.priceRange,
   happyClients: comp.happyClients,
+  gstin: (comp as { gstin?: string }).gstin || undefined,
+  udyam: (comp as { udyam?: string }).udyam || undefined,
   googleRating: Number(comp.googleRating) || undefined,
   googleReviewCount: comp.googleReviewCount,
   homeCity: comp.city,

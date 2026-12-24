@@ -1,6 +1,6 @@
 // Optimises the images in ../assets/img into public/img and records what exists.
 // Components only render an image that appears in the manifest, so missing files are never referenced.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join, parse } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -94,6 +94,22 @@ for (const f of existsSync(videos) ? readdirSync(videos).filter((n) => /\.mp4$/i
   mkdirSync(videoOut, { recursive: true });
   copyFileSync(join(videos, f), join(videoOut, `${slug(f)}.mp4`));
   manifest.videos.push({ caption: caption(f), src: `/videos/${slug(f)}.mp4` });
+}
+
+// Certificates (.pdf) go in assets/certificates/ and are listed on /certificates/. The file name becomes the title.
+// An image with the same name (gst-registration-certificate.jpg) is shown as the preview of that PDF.
+const certs = join(source, '..', 'certificates');
+const certOut = join(root, 'public', 'certificates');
+rmSync(certOut, { recursive: true, force: true });
+manifest.certificates = [];
+for (const f of existsSync(certs) ? readdirSync(certs).filter((n) => /\.pdf$/i.test(n)).sort() : []) {
+  mkdirSync(certOut, { recursive: true });
+  copyFileSync(join(certs, f), join(certOut, `${slug(f)}.pdf`));
+  const pic = list(certs).find((n) => slug(n) === slug(f));
+  manifest.certificates.push({
+    slug: slug(f), caption: caption(f), src: `/certificates/${slug(f)}.pdf`, size: statSync(join(certs, f)).size,
+    preview: pic ? await image(join(certs, pic), 'certificates', slug(f), [480, 800], 70) : null,
+  });
 }
 mkdirSync(join(root, 'src', 'generated'), { recursive: true });
 writeFileSync(join(root, 'src', 'generated', 'assets.json'), JSON.stringify(manifest, null, 2));

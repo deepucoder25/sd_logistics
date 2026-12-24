@@ -34,8 +34,11 @@ class Site extends BaseConfig
         'state'       => 'Haryana',
         'postalCode'  => '122017',
         'country'     => 'IN',
-        // GST registration number, shown in the footer. Empty hides it.
+        // Registration numbers, shown in the top bar, the footer and on /certificates/. Empty hides each one.
+        // GST: from the GST registration certificate (Form GST REG-06).
         'gstin'       => '06BSMPA4006K1ZY',
+        // MSME: the Udyam registration number from the Udyam (MSME) certificate.
+        'udyam'       => 'UDYAM-HR-05-0221200',
         'startYear'   => '2020',
         // Used by search engines. Leave empty if you do not publish prices.
         'priceRange'  => '',

@@ -1,6 +1,5 @@
 ---
 import { site, whatsappLabel, whatsappLink } from '../../config/site';
-import comp from '../../generated/site.json';
 import { assets } from '../../lib/assets';
 import { socialIcon } from '../../lib/social';
 import { getServices, getCities } from '../../lib/api';
@@ -8,7 +7,6 @@ import Cta from '../Contacts/Cta.astro';
 const [services, cities] = await Promise.all([getServices(), getCities().catch(() => [])]);
 const logo = assets.logo?.[0];
 const year = new Date().getFullYear();
-const gstin = (comp as { gstin?: string }).gstin;
 
 // Legal pages sit on the bottom line, so they are left out of the Company list.
 const LEGAL = ['/privacy-policy/', '/terms-and-conditions/'];
@@ -42,6 +40,13 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
             <li><a href={mapLink} target="_blank" rel="noopener" title="Find us on Google Maps" aria-label="Find us on Google Maps" set:html={socialIcon({ name: 'Google Maps', url: 'https://maps.google.com' })} /></li>
           </ul>
         </div>
+        {/* Registration numbers from app/Config/Site.php (gstin, udyam). */}
+        {(site.gstin || site.udyam) && (
+          <a href="/certificates/" class="ft-reg" title="See our GST and MSME certificates">
+            {site.gstin && <span class="ft-reg-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" /><path d="m9 12 2 2 4-4" /></svg><span><small>GSTIN</small>{site.gstin}</span></span>}
+            {site.udyam && <span class="ft-reg-row"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" /><path d="m9 12 2 2 4-4" /></svg><span><small>MSME (Udyam)</small>{site.udyam}</span></span>}
+          </a>
+        )}
       </div>
 
       {services.length > 0 && (
@@ -88,7 +93,7 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
 
     <div class="ft-bottom">
       <div class="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-[.8rem] text-[#9a9a9a]">
-        <p>&copy; {year} {site.name}{gstin && <span class="ml-2 border-l border-white/15 pl-2">GSTIN {gstin}</span>}</p>
+        <p>&copy; {year} {site.name}</p>
         <ul class="flex flex-wrap gap-x-5">
           {legal.map((n) => <li><a class="hover:text-white" href={n.href}>{n.label}</a></li>)}
           <li><a class="hover:text-white" href="#top" data-top>Back to top ↑</a></li>
@@ -134,6 +139,12 @@ const arrow = '<path d="m9 6 6 6-6 6" />';
   .social[hidden] { display: none; }
   .social a { display: grid; width: 2.4rem; height: 2.4rem; place-items: center; border-radius: .6rem; background: rgb(255 255 255 / .08); color: #fff; transition: background-color .2s ease, transform .2s ease; }
   .social a:hover { background: var(--color-brand-600); transform: translateY(-2px); }
+  .ft-reg { display: grid; gap: .55rem; margin-top: 1.25rem; padding: .85rem 1rem; max-width: 20rem; border: 1px solid rgb(255 255 255 / .1); border-radius: .75rem; background: rgb(255 255 255 / .04); transition: border-color .2s ease; }
+  .ft-reg:hover { border-color: rgb(224 0 22 / .6); }
+  .ft-reg-row { display: flex; align-items: center; gap: .65rem; }
+  .ft-reg-row > svg { flex: none; color: var(--color-brand-500); }
+  .ft-reg-row > span { display: grid; font-size: .9rem; font-weight: 600; letter-spacing: .02em; color: #fff; }
+  .ft-reg-row small { font-size: .68rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9a9a9a; }
 </style>
 
 <script>

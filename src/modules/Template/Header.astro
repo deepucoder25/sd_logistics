@@ -28,6 +28,7 @@ const menu: Item[] = [
     { label: 'Video gallery', href: '/video-gallery/' },
   ]),
   L('Locations', '/locations/', states.map((s) => ({ label: s.name, href: `/location/${s.slug}/` }))),
+  L('Certificates', '/certificates/'),
   L('Contact', '/contact-us/'),
 ];
 const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -52,9 +53,19 @@ const phonePath = 'M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0
         <li><a href="/faqs/">FAQs</a></li>
         <li><a href="/contact-us/" data-quote>Send an enquiry</a></li>
       </ul>
-      <p class="hd-note">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2z" /><path d="M13 9h4l4 4v3h-8" /><circle cx="6" cy="17.5" r="2" /><circle cx="17" cy="17.5" r="2" /></svg>
-        Written quote before every move</p>
+      {/* Registration numbers from app/Config/Site.php (gstin, udyam), linked to the certificates page. */}
+      {(site.gstin || site.udyam) ? (
+        <a class="hd-note" href="/certificates/" title="See our GST and MSME certificates">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z" /><path d="m9 12 2 2 4-4" /></svg>
+          {site.gstin && <span>{`GSTIN ${site.gstin}`}</span>}
+          {site.gstin && site.udyam && <span class="opacity-60" aria-hidden="true">|</span>}
+          {site.udyam && <span>{`MSME ${site.udyam}`}</span>}
+        </a>
+      ) : (
+        <p class="hd-note">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2z" /><path d="M13 9h4l4 4v3h-8" /><circle cx="6" cy="17.5" r="2" /><circle cx="17" cy="17.5" r="2" /></svg>
+          Written quote before every move</p>
+      )}
     </div>
   </div>
   <div class="hd-top-2">

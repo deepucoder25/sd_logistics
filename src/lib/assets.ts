@@ -9,4 +9,6 @@ export const assets = data as {
   videos: { caption: string; src: string }[];
   /** Small square faces of the crew, for avatar stacks. */
   crew?: string[];
+  /** PDFs from assets/certificates/, listed on /certificates/. */
+  certificates?: { slug: string; caption: string; src: string; size: number; preview: Variant[] | null }[];
 };

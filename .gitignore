@@ -20,4 +20,6 @@ deploy/setup-key.txt
 # Made by the build
 public/img/
 public/videos/
+public/certificates/
+assets/certificates/originals/
 src/generated/

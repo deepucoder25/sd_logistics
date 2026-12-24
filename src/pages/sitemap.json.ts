@@ -10,6 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
   const urls: [string, string?][] = [
     ['/'], ['/about-us/'], ['/contact-us/'],
     ...(assets.hero || assets.gallery.length ? [['/gallery/'] as [string]] : []),
+    ...(assets.certificates?.length ? [['/certificates/'] as [string]] : []),
     ...(assets.videos.length || config.youtubeVideos.length ? [['/video-gallery/'] as [string]] : []),
     ...config.contentPages.map((p): [string] => [`/${p}/`]),
     ...(services.length ? [['/services/'] as [string]] : []),

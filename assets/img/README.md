@@ -12,4 +12,6 @@ Add files here, then run `npm run build`. A missing image is simply not shown.
 
 Videos (`.mp4`) go in `assets/video/` and appear on the video gallery page.
 
+Certificates (`.pdf`) go in `assets/certificates/` and appear on `/certificates/` (About Us menu). The file name becomes the title, e.g. `gst-registration-certificate.pdf`.
+
 Use lowercase, hyphenated names. Images are resized and converted to WebP by the build, kept under 100 KB on desktop and 50 KB on phones.
