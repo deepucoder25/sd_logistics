@@ -184,9 +184,11 @@ const truck = `
   // Hero slider: changes the left-hand text and the background photo every few seconds. Pauses while the pointer
   // is over the text, while anything in the hero (the form included) has focus, and while the tab is hidden.
   // No autoplay for people who ask for reduced motion; the arrows and dots still work.
-  const root = document.querySelector<HTMLElement>('[data-hero-slider]');
-  const slides = root ? [...root.querySelectorAll<HTMLElement>('[data-slide]')] : [];
-  if (root && slides.length > 1) {
+  // The page router swaps pages without reloading, so this runs on every page load, not only the first one.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-hero-slider]');
+    const slides = root ? [...root.querySelectorAll<HTMLElement>('[data-slide]')] : [];
+    if (!root || slides.length < 2) return;
     const hero = root.closest('section')!;
     const photos = [...hero.querySelectorAll<HTMLElement>('[data-slide-bg]')];
     const dots = [...root.querySelectorAll<HTMLElement>('[data-dot]')];
@@ -246,8 +248,14 @@ const truck = `
       if (!hero.contains(e.relatedTarget as Node)) { focused = false; schedule(); }
     });
     document.addEventListener('visibilitychange', schedule);
+    // Stop the timers and the listener when the visitor goes to another page.
+    document.addEventListener('astro:before-swap', () => {
+      clearTimeout(timer);
+      clearTimeout(leaving);
+      document.removeEventListener('visibilitychange', schedule);
+    }, { once: true });
     schedule();
-  }
+  });
 </script>
 
 <style is:global>

@@ -240,35 +240,38 @@ const points = [
 </style>
 
 <script>
-  // Reveal the about photos once, when they scroll into view.
-  const media = document.querySelectorAll<HTMLElement>('[data-about]');
-  if (!('IntersectionObserver' in window)) media.forEach((m) => m.classList.add('is-in'));
-  else {
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-    }), { threshold: .25 });
-    media.forEach((m) => io.observe(m));
-  }
+  // The page router swaps pages without reloading, so this runs on every page load, not only the first one.
+  document.addEventListener('astro:page-load', () => {
+    // Reveal the about photos once, when they scroll into view.
+    const media = document.querySelectorAll<HTMLElement>('[data-about]');
+    if (!('IntersectionObserver' in window)) media.forEach((m) => m.classList.add('is-in'));
+    else {
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      }), { threshold: .25 });
+      media.forEach((m) => io.observe(m));
+    }
 
-  // Open and close the answers with a slow height change instead of a jump.
-  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    document.querySelectorAll<HTMLDetailsElement>('[data-faq] .faq-item').forEach((item) => {
-      const summary = item.querySelector('summary')!;
-      const answer = item.querySelector<HTMLElement>('.faq-a')!;
-      let anim: Animation | null = null;
-      let shown = item.open;
-      summary.addEventListener('click', (e) => {
-        e.preventDefault();
-        anim?.cancel();
-        const opening = !shown;
-        shown = opening;
-        const start = opening ? 0 : answer.offsetHeight;
-        if (opening) item.open = true;
-        const end = opening ? answer.scrollHeight : 0;
-        anim = answer.animate([{ height: `${start}px`, opacity: opening ? 0 : 1 }, { height: `${end}px`, opacity: opening ? 1 : 0 }],
-          { duration: 450, easing: 'cubic-bezier(.25, .8, .25, 1)' });
-        anim.onfinish = () => { if (!opening) item.open = false; anim = null; };
+    // Open and close the answers with a slow height change instead of a jump.
+    if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.querySelectorAll<HTMLDetailsElement>('[data-faq] .faq-item').forEach((item) => {
+        const summary = item.querySelector('summary')!;
+        const answer = item.querySelector<HTMLElement>('.faq-a')!;
+        let anim: Animation | null = null;
+        let shown = item.open;
+        summary.addEventListener('click', (e) => {
+          e.preventDefault();
+          anim?.cancel();
+          const opening = !shown;
+          shown = opening;
+          const start = opening ? 0 : answer.offsetHeight;
+          if (opening) item.open = true;
+          const end = opening ? answer.scrollHeight : 0;
+          anim = answer.animate([{ height: `${start}px`, opacity: opening ? 0 : 1 }, { height: `${end}px`, opacity: opening ? 1 : 0 }],
+            { duration: 450, easing: 'cubic-bezier(.25, .8, .25, 1)' });
+          anim.onfinish = () => { if (!opening) item.open = false; anim = null; };
+        });
       });
-    });
-  }
+    }
+  });
 </script>
