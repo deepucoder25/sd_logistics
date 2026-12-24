@@ -1,6 +1,6 @@
 title: Home Shifting
 metaTitle: Home Shifting Services | Packers and Movers | SD Logistics
-metaDescription: Household shifting within a city or to another city: packing, loading, transport, unloading and unpacking by one team, with a written quote. Call {{phone}}.
+metaDescription: Household shifting within a city or to another city: packing, loading, transport and unpacking by one team, with a written quote. Call {{phone}}.
 summary: Packing, loading, transport and unpacking for flats, independent houses and PG rooms.
 order: 1
 ---

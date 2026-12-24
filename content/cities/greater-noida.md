@@ -3,7 +3,7 @@ state: Uttar Pradesh
 order: 4
 title: Packers and Movers in Greater Noida
 metaTitle: Packers and Movers in Greater Noida | SD Logistics
-metaDescription: Shifting into new societies in Greater Noida and Greater Noida West, office moves and intercity moves. Written quotes from {{company}}. Call {{phone}}.
+metaDescription: Moves into new societies in Greater Noida and Greater Noida West, office shifting and intercity moves, with a written quote. Call {{phone}}.
 ---
 We shift homes and offices in Greater Noida and Greater Noida West, and between Greater Noida and the rest of the NCR. Our office is in Gurugram, and the team comes to you for the survey and on moving day.
 

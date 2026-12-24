@@ -16,6 +16,8 @@ interface Props {
   crumbs?: Crumb[];
   schema?: object[];
   noindex?: boolean;
+  /** Point search engines at another page that covers the same thing (path such as /city/delhi/). */
+  canonicalPath?: string;
   image?: string;
   type?: 'website' | 'article';
 }

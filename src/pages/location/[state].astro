@@ -14,15 +14,19 @@ const { state } = Astro.props as { state: Awaited<ReturnType<typeof getStates>>[
 const names = state.cities.map((c) => c.name);
 const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
 const office = state.cities.find((c) => c.hasOffice);
+// A state whose only city has the same name (Delhi) would compete with that city page for the same search,
+// so this page points search engines to the city page and stays out of the sitemap.
+const sameAsCity = state.cities.length === 1 && state.cities[0]!.slug === state.slug ? state.cities[0] : undefined;
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Locations', href: '/locations/' }, { name: state.name, href: `/location/${state.slug}/` }];
 const schema = [
   businessLd(Astro.site),
   { '@type': 'ItemList', itemListElement: state.cities.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: `Packers and Movers in ${c.name}`, url: absolute(`/city/${c.slug}/`, Astro.site) })) },
 ];
 ---
-<Layout title={`Packers and Movers in ${state.name} | ${site.name.replace(/ Packers and Movers$/, '')}`} crumbs={crumbs} schema={schema}
-  description={`House shifting, office moves and vehicle transport in ${list}. Choose your city for local details from ${site.name}.`}>
-  <PageHero title={`Packers and Movers in ${state.name}`} crumbs={crumbs} />
+<Layout title={sameAsCity ? `Areas We Serve in ${state.name} | ${site.name}` : `Packers and Movers in ${state.name} | ${site.name.replace(/ Packers and Movers$/, '')}`}
+  crumbs={crumbs} schema={schema} canonicalPath={sameAsCity && `/city/${sameAsCity.slug}/`}
+  description={`House shifting, office moves and vehicle transport in ${list}. Choose your city for local details and prices.`}>
+  <PageHero title={sameAsCity ? `Areas We Serve in ${state.name}` : `Packers and Movers in ${state.name}`} crumbs={crumbs} />
   <div class="wrap page-grid">
     <div class="page-main">
       <div class="page-intro mb-8">

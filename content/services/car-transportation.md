@@ -1,6 +1,6 @@
 title: Car Transportation
 metaTitle: Car and Bike Transport Services | SD Logistics
-metaDescription: Car and bike transport between cities on carrier trucks or in closed containers, with door pickup, a condition report and delivery. Call {{phone}} for a quote.
+metaDescription: Car and bike transport between cities on carrier trucks or in closed containers, with door pickup, a condition report and delivery. Call {{phone}}.
 summary: Cars and bikes moved between cities on carrier trucks, with pickup and delivery at your door.
 order: 3
 ---

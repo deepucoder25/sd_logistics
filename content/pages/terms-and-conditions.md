@@ -1,6 +1,6 @@
 title: Terms and Conditions
 metaTitle: Terms and Conditions | {{company}}
-metaDescription: Rules for using the {{company}} website: enquiry forms, reviews and what the website does not promise.
+metaDescription: Rules for using the {{company}} website: enquiry forms, reviews, links, and why prices are confirmed only in a written quote.
 ---
 These terms apply to the use of this website. Have them checked by someone who knows the law that applies to your business.
 

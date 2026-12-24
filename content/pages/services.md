@@ -1,6 +1,6 @@
 title: Our Services
-metaTitle: Packers and Movers Services in {{city}} | SD Logistics
-metaDescription: Home and office shifting, car transport, cargo, truck booking and storage from {{company}}, {{city}}. See what each service covers.
+metaTitle: Packers and Movers Services | SD Logistics
+metaDescription: Home and office shifting, car and bike transport, cargo, truck booking and storage from {{company}}. See what each service covers.
 ---
 Household moves, office moves, vehicles, business goods and storage. Each service page explains what is included and what the price depends on. If your job does not fit neatly into one of them, call {{phone}} and describe it.
 

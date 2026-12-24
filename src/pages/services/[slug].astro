@@ -15,6 +15,8 @@ export async function getStaticPaths() {
 const { slug } = Astro.params;
 const service = await need<{ name: string; page: PageContent }>(`/services/${slug}`);
 const page = fillPage(service.page);
+// The H1 names the service as people search for it (Home Shifting Services); menus and breadcrumbs keep the short name.
+const h1 = /(services?|movers)$/i.test(service.name) ? service.name : `${service.name} Services`;
 const crumbs = [{ name: 'Home', href: '/' }, { name: 'Services', href: '/services/' }, { name: service.name, href: `/services/${slug}/` }];
 const image = assets.services[slug!];
 // Without a photo, the page shows the service's drawing, or a large outline of its icon.
@@ -27,7 +29,7 @@ const schema = [
 ];
 ---
 <Layout title={page.metaTitle} description={page.metaDescription} crumbs={crumbs} schema={schema} image={image?.[1]?.src}>
-  <PageHero title={service.name} crumbs={crumbs} />
+  <PageHero title={h1} crumbs={crumbs} />
   <div class="wrap page-grid">
     <article class="page-main svc-page">
       <div class="svc-lead">

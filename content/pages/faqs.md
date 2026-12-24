@@ -1,6 +1,6 @@
 title: Frequently Asked Questions
-metaTitle: Packers and Movers FAQs | SD Logistics, {{city}}
-metaDescription: Answers on booking, prices, packing, society permissions, car transport and storage from {{company}}, {{city}}.
+metaTitle: Packers and Movers FAQs | {{company}}
+metaDescription: Answers on booking, prices, packing, society permissions, damage, car transport and storage, from the team at {{company}}.
 ---
 Questions we are asked most often. If yours is not here, call {{phone}}.
 

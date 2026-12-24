@@ -16,7 +16,10 @@ export const GET: APIRoute = async ({ site }) => {
     ...(services.length ? [['/services/'] as [string]] : []),
     ...services.map((s): [string, string] => [`/services/${s.slug}/`, s.updated_at]),
     ...(cities.length ? [['/locations/'] as [string]] : []),
-    ...[...new Set(cities.map((c) => c.stateSlug))].map((s): [string] => [`/location/${s}/`]),
+    // A state whose only city has its name (Delhi) is left out: its page points to the city page.
+    ...[...new Set(cities.map((c) => c.stateSlug))]
+      .filter((s) => { const inState = cities.filter((c) => c.stateSlug === s); return !(inState.length === 1 && inState[0]!.slug === s); })
+      .map((s): [string] => [`/location/${s}/`]),
     ...cities.map((c): [string, string] => [`/city/${c.slug}/`, c.updated_at]),
   ];
   return new Response(JSON.stringify({ site: site!.href.replace(/\/$/, ''), urls }));

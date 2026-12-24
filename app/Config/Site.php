@@ -39,11 +39,12 @@ class Site extends BaseConfig
         'gstin'       => '06BSMPA4006K1ZY',
         // MSME: the Udyam registration number from the Udyam (MSME) certificate.
         'udyam'       => 'UDYAM-HR-05-0221200',
-        'startYear'   => '2020',
+        // Year the business started: 13/08/2026 on the GST and Udyam certificates. Used only in search-engine data.
+        'startYear'   => '2026',
         // Used by search engines. Leave empty if you do not publish prices.
         'priceRange'  => '',
         // Figures shown on the home page. Use only real figures; empty hides them.
-        'happyClients' => '500+',
+        'happyClients' => '',
         'googleRating' => '',
         'googleReviewCount' => '',
         // The main search phrase for the business, used in page titles: 'Interior Designer', 'Dental Clinic' ...

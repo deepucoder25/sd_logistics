@@ -3,7 +3,7 @@ state: Uttar Pradesh
 order: 5
 title: Packers and Movers in Ghaziabad
 metaTitle: Packers and Movers in Ghaziabad | SD Logistics
-metaDescription: House and office shifting in Indirapuram, Vaishali, Raj Nagar Extension and the rest of Ghaziabad. Written quotes from {{company}}. Call {{phone}}.
+metaDescription: House and office shifting in Indirapuram, Vaishali, Raj Nagar Extension and the rest of Ghaziabad, with a written quote. Call {{phone}}.
 ---
 We shift homes and offices in Ghaziabad, and between Ghaziabad and the rest of the NCR. Our office is in Gurugram, and the team comes to you for the survey and on moving day.
 

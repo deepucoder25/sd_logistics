@@ -46,6 +46,7 @@ export function businessLd(base: URL | undefined) {
     ...(assets.hero ? { image: absolute(assets.hero[1]!.src, base) } : {}),
     ...(site.email ? { email: site.email } : {}),
     ...(site.established ? { foundingDate: String(site.established) } : {}),
+    ...(site.gstin ? { taxID: site.gstin } : {}),
     address: {
       '@type': 'PostalAddress',
       streetAddress: site.address.street,

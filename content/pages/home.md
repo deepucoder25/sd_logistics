@@ -1,6 +1,6 @@
 title: Home and Office Packers and Movers
 metaTitle: Home and Office Shifting | {{company}}
-metaDescription: {{company}}: home shifting, office relocation, car transport, cargo and storage. Packing, loading, transport and unpacking by one team. Call {{phone}}.
+metaDescription: Home shifting, office relocation, car transport, cargo and storage by {{company}}. One team packs, moves and unpacks. Call {{phone}}.
 ---
 {{company}} is a moving and transport company based on Gowshala Road, near Krishna Chowk in {{city}}. We shift homes and offices, move cars and bikes between cities, send cargo by road and store goods when the dates do not line up. Call {{phone}} or send the form, and we will look at what you are moving before we give you a price.
 
