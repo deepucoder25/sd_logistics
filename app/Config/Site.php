@@ -21,7 +21,7 @@ class Site extends BaseConfig
         'schemaType'  => 'MovingCompany',
         'phone'       => '+91 95387 06001',
         'phoneIntl'   => '+919538706001',
-        'mail'        => 'info@sdlogistics.com',
+        'mail'        => 'info@sdlogisticsindiapackers.com',
         // A second number, shown beside the first on the contact page and in the footer. Empty hides it.
         'phone2'      => '',
         // Number with country code, digits only. Empty hides the WhatsApp button.
