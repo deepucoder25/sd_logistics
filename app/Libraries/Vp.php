@@ -8,11 +8,12 @@ final class Vp
     private static ?array $config = null;
 
     private const ENV = [
-        'DB_DRIVER' => 'dbDriver', 'DB_PORT' => 'dbPort', 'DATABASE_PATH' => 'databasePath', 'DB_HOST' => 'dbHost', 'DB_NAME' => 'dbName',
+        'DB_PORT' => 'dbPort', 'DB_HOST' => 'dbHost', 'DB_NAME' => 'dbName',
         'DB_USER' => 'dbUser', 'DB_PASSWORD' => 'dbPassword', 'UPLOAD_DIR' => 'uploadDir', 'BACKUP_DIR' => 'backupDir',
         'SITE_URL' => 'siteUrl', 'CORS_ORIGINS' => 'corsOrigins', 'SESSION_HOURS' => 'sessionHours',
         'INTERNAL_API_KEY' => 'internalKey', 'RATE_LIMIT_SCALE' => 'rateLimitScale', 'INSTALL_KEY' => 'installKey',
         'APP_PRODUCTION' => 'production', 'RATE_LIMIT_DIR' => 'limitsDir',
+        'SMTP_HOST' => 'smtpHost', 'SMTP_PORT' => 'smtpPort', 'SMTP_USER' => 'smtpUser', 'SMTP_PASSWORD' => 'smtpPassword', 'MAIL_TO' => 'mailTo',
     ];
 
     public static function config(string $key): mixed
@@ -20,18 +21,25 @@ final class Vp
         if (self::$config === null) {
             $release = defined('SITE_RELEASE');
             $config = [
-                'dbDriver' => 'sqlite', 'databasePath' => 'data/site.sqlite', 'dbHost' => 'localhost', 'dbPort' => 3306, 'dbName' => '',
-                'dbUser' => '', 'dbPassword' => '',
+                // On your computer: XAMPP's MySQL. A live site gets its own details from the setup page.
+                'dbHost' => $release ? 'localhost' : '127.0.0.1', 'dbPort' => 3306, 'dbName' => $release ? '' : 'sd_logistics',
+                'dbUser' => $release ? '' : 'root', 'dbPassword' => '',
                 // On a live site uploads sit in the web folder, so the web server can send them itself.
                 'uploadDir' => $release ? FCPATH . 'api/v1/media/file' : 'storage/uploads',
                 'backupDir' => 'backups', 'templatesDir' => 'templates', 'contentDir' => 'content',
                 'siteUrl' => '', 'corsOrigins' => 'http://localhost:4321,http://127.0.0.1:4321', 'sessionHours' => 8,
                 'internalKey' => '', 'rateLimitScale' => 1, 'installKey' => '', 'production' => $release,
                 'limitsDir' => WRITEPATH . 'cache/limits', 'maxImageMb' => 8, 'maxVideoMb' => 50, 'clientIpHeader' => '',
+                // Mail goes only to mailTo. Without a host or mailTo none is sent.
+                'smtpHost' => '', 'smtpPort' => 465, 'smtpUser' => '', 'smtpPassword' => '', 'mailTo' => '',
             ];
             // The build puts the setup key here, so no file has to be edited on the server.
             if (is_file(ROOTPATH . 'install-key.php')) {
                 $config['installKey'] = require ROOTPATH . 'install-key.php';
+            }
+            // The mailbox for enquiries. The build copies this file to the release.
+            if (is_file(ROOTPATH . 'mailsetup.php')) {
+                $config = array_merge($config, require ROOTPATH . 'mailsetup.php');
             }
             $file = ROOTPATH . 'config.local.php';
             if (is_file($file)) {
@@ -56,7 +64,7 @@ final class Vp
         if (@file_put_contents(ROOTPATH . 'config.local.php', $text) === false) {
             throw new ApiError(500, 'Could not save the settings. Make the folder "' . basename(ROOTPATH) . '" writable (755 or 775) and try again.');
         }
-        self::config('dbDriver');
+        self::config('dbName');
         self::$config = array_merge(self::$config, $settings);
     }
 

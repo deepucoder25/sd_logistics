@@ -10,16 +10,22 @@ import sharp from 'sharp';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = mkdtempSync(join(tmpdir(), 'site-test-'));
+// A database made for this run and dropped at the end, never the one named in .env. MySQL must be running.
 const env = {
   ...process.env,
+  DB_HOST: process.env.DB_HOST ?? '127.0.0.1', DB_USER: process.env.DB_USER ?? 'root',
+  DB_NAME: `sd_logistics_test_${process.pid}`,
   RATE_LIMIT_DIR: join(dir, 'limits'),
-  DATABASE_PATH: join(dir, 'db.sqlite'),
   UPLOAD_DIR: join(dir, 'uploads'),
   BACKUP_DIR: join(dir, 'backups'),
+  // Never the real mailbox. Nothing answers here, so these tests also show that enquiries are saved without mail.
+  SMTP_HOST: '127.0.0.1', SMTP_PORT: '1', SMTP_USER: 'test@example.com', SMTP_PASSWORD: 'x', MAIL_TO: 'test@example.com',
   ADMIN_PASSWORD: 'correct-horse-battery-1',
 };
 const php = process.env.PHP_BIN ?? (existsSync('C:/xampp/php/php.exe') ? 'C:/xampp/php/php.exe' : 'php');
 const cli = (...args) => execFileSync(php, ['spark', 'app', ...args], { cwd: root, env, encoding: 'utf8', stdio: 'pipe' });
+
+const dropDatabase = () => execFileSync(php, ['-r', '(new mysqli(getenv("DB_HOST"), getenv("DB_USER"), (string) getenv("DB_PASSWORD"), "", (int) (getenv("DB_PORT") ?: 3306)))->query("DROP DATABASE IF EXISTS `" . getenv("DB_NAME") . "`");'], { env });
 
 const servers = [];
 async function serve(port, extra = {}) {
@@ -72,12 +78,13 @@ before(async () => {
 });
 after(async () => {
   await stop();
+  dropDatabase();
   rmSync(dir, { recursive: true, force: true });
 });
 
-test('health reports WAL mode', async () => {
+test('health reports MySQL', async () => {
   const res = await call('/health');
-  assert.equal(res.body.database.journalMode, env.DB_DRIVER === 'mysql' ? 'mysql' : 'wal');
+  assert.equal(res.body.database, 'mysql');
 });
 
 describe('bookings', () => {
@@ -208,7 +215,7 @@ test('media: verifies content, serves safely and warns before deleting used file
   assert.match(ok.body.filename, /^[0-9a-f-]{36}\.webp$/);
   const file = await fetch(`${base}/media/file/${ok.body.filename.replace('.webp', '-480.webp')}`);
   assert.equal(file.headers.get('content-type'), 'image/webp');
-  assert.equal((await call('/media/file/..%2F..%2Fdb.sqlite')).status, 404);
+  assert.equal((await call('/media/file/..%2F..%2Fsecret.txt')).status, 404);
 
   await call('/admin/blogs', {
     method: 'POST', session: editor,
@@ -273,7 +280,7 @@ test('backup can be restored', async () => {
   const before = (await call('/admin/bookings', { session: ops })).body.total;
   const folder = cli('backup').match(/Backup written to (.+)/)[1].trim();
   await stop();
-  for (const suffix of ['', '-wal', '-shm']) rmSync(env.DATABASE_PATH + suffix, { force: true });
+  dropDatabase();
   cli('restore', folder);
   base = await serve(3912, { RATE_LIMIT_SCALE: '100' });
   const session = await login('ops');

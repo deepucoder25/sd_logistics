@@ -16,9 +16,7 @@ class Pages extends Api
         $db = $this->db();
         $db->get('SELECT 1');
 
-        return ['status' => 'ok', 'database' => [
-            'journalMode' => $db->sqlite() ? $db->get('PRAGMA journal_mode')['journal_mode'] : 'mysql',
-        ]];
+        return ['status' => 'ok', 'database' => 'mysql'];
     }
 
     /** A copy of all data, for the owner to keep. Uploaded files are copied by FTP. */

@@ -3,7 +3,7 @@
 header('Content-Type: text/plain');
 echo 'PHP ', PHP_VERSION, version_compare(PHP_VERSION, '8.2', '>=') ? ' (good)' : ' (TOO OLD: 8.2 or newer is needed)', "\n";
 echo 'Web server: ', $_SERVER['SERVER_SOFTWARE'] ?? 'unknown', "\n";
-foreach (['intl', 'mbstring', 'gd', 'mysqli', 'sqlite3', 'exif'] as $name) {
+foreach (['intl', 'mbstring', 'gd', 'mysqli', 'exif'] as $name) {
     echo $name, ': ', extension_loaded($name) ? 'yes' : 'no', "\n";
 }
 echo 'WebP images: ', function_exists('imagewebp') ? 'yes' : 'no', "\n";

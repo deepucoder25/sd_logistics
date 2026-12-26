@@ -15,10 +15,16 @@ const root = __dirname;
 const release = join(__dirname, 'release');
 const php = process.env.PHP_BIN || (existsSync('C:/xampp/php/php.exe') ? 'C:/xampp/php/php.exe' : 'php');
 
-// The database and uploads on this computer stay in the project, whichever folder serves them.
+const envFile = () => (existsSync(join(root, '.env')) ? readFileSync(join(root, '.env'), 'utf8') : '');
+
+// The MySQL database on this computer, as XAMPP sets it up. A DB_ line in .env replaces a value.
+const database = Object.fromEntries(Object.entries({ DB_HOST: '127.0.0.1', DB_PORT: '3306', DB_NAME: 'sd_logistics', DB_USER: 'root', DB_PASSWORD: '' })
+  .map(([name, value]) => [name, process.env[name] || envFile().match(new RegExp(`^${name}=(.*)$`, 'm'))?.[1].trim() || value]));
+
+// The database and uploads on this computer are the same, whichever folder serves them.
 const localData = {
+  ...database,
   APP_PRODUCTION: '0',
-  DATABASE_PATH: join(root, 'data', 'site.sqlite'),
   UPLOAD_DIR: join(root, 'storage', 'uploads'),
   BACKUP_DIR: join(root, 'backups'),
 };
@@ -30,8 +36,6 @@ function run(command, cwd, env = process.env) {
   const result = spawnSync(command, { cwd, env, stdio: 'inherit', shell: true });
   if (result.status !== 0) throw new Error(`"${command}" failed in ${cwd}`);
 }
-
-const envFile = () => (existsSync(join(root, '.env')) ? readFileSync(join(root, '.env'), 'utf8') : '');
 
 // The live address. A path in it (https://host/folder/) means the site sits in that folder of the server.
 const siteUrl = () => new URL(process.env.SITE_URL || envFile().match(/^SITE_URL=(.+)$/m)?.[1].trim() || 'http://localhost:4321');
@@ -132,6 +136,10 @@ function assemble() {
   const keyFile = join(root, 'deploy', 'setup-key.txt');
   if (!existsSync(keyFile)) writeFileSync(keyFile, randomBytes(12).toString('hex') + '\n');
   writeFileSync(join(app, 'install-key.php'), `<?php return '${readFileSync(keyFile, 'utf8').trim()}';\n`);
+
+  // The mailbox that sends enquiries. The web server never shows this file.
+  if (existsSync(join(root, 'mailsetup.php'))) cpSync(join(root, 'mailsetup.php'), join(app, 'mailsetup.php'));
+  else console.log('No mailsetup.php: enquiries are saved but not emailed.');
 
   const site = siteUrl().href;
   console.log(`\nReady: ${release}\nBuilt for the address ${site}`);

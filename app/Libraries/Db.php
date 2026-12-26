@@ -18,14 +18,8 @@ final class Db
 
     private function __construct()
     {
-        if (Vp::config('dbDriver') === 'sqlite' && ! is_dir(dirname(Vp::path('databasePath')))) {
-            mkdir(dirname(Vp::path('databasePath')), 0750, true);
-        }
         $this->raw = \Config\Database::connect();
         $this->raw->transException(true);
-        if ($this->sqlite()) {
-            $this->raw->query('PRAGMA journal_mode = WAL');
-        }
     }
 
     private ?bool $installed = null;
@@ -36,12 +30,7 @@ final class Db
      */
     public function installed(): bool
     {
-        return $this->installed ??= $this->raw->tableExists('settings', false);
-    }
-
-    public function sqlite(): bool
-    {
-        return Vp::config('dbDriver') === 'sqlite';
+        return $this->installed ??= Vp::config('dbName') !== '' && $this->raw->tableExists('settings', false);
     }
 
     /** @return list<array<string,mixed>> */

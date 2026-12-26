@@ -22,10 +22,10 @@ class Install extends Api
     public function form()
     {
         $this->assertEnabled();
-        $database = is_file(ROOTPATH . 'config.local.php') ? '' : '<h2>Database</h2>
-            <p>Enter the MySQL details from your hosting panel. Leave all empty to use the built-in database.</p>
-            <p><label>Database name<br><input name="dbName"></label></p>
-            <p><label>Database user<br><input name="dbUser"></label></p>
+        $database = Vp::config('dbName') !== '' ? '' : '<h2>Database</h2>
+            <p>Enter the MySQL details from your hosting panel.</p>
+            <p><label>Database name<br><input name="dbName" required></label></p>
+            <p><label>Database user<br><input name="dbUser" required></label></p>
             <p><label>Database password<br><input type="password" name="dbPassword" autocomplete="off"></label></p>
             <p><label>Database server<br><input name="dbHost" value="localhost"></label></p>';
 
@@ -57,7 +57,7 @@ class Install extends Api
             throw new ApiError(403, 'Wrong install key');
         }
 
-        if (is_file(ROOTPATH . 'config.local.php')) {
+        if (Vp::config('dbName') !== '') {
             Schema::migrate();
         } else {
             $this->configure($database);
@@ -82,16 +82,27 @@ class Install extends Api
     /** Saves the database settings and creates the tables. Nothing is kept if the database cannot be used. */
     private function configure(array $database): void
     {
-        $settings = $database['dbName'] === ''
-            // A name nobody can guess, in case the web server would hand out the file.
-            ? ['dbDriver' => 'sqlite', 'databasePath' => 'writable/' . bin2hex(random_bytes(16)) . '.sqlite']
-            : ['dbDriver' => 'mysql'] + $database;
-        Vp::save($settings);
+        if ($database['dbName'] === '' || $database['dbUser'] === '') {
+            throw new ApiError(400, 'Enter the MySQL database name, user and password from your hosting panel');
+        }
+        // A site set up before MySQL was required has a settings file without a database name. It is kept beside the new one.
+        $file = ROOTPATH . 'config.local.php';
+        $old = ROOTPATH . 'config.local.old.php';
+        $settings = is_file($file) ? array_diff_key(require $file, ['dbDriver' => 1, 'databasePath' => 1]) : [];
+        if (is_file($file)) {
+            rename($file, $old);
+        }
 
         try {
+            Vp::save($database + $settings);
             Schema::migrate();
         } catch (\Throwable $e) {
-            unlink(ROOTPATH . 'config.local.php');
+            if (is_file($file)) {
+                unlink($file);
+            }
+            if (is_file($old)) {
+                rename($old, $file);
+            }
             log_message('error', (string) $e);
 
             throw new ApiError(400, 'Could not use that database. Check the name, user, password and server.');

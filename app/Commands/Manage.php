@@ -57,6 +57,7 @@ class Manage extends BaseCommand
 
     private function command(string $command = '', string $a = '', string $b = '', string $c = '', string $d = ''): void
     {
+        Schema::createDatabase();
         $fresh = Schema::migrate();
         $db = Db::instance();
         $password = static function (): string {

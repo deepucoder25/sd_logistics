@@ -4,6 +4,7 @@ namespace Modules\Contacts\Controllers;
 
 use App\Controllers\Api;
 use App\Libraries\ApiError;
+use App\Libraries\Mailer;
 use App\Libraries\Vp;
 
 class Contacts extends Api
@@ -56,7 +57,8 @@ class Contacts extends Api
 
         $db = $this->db();
 
-        return $db->tx(static function () use ($db, $row, $name, $phone, $email, $source): array {
+        $new = null;
+        $result = $db->tx(static function () use ($db, $row, $name, $phone, $email, $source, &$new): array {
             $recent = $db->get(
                 "SELECT reference FROM bookings WHERE phone = ? AND IFNULL(service_type,'') = ? AND IFNULL(preferred_date,'') = ?
                  AND IFNULL(requirements,'') = ? AND created_at > ?",
@@ -67,11 +69,18 @@ class Contacts extends Api
                 return ['reference' => $recent['reference']];
             }
             $reference = 'BK-' . Vp::randomCode(8);
-            $db->insert('bookings', ['reference' => $reference, 'name' => $name, 'phone' => $phone, 'email' => $email ?: null,
-                'source' => $source, 'created_at' => Vp::now(), 'updated_at' => Vp::now()] + $row);
+            $new = ['reference' => $reference, 'name' => $name, 'phone' => $phone, 'email' => $email ?: null,
+                'source' => $source, 'created_at' => Vp::now(), 'updated_at' => Vp::now()] + $row;
+            $db->insert('bookings', $new);
 
             return ['reference' => $reference];
         });
+        // Only after saving, and not for a form sent twice.
+        if ($new) {
+            Mailer::enquiry($new);
+        }
+
+        return $result;
     }
 
     /** @return array{0:string,1:list<mixed>} WHERE clause and its values */

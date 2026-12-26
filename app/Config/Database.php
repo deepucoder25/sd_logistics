@@ -194,13 +194,9 @@ class Database extends Config
     {
         parent::__construct();
 
-        $this->default = \App\Libraries\Vp::config('dbDriver') === 'sqlite'
-            ? ['DBDriver' => 'SQLite3', 'database' => \App\Libraries\Vp::path('databasePath'), 'DBPrefix' => '',
-                'DBDebug' => true, 'foreignKeys' => true, 'busyTimeout' => 5000, 'swapPre' => '', 'failover' => [],
-                'dateFormat' => $this->default['dateFormat']]
-            : ['hostname' => \App\Libraries\Vp::config('dbHost'), 'username' => \App\Libraries\Vp::config('dbUser'),
-                'password' => \App\Libraries\Vp::config('dbPassword'), 'database' => \App\Libraries\Vp::config('dbName'),
-                'port' => (int) \App\Libraries\Vp::config('dbPort'), 'numberNative' => true] + $this->default;
+        $this->default = ['hostname' => \App\Libraries\Vp::config('dbHost'), 'username' => \App\Libraries\Vp::config('dbUser'),
+            'password' => \App\Libraries\Vp::config('dbPassword'), 'database' => \App\Libraries\Vp::config('dbName'),
+            'port' => (int) \App\Libraries\Vp::config('dbPort'), 'numberNative' => true] + $this->default;
 
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that

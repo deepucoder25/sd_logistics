@@ -5,7 +5,7 @@ Nothing is installed or restarted on the server. It needs PHP 8.2 or newer.
 ## 1. Check the server, once
 
 Upload `deploy/check.php` to the website folder (often `public_html`), open `https://your-domain/check.php`, note the result and delete the file.
-Required: PHP 8.2+, `intl`, `mbstring`, `gd` with WebP, `mysqli` (or `sqlite3`), and a writable folder.
+Required: PHP 8.2+, `intl`, `mbstring`, `gd` with WebP, `mysqli`, a MySQL database, and a writable folder.
 
 ## 2. Build on your computer
 
@@ -27,7 +27,7 @@ No file needs editing on the server.
 
 1. Open `https://your-domain/api/v1/install`.
 2. Enter the setup key (the text in `deploy/setup-key.txt` on your computer).
-3. Enter the MySQL details from the hosting panel, or leave them empty to use the built-in database.
+3. Enter the MySQL details from the hosting panel (make an empty database and a user with all privileges there first).
 4. Choose the admin username and password (12+ characters).
 
 If it says the folder is not writable, set `site-app` and `site-app/writable` to 755 or 775 in the FTP program.
@@ -60,7 +60,7 @@ Open `/api/v1/install`, enter the setup key, your username and a new password.
 ## Security notes
 
 - Use HTTPS. The sign-in cookie is sent only over HTTPS on a live site.
-- Never share or commit `config.local.php` or `deploy/setup-key.txt`.
+- Never share or commit `mailsetup.php`, `config.local.php`, `release/` (`site-app/mailsetup.php` holds the mailbox password) or `deploy/setup-key.txt`.
 - Delete `check.php` after use.
 
 ## Rollback

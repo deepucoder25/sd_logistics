@@ -27,7 +27,7 @@ Admin user banane ke liye (password kam se kam 12 characters):
 $env:ADMIN_PASSWORD="your-strong-password"; C:\xampp\php\php.exe spark app admin create yourname owner
 ```
 
-Run these commands from the project folder: they use `data/site.sqlite`, the same database `npm start` uses.
+Run these commands from the project folder: they use the database set in `.env`, the same one `npm start` uses. Start MySQL in the XAMPP control panel first.
 
 **Note for this laptop:** Windows Smart App Control blocks the native Rollup file that the build uses. This copy's `node_modules` already holds the WASM version, so `npm run build` works. If you run `npm run setup` again, the native version comes back and the build is blocked. Either copy `node_modules` from a working project, or add `"rollup": "npm:@rollup/wasm-node@^4.71.1"` to `overrides` in `package.json` before `npm run setup`.
 
@@ -77,7 +77,7 @@ PHP packages are in `vendor`. To change them you need Composer: `composer update
 
 ## Database and admins
 
-Locally the data is in `data/site.sqlite` (MySQL is supported on the live server; the setup page asks). Commands, run in the project folder:
+Locally the data is in the MySQL database `sd_logistics`, with XAMPP's user `root` and no password. If yours differs, add `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` or `DB_PASSWORD` to `.env`. `migrate` makes the database and its tables if they are missing. On the live server the setup page asks for the database. Commands, run in the project folder:
 
 ```sh
 php spark app migrate
@@ -89,6 +89,8 @@ php spark app backup
 ```
 
 Run `php spark app` alone to see every command.
+
+Each new enquiry is saved in the database and emailed with the settings in `mailsetup.php`, only to the address in `mailTo`. That file is not in git, so keep a copy of it. If the email fails, the enquiry is still saved and the reason is in `writable/logs`. After changing the mailbox password, change it in `mailsetup.php`, build and upload again.
 
 | Role | Modules |
 | --- | --- |

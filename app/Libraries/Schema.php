@@ -2,13 +2,33 @@
 
 namespace App\Libraries;
 
-/** Creates the tables, for SQLite or MySQL. An existing database is upgraded instead. */
+/** Creates the MySQL tables. An existing database is upgraded instead. */
 final class Schema
 {
     /** Listed so that each table comes after the tables it refers to. Add a new table here and to schema.sql. */
     public const TABLES = ['states', 'cities', 'services', 'pages', 'page_sections', 'page_faqs', 'admins',
         'sessions', 'audit_logs', 'bookings', 'booking_notes', 'media', 'blog_categories',
         'blogs', 'reviews', 'redirects', 'settings'];
+
+    /** For the command line on your computer. On hosting the database is made in the hosting panel. */
+    public static function createDatabase(): void
+    {
+        $name = (string) Vp::config('dbName');
+        if (! preg_match('/^\w[\w-]{0,63}$/', $name)) {
+            throw new ApiError(400, 'Set DB_NAME in .env');
+        }
+        try {
+            $mysql = new \mysqli(Vp::config('dbHost'), Vp::config('dbUser'), Vp::config('dbPassword'), '', (int) Vp::config('dbPort'));
+        } catch (\mysqli_sql_exception $e) {
+            throw new ApiError(500, 'Cannot reach MySQL. Start it in the XAMPP control panel and check the DB_ lines in .env. ' . $e->getMessage());
+        }
+        try {
+            $mysql->select_db($name);
+        } catch (\mysqli_sql_exception) {
+            $mysql->query("CREATE DATABASE `{$name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        }
+        $mysql->close();
+    }
 
     public static function migrate(): bool
     {
@@ -23,16 +43,11 @@ final class Schema
         return true;
     }
 
-    /** The statements in schema.sql, written for this database. */
+    /** The statements in schema.sql. */
     private static function statements(): array
     {
-        $db = Db::instance();
         $sql = file_get_contents(ROOTPATH . 'app/Database/schema.sql');
         $sql = preg_replace('/^--.*$/m', '', $sql);
-        $sql = strtr($sql, $db->sqlite()
-            ? ['{ID}' => 'INTEGER PRIMARY KEY', '{LONG}' => 'TEXT', '{END}' => '']
-            : ['{ID}' => 'INTEGER NOT NULL AUTO_INCREMENT PRIMARY KEY', '{LONG}' => 'MEDIUMTEXT',
-                '{END}' => 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4']);
 
         return array_filter(array_map('trim', explode(';', $sql)));
     }
